@@ -41,7 +41,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-use": "^17.6.1",
-    "shaders": "^4.0.7",
+    "shaders": "^5.0.0",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {

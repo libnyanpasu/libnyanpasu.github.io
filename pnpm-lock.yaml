@@ -234,8 +234,8 @@ importers:
         specifier: ^17.6.1
         version: 17.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       shaders:
-        specifier: ^4.0.7
-        version: 4.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^5.0.0
+        version: 5.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: ^3.7.0
         version: 3.7.3
@@ -4039,8 +4039,8 @@ packages:
     resolution: {integrity: sha512-AhICkFV84tBP1aWqPwLZqFvAwqEoVA9kxNMniGEUvzOlm4vLmOFLiTT3UZ6bziJTy4bOVpzWGTfSCbmaayGx8g==}
     engines: {node: '>=6.9'}
 
-  shaders@4.0.7:
-    resolution: {integrity: sha512-v/EQv2U6TQccRuoWX0D5lhkJsIizigCRVadsavY8olKLwb4uhHFi+JlIREEMYD4pvywjLnwVpMNpTtJgzR/FwQ==}
+  shaders@5.0.0:
+    resolution: {integrity: sha512-vU4EvRKHlvHeuAX9x9lQ3cN2KEHq/0ORWYr5/kEMGk/Tr9eBxX+dSFNMirjgVxchDfmgl7zjotN++C2LQYW3Ew==}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -4223,8 +4223,8 @@ packages:
   typed-binary@4.3.5:
     resolution: {integrity: sha512-irziT9zxcyZs8TawuZBab1kQTACM3Q6wGWDh/a5IB2iWbueu+jbkN5ofoSvp28Em1w4ZEa7y44Jx7pHmgBGZdw==}
 
-  typegpu@0.12.3:
-    resolution: {integrity: sha512-zYwQEhnPPwhq5vQKmollXRK1LCVjStOnL+2B0PiebqvAzYPr25rPNR4r3olLoow5sKKjyj3kzHKEcpD5SyDzGQ==}
+  typegpu@0.12.11:
+    resolution: {integrity: sha512-C2ytNE3KrJddfapKHS0uhLEtEHE7hmujHYMF8+5ZNs14X4DNXar/SoSVLCE6rru+rqRZz5HuCVZHugP8l02OPw==}
     engines: {node: '>=12.20.0'}
     hasBin: true
 
@@ -8270,9 +8270,9 @@ snapshots:
 
   set-harmonic-interval@1.0.1: {}
 
-  shaders@4.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  shaders@5.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      typegpu: 0.12.3
+      typegpu: 0.12.11
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -8443,7 +8443,7 @@ snapshots:
 
   typed-binary@4.3.5: {}
 
-  typegpu@0.12.3:
+  typegpu@0.12.11:
     dependencies:
       tinyest: 0.3.4
       tsover-runtime: 0.0.7

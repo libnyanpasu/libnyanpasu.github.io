@@ -1,0 +1,92 @@
+---
+title: "Pipeline Precedence and Debugging"
+sidebar:
+  order: 5.2
+---
+
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+
+A common surprise when authoring transforms is seeing a build succeed without errors while a field you wrote is reverted, stripped, or bypassed in the final runtime configuration.
+
+This happens because Clash Nyanpasu runs an **application post-processing stage** after user transforms finish—protecting local listener ports, applying UI toggles, and preparing core-specific compatibility steps. Understanding field ownership and the **Inspect** tool makes any unexpected behavior straightforward to trace.
+
+## Full build pipeline
+
+From the selected configuration to the file loaded by the core, every build passes through seven ordered stages:
+
+```mermaid
+flowchart TD
+    S1[1. Source & Composition merge] --> S2[2. Scoped transforms]
+    S2 --> S3[3. Global transforms]
+    S3 --> S4[4. Clash Field Filter & Keep Unmanaged]
+    S4 --> S5[5. Managed Settings & Defaults]
+    S5 --> S6[6. Built-in compat scripts & include-all expansion]
+    S6 --> S7[7. Core validation & apply]
+```
+
+## Field ownership: transforms vs. app settings
+
+Stages 4 and 5 decide whether each top-level or nested key comes from your transforms or from Clash Nyanpasu's settings:
+
+| Configuration keys                                                   | Ownership policy                 | Impact on transforms and how to adjust                                                                                                                                                                                                                                         |
+| :------------------------------------------------------------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mixed-port`, `port`, `socks-port`                                   | **Forced by app**                | Always controlled by **Clash Settings**; disabled HTTP/SOCKS listener keys are actively removed so a subscription's `port: 7890` cannot hijack local ports                                                                                                                     |
+| `allow-lan`, `external-controller`                                   | **Forced by app**                | Always reflect the app's LAN and controller settings to preserve the host listener and RPC control boundary                                                                                                                                                                    |
+| `tun.enable`, `tun.stack`                                            | **Managed with TUN toggle**      | Forced to `tun.enable: false` while TUN Mode is off; when TUN is on, **Clash Settings → TUN Stack** takes precedence over a profile's `tun.stack`                                                                                                                              |
+| `dns`, `hosts`                                                       | **Conditionally replaced whole** | When Nyanpasu's built-in **DNS Settings** override is enabled, it replaces the profile's `dns` and `hosts` tables wholesale (and logs any replaced keys such as `nameserver-policy`). Turn off the app's DNS override to let a [custom DNS transform](../chains/dns) own `dns` |
+| `ipv6`, `mode`, `log-level`, and other manageable fields             | **Follows managed state**        | Controlled by the app while managed in Settings; when set to unmanaged (profile-controlled), `Keep Unmanaged` preserves your transform's value even if the Field Filter runs                                                                                                   |
+| Optional top-level keys (`dns`, `tun`, `sniffer`, `listeners`, etc.) | **Gated by Clash Field Filter**  | When **Clash Field Filter** is enabled, optional top-level keys that are unchecked in the whitelist are stripped in stage 4. Enable those keys in the whitelist or turn off the filter                                                                                         |
+
+<Aside type="note" title="Automatic DNS fallback when TUN is enabled">
+  TUN Mode answers DNS queries through the core. When **TUN Mode** is on and Nyanpasu's built-in DNS
+  override is off, post-processing forces `dns.enable: true` and fills in baseline `fake-ip`
+  defaults (including Windows connectivity-probe filters) **only for keys your profile left
+  unset**—leaving any `nameserver` or `nameserver-policy` written by your transforms intact.
+</Aside>
+
+## `include-all` expansion timing and node-filtering traps <Badge text="Common pitfall" variant="caution" />
+
+When **Expand “include-all” fields** is enabled under **Settings → Clash Settings**, Nyanpasu expands `include-all`, `include-all-proxies`, and `include-all-providers` on proxy groups into explicit `proxies` and `use` arrays using Mihomo semantics.
+
+Crucially, **this expansion runs in stage 6—after all user transforms have already finished**.
+
+If a proxy group uses `include-all: true`, its `group.proxies` array has **not** been populated with every proxy node yet while your JavaScript or Lua transform runs in stages 2 and 3. Iterating only over `group.proxies` to strip high-multiplier nodes will therefore miss nodes pulled in via `include-all`.
+
+Use one of these two patterns instead (demonstrated in [Node Cleanup, Multiplier Filter & Auto Groups](../chains/node-filter-and-groups)):
+
+1. **Drop nodes everywhere** (ideal for quota/expiry/website dummy nodes): filter top-level `config.proxies` directly so stage-6 `include-all` expansion never sees them.
+2. **Exclude high-multiplier nodes only from auto-test groups** (keeping them selectable manually): filter existing `group.proxies` entries **and** set or append an `exclude-filter` regex on that group (such as `(?i)([2-9]|[1-9]\d+)(\.\d+)?\s*[x×✕✖]`), which both `include-all` and Mihomo honor.
+
+## Debug builds in 5 steps with Inspect
+
+Instead of guessing why a key changed, inspect the exact pipeline execution graph in **Inspect**:
+
+<Steps>
+
+1. Open **Inspect** from the **Profiles** sidebar.
+2. Toggle between **Latest build** (including a recently edited or failed attempt) and **Applied to core** (the configuration currently running in the core, labeled with the core name and version).
+3. Enable **Only steps that changed something** to collapse no-op stages and focus on steps that mutated the configuration.
+4. Select any step in the pipeline list (grouped into **Source → Profile transforms → Global transforms → Nyanpasu → Result**):
+   - **Changes**: highlights the YAML diff against the immediately preceding step.
+   - **Output**: displays the full YAML snapshot produced at that step.
+   - **Logs**: shows Overlay skipped-path warnings and script `console.log` / `console.error` output.
+5. Type a dotted field name (such as `dns.nameserver`, `tun.stack`, or `rules`) into the search box to highlight every step across the pipeline that modified or removed that field.
+
+</Steps>
+
+<Aside type="caution" title="Candidate rejection and editing recovery">
+  If a script throws an error, a Lua `filter__` expression fails, or the selected core rejects an unsupported option during stage-7 validation (such as `tun.stack: mixed` under Clash Premium), Nyanpasu rejects the candidate configuration and **keeps the last successfully applied runtime configuration running**.
+
+Snapshots in **Inspect** belong to a single pipeline build rather than file edit history, so the inspector does not roll back source files. To recover from a broken transform, move it back to **Available** in the scoped or global transform list, or fix and save its source in the editor.
+
+</Aside>
+
+## Quick troubleshooting table
+
+| Symptom                                                       | Root cause                                                                                                | Fix                                                                                                                                         |
+| :------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build succeeds, but added routing rules never match traffic   | Used `append__rules` or `rules.push()`, placing rules below the subscription's final `MATCH` rule         | Use `prepend__rules` or `[...myRules, ...config.rules]` so custom rules sit at the top                                                      |
+| Step log warns `field dns not found, skipped`                 | Used `override__dns` on a subscription that has no `dns` block                                            | Use an ordinary `dns:` mapping key so it is created when absent and deep-merged when present                                                |
+| Custom `dns` settings are replaced in the final configuration | Nyanpasu's built-in **DNS Settings** override is enabled and replaced `dns` in stage 5                    | Turn off the app's DNS override setting, or search `dns` in **Inspect** to review step logs                                                 |
+| Added `sniffer` or `listeners` disappears from final output   | **Clash Field Filter** is enabled without those optional top-level keys checked                           | Allow those fields in the Clash Field Filter whitelist under **Clash Settings**, or disable the filter                                      |
+| Switching cores fails validation with an unknown field error  | Profile or transform uses core-specific extensions (`dialer-proxy`, native `tailscale`, `.mrs` rule sets) | Switch to a core that supports those features (such as Mihomo) or check [Cores and configuration compatibility](../cores-and-compatibility) |

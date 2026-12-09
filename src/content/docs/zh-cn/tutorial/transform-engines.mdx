@@ -1,0 +1,277 @@
+---
+title: "转换引擎语法与脚本迁移"
+sidebar:
+  order: 5.1
+---
+
+import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
+
+本页汇总 Clash Nyanpasu 2.0 三种转换引擎（YAML Overlay、JavaScript 与 Lua）的完整语法约定、内置辅助模块，以及从其他 Clash 客户端迁移覆写脚本时的适配要点。如果你还不确定该选用哪种转换类型，请先阅读[配置转换：概念与选型](../proxy-chain)。
+
+## YAML Overlay <Badge text="YAML" variant="tip" />
+
+YAML Overlay 源文件的顶层必须是映射（键值对），并按 YAML 文档中的书写顺序从上到下依次执行。解析器原生支持标准 YAML 锚点（`&anchor`）与合并键（`<<: *anchor`），会在执行指令前自动展开。
+
+### 普通键合并与点分指令
+
+对于**不带指令前缀的普通顶层键**，执行器采用递归合并策略：
+
+- 若原配置中不存在该键，直接**新建并插入**（保留书写时的键名大小写与相对顺序）。
+- 若原配置与 Overlay 中对应的值都是映射（例如 `dns:` 或 `rule-providers:`），则**递归深度合并**，未提及的原有子键会保留。
+- 若对应的值是标量（布尔值、数字、字符串）或序列（列表），则用 Overlay 中的新值**整体替换**原值。
+
+当你需要精细操作嵌套的点分路径（例如 `dns.nameserver`）或在不丢失原有列表的前提下向序列首尾插入元素时，使用以下四个指令前缀（指令前缀与点分目标路径均不区分大小写，会被统一转为小写匹配）：
+
+| 指令键                           | 作用                                                          | 目标路径缺失或类型不符时的行为                                 |
+| :------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------- |
+| `prepend__path` / `prepend-path` | 将给定序列插入到已存在序列的**最前面**（推荐用于 `rules`）    | 记录警告并跳过，不中断构建                                     |
+| `append__path` / `append-path`   | 将给定序列追加到已存在序列的**末尾**（常用于 `proxy-groups`） | 记录警告并跳过，不中断构建                                     |
+| `override__path`                 | 整体替换已存在点分路径的值（不保留该路径下原有的子键）        | **不会新建路径**，记录警告并跳过                               |
+| `filter__path`                   | 使用 Lua 5.4 表达式逐项筛选、修改或删除已存在序列中的元素     | 路径缺失或非序列时记录警告并跳过；Lua 表达式报错则拒绝候选构建 |
+
+<Aside type="caution" title="最常见的两个指令误区">
+  1. **添加分流规则请用 `prepend__rules` 而非 `append__rules`**：Clash 规则从上往下匹配，绝大多数订阅末尾都有 `MATCH,Proxies` 兜底规则。追加在 `MATCH` 后面的规则永远不会命中。
+  2. **不确定源配置是否含有某配置块时，慎用 `override__`**：例如源订阅不含 `dns` 块时，`override__dns` 会因找不到目标路径而跳过。若希望“无论源配置有没有都完整写入”，可先用 `dns: { enable: true }` 确保路径存在，或直接用普通 `dns:` 键合并。
+</Aside>
+
+<Tabs>
+<TabItem label="前置规则并新增策略组">
+
+新增一个可选策略组，并将自定义规则插入到订阅原有规则之前（要求源配置中 `proxy-groups` 与 `rules` 已是序列）：
+
+```yaml
+append__proxy-groups:
+  - name: AI-Services
+    type: select
+    proxies:
+      - Proxies
+      - DIRECT
+
+prepend__rules:
+  - DOMAIN-SUFFIX,anthropic.com,AI-Services
+  - DOMAIN-SUFFIX,claude.ai,AI-Services
+```
+
+</TabItem>
+<TabItem label="操作点分嵌套路径">
+
+只向已有的 `dns.fake-ip-filter` 序列头部补充本地域名，而不改动 `dns` 下的其他字段：
+
+```yaml
+prepend__dns.fake-ip-filter:
+  - "+.lan"
+  - "+.local"
+  - "+.corp.internal"
+```
+
+</TabItem>
+</Tabs>
+
+### `filter__path` 谓词与五种动作
+
+`filter__path` 对已存在的序列逐项运行 Lua 5.4 代码，当前元素通过局部变量 `item` 访问。它既可以直接接收一段返回布尔值的字符串谓词，也可以接收 `when` 条件搭配动作的映射（或按顺序链式执行的映射列表）：
+
+<Tabs>
+<TabItem label="布尔谓词筛选">
+
+直接传入字符串时，返回 `true` 保留该项，返回 `false` 剔除该项。下例利用 Lua `string.find` 剔除名称含“到期”或“剩余流量”的信息节点：
+
+```yaml
+filter__proxies: |
+  not (string.find(item.name or '', '剩余流量') or string.find(item.name or '', '到期'))
+```
+
+</TabItem>
+<TabItem label="expr（脚本改写）">
+
+对命中 `when` 的元素执行 Lua 代码块，并用 `return` 返回改写后的元素：
+
+```yaml
+filter__proxies:
+  when: |
+    item.type == 'trojan'
+  expr: |
+    item['skip-cert-verify'] = false
+    return item
+```
+
+</TabItem>
+<TabItem label="merge（局部合并）">
+
+将给定映射递归合并到命中的映射元素中（常用于挂载策略组图标或补充健康检查参数）：
+
+```yaml
+filter__proxy-groups:
+  when: |
+    string.find(string.lower(item.name or ''), 'hk') ~= nil or string.find(item.name or '', '香港') ~= nil
+  merge:
+    icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/hk.svg"
+```
+
+</TabItem>
+<TabItem label="override（整项替换）">
+
+用给定值完整替换命中的序列元素：
+
+```yaml
+filter__proxy-groups:
+  when: |
+    item.name == 'Spotify'
+  override:
+    name: "Spotify"
+    type: select
+    proxies:
+      - Proxies
+      - DIRECT
+```
+
+</TabItem>
+<TabItem label="remove（删除子路径）">
+
+从命中的元素中删除指定的点分键路径或从 `0` 开始的数组下标（例如 `proxies.0` 表示删除该策略组 `proxies` 列表的第一项）：
+
+```yaml
+filter__proxy-groups:
+  when: |
+    item.name == 'Spotify'
+  remove:
+    - proxies.0
+```
+
+</TabItem>
+<TabItem label="链式组合">
+
+传入列表时，每一步都会基于上一步的输出继续处理：
+
+```yaml
+filter__proxy-groups:
+  - when: |
+      item.name == 'AdBlock'
+    merge:
+      hidden: true
+  - when: |
+      item.name == 'Telegram'
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution" title="Filter 错误处理机制">
+  字符串谓词、`when` 或 `expr` 中的 Lua
+  运行时错误都会将本次转换标记为失败，从而拒绝候选配置（继续保留上一份正在运行的配置），防止半残配置进入内核。更多边界用例可参阅
+  [Overlay
+  执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs)。
+</Aside>
+
+## JavaScript <Badge text="Boa" variant="note" />
+
+JavaScript 引擎基于 Boa 运行时，在独立的内存模块上下文中执行脚本。
+
+### 入口约定与异步限制
+
+- **标准写法**：使用 ES 模块默认导出函数 `export default function main(config) { ...; return config; }`（不要书写 TypeScript 类型注解）。
+- **传统脚本兼容**：若脚本未写 `export default`，但定义了顶层 `function main(config)`，Nyanpasu 会在解析阶段自动为其补上 `export default`，因此大多数社区脚本可直接导入使用。
+- **返回值与异步**：支持 `async function main(config)` 返回 Promise，但必须在约 **2 秒**的等待窗口内完成并返回可序列化为配置映射的对象。返回值经由 `JSON.stringify` 转换，值为 `undefined` 的属性会自动移除。
+
+### 内置模块与可用 Web API
+
+为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内置了非常实用的纯计算 Web API 与专属辅助模块：
+
+- **内置模块**：
+  - `nyan:utils`：提供 `yaml` 模板标签，可在 JS 中直接内联书写多行 YAML 并解析为对象。
+  - `nyan:js-base64`：提供完整的 `Base64` 编解码工具。
+- **全局 Web API**：`structuredClone()`（深拷贝配置）、`URL`（解析 `vless://`、`trojan://`、`socks5://` 等节点分享链接）、`atob()` / `btoa()`、`TextEncoder` / `TextDecoder`、`console.log` / `info` / `warn` / `error`（隔离记录到对应步骤日志）。
+- **ES 模块导入**：支持通过 `import` 加载应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）或远程 `https://` ES 模块（例如 `https://esm.run/...`，下载后本地缓存最长 30 天；请仅导入可信来源）。
+
+<Tabs>
+<TabItem label="使用 nyan:utils 内联 YAML">
+
+利用 `yaml` 模板字面量在 JS 脚本中优雅地拼装复杂配置块，无需手写冗长的多层 JSON 引号：
+
+```javascript
+import { yaml } from "nyan:utils";
+
+export default function main(config) {
+  const patch = yaml`
+    group:
+      name: AI-Residential
+      type: select
+      proxies:
+        - US-Residential
+        - DIRECT
+    rules:
+      - DOMAIN-SUFFIX,anthropic.com,AI-Residential
+      - DOMAIN-SUFFIX,claude.ai,AI-Residential
+  `;
+
+  config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
+  config.rules = [...patch.rules, ...(config.rules ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="使用 URL 解析节点分享链接">
+
+利用内置 `URL` 接口在脚本中直接将单条 Socks5 / Trojan 分享链接转换为 Clash 节点对象：
+
+```javascript
+export default function main(config) {
+  const uri = new URL("socks5://user:pass@198.51.100.10:1080#US-Residential");
+  const node = {
+    name: decodeURIComponent(uri.hash.slice(1)) || "Custom-Socks5",
+    type: "socks5",
+    server: uri.hostname,
+    port: Number(uri.port),
+    username: decodeURIComponent(uri.username),
+    password: decodeURIComponent(uri.password),
+    udp: true,
+  };
+
+  config.proxies = [node, ...(config.proxies ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+</Tabs>
+
+更多实现细节可参阅 [JavaScript 执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/js.rs)。
+
+## Lua <Badge text="Lua 5.4" variant="note" />
+
+Lua 引擎运行在启用 `ALL_SAFE` 标准库预设的 Lua 5.4 环境中：
+
+- 当前配置通过全局变量 `config` 传入，脚本末尾必须 `return config`（且返回值必须是键值映射表，返回纯数组序列会报错）。
+- 支持 `console.log`、`console.info`、`console.warn` 与 `console.error` 输出到步骤日志。
+- **保序映射 `OrderedMap`**：标准 Lua `table` 的哈希键遍历是无序的，而 Clash 配置中的 `dns.nameserver-policy`、`rule-providers` 等映射往往对键的先后顺序敏感。Nyanpasu 在底层使用 `OrderedMap` 保留源文件的全部键顺序，并提供 `OrderedMap.insert(map, index, key, value)` 按指定位置（从 `1` 开始）插入新键：
+
+```lua
+config.dns = config.dns or {}
+config.dns['nameserver-policy'] = config.dns['nameserver-policy'] or {}
+
+-- 将内网域名解析策略精确插入到 nameserver-policy 的第 1 位
+OrderedMap.insert(
+  config.dns['nameserver-policy'],
+  1,
+  '+.ts.net',
+  '100.100.100.100#Tailscale'
+)
+
+return config
+```
+
+更多实现细节可参阅 [Lua 执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs)。
+
+## 从其他客户端迁移覆写脚本
+
+如果你正从 Clash Verge Rev、Mihomo Party 或旧版 Clash for Windows（CFW Parsers）迁移现成脚本，只需留意以下四处差异：
+
+| 迁移维度               | 其他客户端常见写法                                                     | Clash Nyanpasu 2.0 适配方式                                                                                                    |
+| :--------------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| **JS 入口导出**        | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`                                                                                |
+| **按订阅名分支**       | `function main(config, profileName)` 判断第 2 个参数                   | 执行器只传入 `config` 单参数（`profileName` 为 `undefined`）；请去掉名称判断，直接将该脚本挂载为对应订阅的**专属转换**         |
+| **拉取远程规则文本**   | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块 |
+| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可              |

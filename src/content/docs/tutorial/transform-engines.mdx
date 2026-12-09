@@ -1,0 +1,280 @@
+---
+title: "Transform Engines and Script Migration"
+sidebar:
+  order: 5.1
+---
+
+import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
+
+This reference covers the exact syntax, built-in modules, and runtime semantics of Clash Nyanpasu 2.0's three transform engines—YAML Overlay, JavaScript, and Lua—along with tips for migrating scripts from other Clash clients. If you are deciding which engine to use, start with [Profile Transforms: Concepts and Selection](../proxy-chain).
+
+## YAML Overlay <Badge text="YAML" variant="tip" />
+
+A YAML Overlay document must have a mapping at its top level and executes keys from top to bottom in document order. Standard YAML anchors (`&anchor`) and merge keys (`<<: *anchor`) are supported natively and expanded before directives run.
+
+### Bare-key merging vs. dotted-path directives
+
+For **ordinary top-level keys without a directive prefix**, the executor merges recursively:
+
+- If the key does not exist in the working configuration, it is **created and inserted** (preserving key case and order).
+- If both the existing value and the overlay value are mappings (such as `dns:` or `rule-providers:`), they are **deep-merged recursively**, keeping unspecified nested keys intact.
+- If the value is a scalar or a sequence (list), the overlay value **replaces** the existing value.
+
+To splice items into an existing sequence or target a nested dotted path (such as `dns.nameserver`), use one of the four directive prefixes below (directive matching and target paths are lowercased):
+
+| Directive key                    | Effect                                                                                   | Behavior when path is missing or wrong type                                                        |
+| :------------------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `prepend__path` / `prepend-path` | Insert a sequence at the **beginning** of an existing sequence (recommended for `rules`) | Logs a warning and skips without failing the build                                                 |
+| `append__path` / `append-path`   | Add a sequence to the **end** of an existing sequence (commonly used for `proxy-groups`) | Logs a warning and skips without failing the build                                                 |
+| `override__path`                 | Replace the entire value at an existing dotted path                                      | **Does not create missing paths**; logs a warning and skips                                        |
+| `filter__path`                   | Filter, mutate, or remove items in an existing sequence using Lua 5.4 expressions        | Logs and skips if path is missing or not a sequence; Lua runtime errors reject the candidate build |
+
+<Aside type="caution" title="Two common YAML Overlay pitfalls">
+  1. **Use `prepend__rules`, not `append__rules`, for custom routing rules**: Clash evaluates rules
+  top to bottom, and almost every subscription ends with a catch-all `MATCH,Proxies` rule. Rules
+  appended after `MATCH` are never reached. 2. **Avoid `override__` when the source profile might
+  omit that block**: for example, `override__dns` is skipped with a warning if the subscription has
+  no `dns` block yet. Use a plain `dns:` key when you want the section created if absent.
+</Aside>
+
+<Tabs>
+<TabItem label="Prepend rules and add a group">
+
+Add a selectable group and place custom routing rules ahead of existing subscription rules (requires `proxy-groups` and `rules` to already be sequences):
+
+```yaml
+append__proxy-groups:
+  - name: AI-Services
+    type: select
+    proxies:
+      - Proxies
+      - DIRECT
+
+prepend__rules:
+  - DOMAIN-SUFFIX,anthropic.com,AI-Services
+  - DOMAIN-SUFFIX,claude.ai,AI-Services
+```
+
+</TabItem>
+<TabItem label="Splice a nested dotted path">
+
+Prepend local domains to an existing `dns.fake-ip-filter` sequence without touching other `dns` keys:
+
+```yaml
+prepend__dns.fake-ip-filter:
+  - "+.lan"
+  - "+.local"
+  - "+.corp.internal"
+```
+
+</TabItem>
+</Tabs>
+
+### `filter__path` predicates and actions
+
+`filter__path` evaluates Lua 5.4 code against each element (`item`) of an existing sequence. Pass a boolean predicate string, a single `when` + action mapping, or a list of mappings executed sequentially:
+
+<Tabs>
+<TabItem label="Boolean predicate">
+
+Return `true` to keep `item` and `false` to drop it. This example removes quota and expiry notice dummy nodes using Lua `string.find`:
+
+```yaml
+filter__proxies: |
+  not (string.find(item.name or '', 'Traffic') or string.find(item.name or '', 'Expire'))
+```
+
+</TabItem>
+<TabItem label="expr">
+
+Match items with `when`, mutate `item` in Lua, and `return` the updated item:
+
+```yaml
+filter__proxies:
+  when: |
+    item.type == 'trojan'
+  expr: |
+    item['skip-cert-verify'] = false
+    return item
+```
+
+</TabItem>
+<TabItem label="merge">
+
+Recursively merge a mapping into each matching item (useful for attaching group icons or health-check options):
+
+```yaml
+filter__proxy-groups:
+  when: |
+    string.find(string.lower(item.name or ''), 'hk') ~= nil or string.find(item.name or '', '香港') ~= nil
+  merge:
+    icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/hk.svg"
+```
+
+</TabItem>
+<TabItem label="override">
+
+Replace each matching item wholesale with the supplied value:
+
+```yaml
+filter__proxy-groups:
+  when: |
+    item.name == 'Spotify'
+  override:
+    name: "Spotify"
+    type: select
+    proxies:
+      - Proxies
+      - DIRECT
+```
+
+</TabItem>
+<TabItem label="remove">
+
+Remove dotted string paths or zero-based integer indices from matching items (`proxies.0` removes the first entry in that item's `proxies` list):
+
+```yaml
+filter__proxy-groups:
+  when: |
+    item.name == 'Spotify'
+  remove:
+    - proxies.0
+```
+
+</TabItem>
+<TabItem label="Chained filters">
+
+A sequence of filter mappings runs in order, passing each stage's output to the next:
+
+```yaml
+filter__proxy-groups:
+  - when: |
+      item.name == 'AdBlock'
+    merge:
+      hidden: true
+  - when: |
+      item.name == 'Telegram'
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution" title="Filter error handling">
+  A Lua runtime error inside a string predicate, `when`, or `expr` marks the transform as failed and
+  rejects the candidate configuration (keeping the previously applied configuration running). For
+  edge cases, see the [Overlay executor
+  source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs).
+</Aside>
+
+## JavaScript <Badge text="Boa" variant="note" />
+
+The JavaScript runner executes scripts in an isolated in-memory module context powered by Boa.
+
+### Entry contract and async window
+
+- **Recommended form**: export a default function `export default function main(config) { ...; return config; }` in standard JavaScript (do not include TypeScript type annotations).
+- **Legacy `main` compatibility**: if a script has no `export default` declaration but defines a top-level `function main(config)`, Nyanpasu automatically wraps it with `export default`, allowing most community override scripts to run unmodified.
+- **Return value and Promises**: `async` functions and Promises are awaited for up to roughly **2 seconds** and must resolve to a mapping-compatible object. Returned objects pass through `JSON.stringify`, so properties set to `undefined` are omitted.
+
+### Built-in modules and Web APIs
+
+To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but provides pure Web APIs and built-in helper modules:
+
+- **Built-in modules**:
+  - `nyan:utils`: exports the `yaml` tagged template literal for parsing inline YAML blocks directly into JavaScript objects.
+  - `nyan:js-base64`: exports the `Base64` encoder/decoder utility.
+- **Global Web APIs**: `structuredClone()`, `URL` (ideal for parsing `vless://`, `trojan://`, or `socks5://` share links), `atob()` / `btoa()`, `TextEncoder` / `TextDecoder`, and per-step isolated `console.log` / `info` / `warn` / `error`.
+- **ES module imports**: `import` resolves relative modules inside the app's `scripts` directory (such as `./shared.mjs`) as well as remote `https://` ES modules (cached locally for up to 30 days; only import trusted URLs).
+
+<Tabs>
+<TabItem label="Inline YAML with nyan:utils">
+
+Use the `yaml` template tag to assemble structured config blocks cleanly without deeply nested JSON punctuation:
+
+```javascript
+import { yaml } from "nyan:utils";
+
+export default function main(config) {
+  const patch = yaml`
+    group:
+      name: AI-Residential
+      type: select
+      proxies:
+        - US-Residential
+        - DIRECT
+    rules:
+      - DOMAIN-SUFFIX,anthropic.com,AI-Residential
+      - DOMAIN-SUFFIX,claude.ai,AI-Residential
+  `;
+
+  config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
+  config.rules = [...patch.rules, ...(config.rules ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="Parse share links with URL">
+
+Convert a single Socks5 or Trojan URI into a Clash proxy entry using the built-in `URL` constructor:
+
+```javascript
+export default function main(config) {
+  const uri = new URL("socks5://user:pass@198.51.100.10:1080#US-Residential");
+  const node = {
+    name: decodeURIComponent(uri.hash.slice(1)) || "Custom-Socks5",
+    type: "socks5",
+    server: uri.hostname,
+    port: Number(uri.port),
+    username: decodeURIComponent(uri.username),
+    password: decodeURIComponent(uri.password),
+    udp: true,
+  };
+
+  config.proxies = [node, ...(config.proxies ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+</Tabs>
+
+See the [JavaScript runner source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/js.rs) for implementation details.
+
+## Lua <Badge text="Lua 5.4" variant="note" />
+
+The Lua runner executes Lua 5.4 with `mlua`'s `ALL_SAFE` standard-library preset:
+
+- The working configuration is exposed as the global `config` table; the script must end with `return config` (returning a mapping table—returning a sequence or scalar fails the step).
+- `console.log`, `console.info`, `console.warn`, and `console.error` write to the step's log tab.
+- **Preserving key order with `OrderedMap`**: ordinary Lua hash tables do not preserve insertion order, whereas fields like `dns.nameserver-policy` and `rule-providers` can depend on key order. Nyanpasu backs YAML mappings with `OrderedMap` so original key order survives, and provides `OrderedMap.insert(map, index, key, value)` for 1-based positional insertion:
+
+```lua
+config.dns = config.dns or {}
+config.dns['nameserver-policy'] = config.dns['nameserver-policy'] or {}
+
+-- Insert an internal domain resolver policy at position 1
+OrderedMap.insert(
+  config.dns['nameserver-policy'],
+  1,
+  '+.ts.net',
+  '100.100.100.100#Tailscale'
+)
+
+return config
+```
+
+See the [Lua runner source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs) for implementation details.
+
+## Migrating scripts from other clients
+
+When adapting override scripts written for Clash Verge Rev, Mihomo Party, or Clash for Windows (CFW Parsers), check these four differences:
+
+| Aspect                        | Pattern in other clients                                               | Clash Nyanpasu 2.0 equivalent                                                                                                                                 |
+| :---------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **JS entry export**           | Bare `function main(config) { ... }`                                   | **Works as-is**; Nyanpasu automatically adds `export default`                                                                                                 |
+| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument         | Only `(config)` is passed (`profileName` is `undefined`). Remove the name check and attach the script as a **Scoped transform** on that specific profile      |
+| **Fetching remote rule text** | Calling `fetch()` inside `main`                                        | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import` |
+| **CFW `parsers` commands**    | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys                                       |

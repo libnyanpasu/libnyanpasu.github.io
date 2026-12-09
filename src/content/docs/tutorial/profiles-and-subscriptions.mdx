@@ -10,6 +10,8 @@ A profile supplies the Clash-compatible configuration that Clash Nyanpasu prepar
 
 ## Choose a profile source <Badge text="3 source types" variant="note" />
 
+Clash Nyanpasu 2.0 separates _what a profile is_ (a configuration or a transform) from _where it comes from_ (remote, local, or linked file). Both single configurations and transforms can use any of the three sources below:
+
 <Tabs>
 <TabItem label="Remote">
 
@@ -25,7 +27,7 @@ Use a local profile when you have a `.yaml` or `.yml` configuration file. Import
 </TabItem>
 <TabItem label="Linked file">
 
-Use a linked file when another app or editor owns the source file and you want Nyanpasu to follow it. Choose **Mirror** to keep an app-side copy synchronized with the source, or **Symlink** to reference the source path directly.
+Use a linked file when another app or editor (such as VS Code or a Git checkout) owns the source file and you want Nyanpasu to follow it. Choose **Mirror** to keep an app-side copy synchronized with the source, or **Symlink** to reference the source path directly.
 
 :::caution[Linked-file requirements]
 Keep the source at a stable, readable absolute path. On Windows, creating a symlink requires Developer Mode or administrator rights. If the source is moved or becomes unreadable, the profile cannot be loaded.
@@ -40,7 +42,7 @@ A subscription URL may contain account credentials. Do not include the full URL 
 
 If you do not have a profile or subscription yet, contact your provider; Clash Nyanpasu does not provide proxy subscriptions.
 
-## Import a profile
+## Import a single profile
 
 <Steps>
 
@@ -53,6 +55,24 @@ If you do not have a profile or subscription yet, contact your provider; Clash N
 </Steps>
 
 For the complete first-run flow, see [Make your first connection](../first-connection).
+
+## Combine multiple profiles (Composition) <Badge text="Multi-source" variant="tip" />
+
+When you want to merge nodes from a primary subscription, a backup subscription, and self-hosted node files into one active workspace without hand-editing YAML or relying on core-specific `proxy-providers`, create a **Composition** profile:
+
+<Steps>
+
+1. Import each subscription or local node list as a **Single** profile first. If different providers use colliding node names (such as `HK 01`), attach a scoped [multi-subscription prefix transform](../chains/multi-sub-prefix) to each contributor profile.
+2. Choose **New config**, then select **Composition**.
+3. Optionally pick a **Base profile** to supply the skeleton proxy groups, DNS settings, and routing rules. If you omit the base profile, Nyanpasu starts from a clean seed so your transforms can build groups and rules from scratch.
+4. Add one or more contributor profiles and drag them into the desired order. Nyanpasu runs each contributor's own scoped transforms first, then appends its `proxies` list in order.
+5. Attach transforms to the composition profile itself (for example, [node cleanup and automatic regional groups](../chains/node-filter-and-groups)), save, and activate it.
+
+</Steps>
+
+:::note[Composition vs. proxy-providers]
+A **Composition** profile merges nodes at build time inside Clash Nyanpasu, works across every supported core, and lets you inspect the merged node list directly in **Inspect**. Mihomo's `proxy-providers` fetch and health-check remote node lists inside the core at runtime. See [Profile Transforms: Concepts and Selection](../proxy-chain#combining-subscriptions-composition-vs-proxy-providers) for a full comparison.
+:::
 
 ## Update a subscription <Badge text="Remote profiles" variant="tip" />
 
@@ -70,7 +90,11 @@ If an update fails, check that the URL is current, the provider allows requests 
 
 ## Profiles and transformations
 
-The profile is the input; a transformation changes that input while the app builds the runtime configuration. Keeping your own transformations separate from a provider's remote profile makes subscription updates easier to review. See [Profile transformations](../proxy-chain) for the 2.0 workflow and inspection tools.
+The profile is the input; a transformation changes that input while the app builds the runtime configuration. Keeping your own transformations separate from a provider's remote profile prevents subscription refreshes from wiping out your custom rules and makes updates easier to audit:
+
+- Choose the right engine and scope: [Profile Transforms: Concepts and Selection](../proxy-chain)
+- Look up YAML Overlay, JavaScript, and Lua syntax: [Transform Engines and Script Migration](../transform-engines)
+- Understand field precedence and inspect builds: [Pipeline Precedence and Debugging](../pipeline-and-debugging)
 
 After switching cores, check the profile and transformation fields against the newly selected core. A field accepted by one core may be unsupported or behave differently in another; see [Choose and manage a core](../cores-and-compatibility).
 

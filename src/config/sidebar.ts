@@ -25,7 +25,6 @@ export type SidebarEntry = NavItem | SidebarGroup;
 
 const DOCS_ROOT = join(process.cwd(), "src/content/docs");
 const DOC_EXTS = new Set([".md", ".mdx"]);
-const EXAMPLES_ROOT = join(process.cwd(), "custom-css-example");
 const CHAINS_ROOT = join(process.cwd(), "chains");
 const DEFAULT_ORDER = Number.MAX_SAFE_INTEGER;
 
@@ -78,89 +77,6 @@ function readReadmeTitle(readmePath: string): string | undefined {
     return heading ? heading[1].trim() : undefined;
   } catch {
     return undefined;
-  }
-}
-
-/**
- * Synchronize auto-generated .mdx pages for each example in `custom-css-example/`.
- * Called at config-load time so the content collection sees the generated files.
- */
-function syncCssExamplePages() {
-  const enDir = join(DOCS_ROOT, "tutorial", "custom-css-example");
-  const zhDir = join(DOCS_ROOT, "zh-cn", "tutorial", "custom-css-example");
-
-  // Ensure content directories exist
-  mkdirSync(enDir, { recursive: true });
-  mkdirSync(zhDir, { recursive: true });
-
-  // Discover example directories
-  const exampleNames: string[] = [];
-  if (existsSync(EXAMPLES_ROOT)) {
-    for (const entry of readdirSync(EXAMPLES_ROOT, { withFileTypes: true })) {
-      if (entry.isDirectory()) exampleNames.push(entry.name);
-    }
-  }
-
-  // Write _dir.yaml if missing
-  for (const dir of [enDir, zhDir]) {
-    const yamlPath = join(dir, "_dir.yaml");
-    if (!existsSync(yamlPath)) {
-      writeFileSync(yamlPath, "");
-    }
-  }
-
-  // Track generated files to clean up stale ones
-  const generated = new Set<string>();
-
-  for (const name of exampleNames) {
-    const enFile = join(enDir, `${name}.mdx`);
-    const zhFile = join(zhDir, `${name}.mdx`);
-    generated.add(enFile);
-    generated.add(zhFile);
-
-    // English
-    const enTitle = readReadmeTitle(join(EXAMPLES_ROOT, name, "readme.md")) ?? name;
-    const enContent = [
-      "---",
-      `title: "${enTitle.replace(/"/g, '\\"')}"`,
-      "---",
-      "",
-      'import CssExamplePage from "@/components/docs/css-example-page.astro";',
-      "",
-      `<CssExamplePage dir="custom-css-example/${name}" />`,
-      "",
-    ].join("\n");
-    writeFileSync(enFile, enContent);
-
-    // Chinese
-    const zhTitle =
-      readReadmeTitle(join(EXAMPLES_ROOT, name, "readme.zh-cn.md")) ??
-      readReadmeTitle(join(EXAMPLES_ROOT, name, "readme.md")) ??
-      name;
-    const zhContent = [
-      "---",
-      `title: "${zhTitle.replace(/"/g, '\\"')}"`,
-      "---",
-      "",
-      'import CssExamplePage from "@/components/docs/css-example-page.astro";',
-      "",
-      `<CssExamplePage dir="custom-css-example/${name}" lang="zh-cn" />`,
-      "",
-    ].join("\n");
-    writeFileSync(zhFile, zhContent);
-  }
-
-  // Clean up stale generated files (those not matching any example directory)
-  for (const dir of [enDir, zhDir]) {
-    for (const entry of readdirSync(dir)) {
-      if (!DOC_EXTS.has(extname(entry))) continue;
-      const name = entry.replace(/\.mdx?$/, "");
-      if (name === "index") continue;
-      const fullPath = join(dir, entry);
-      if (!generated.has(fullPath)) {
-        unlinkSync(fullPath);
-      }
-    }
   }
 }
 
@@ -236,7 +152,6 @@ function syncChainExamplePages() {
 }
 
 // Generate .mdx stubs before the sidebar is built
-syncCssExamplePages();
 syncChainExamplePages();
 
 /** Build the complete sidebar recursively from the docs directory. */

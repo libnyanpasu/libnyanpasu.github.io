@@ -47,6 +47,12 @@ rule-providers:
     url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt"
     path: ./ruleset/gfw.yaml
     interval: 86400
+  greatfire:
+    type: http
+    behavior: domain
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/greatfire.txt"
+    path: ./ruleset/greatfire.yaml
+    interval: 86400
   tld-not-cn:
     type: http
     behavior: domain
@@ -77,16 +83,24 @@ rule-providers:
     url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt"
     path: ./ruleset/applications.yaml
     interval: 86400
-append__rules:
+
+# Prepend rules so they run before the subscription's catch-all MATCH rule.
+prepend__rules:
   - "RULE-SET,applications,DIRECT"
   - "DOMAIN,clash.razord.top,DIRECT"
   - "DOMAIN,yacd.haishan.me,DIRECT"
-  - "RULE-SET,icloud,DIRECT"
-  - "RULE-SET,apple,Proxies"
   - "RULE-SET,private,DIRECT"
   - "RULE-SET,reject,REJECT"
-  - "RULE-SET,tld-not-cn,Proxies"
+  - "RULE-SET,icloud,DIRECT"
+  - "RULE-SET,apple,DIRECT"
+  - "RULE-SET,google,Proxies"
+  - "RULE-SET,proxy,Proxies"
   - "RULE-SET,gfw,Proxies"
-  - "RULE-SET,telegramcidr,Proxies"
-  - "GEOIP,LAN,DIRECT"
-  - "GEOIP,CN,DIRECT"
+  - "RULE-SET,greatfire,Proxies"
+  - "RULE-SET,tld-not-cn,Proxies"
+  - "RULE-SET,direct,DIRECT"
+  - "RULE-SET,lancidr,DIRECT,no-resolve"
+  - "RULE-SET,cncidr,DIRECT,no-resolve"
+  - "RULE-SET,telegramcidr,Proxies,no-resolve"
+  - "GEOIP,LAN,DIRECT,no-resolve"
+  - "GEOIP,CN,DIRECT,no-resolve"

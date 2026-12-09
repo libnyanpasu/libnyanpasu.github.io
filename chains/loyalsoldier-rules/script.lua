@@ -1,120 +1,65 @@
-config['rule-providers'] = {
-  reject = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt',
-    path = './ruleset/reject.yaml',
-    interval = 86400
-  },
-  icloud = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt',
-    path = './ruleset/icloud.yaml',
-    interval = 86400
-  },
-  apple = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt',
-    path = './ruleset/apple.yaml',
-    interval = 86400
-  },
-  google = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/google.txt',
-    path = './ruleset/google.yaml',
-    interval = 86400
-  },
-  proxy = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt',
-    path = './ruleset/proxy.yaml',
-    interval = 86400
-  },
-  direct = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt',
-    path = './ruleset/direct.yaml',
-    interval = 86400
-  },
-  private = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt',
-    path = './ruleset/private.yaml',
-    interval = 86400
-  },
-  gfw = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt',
-    path = './ruleset/gfw.yaml',
-    interval = 86400
-  },
-  greatfire = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/greatfire.txt',
-    path = './ruleset/greatfire.yaml',
-    interval = 86400
-  },
-  ['tld-not-cn'] = {
-    type = 'http',
-    behavior = 'domain',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/tld-not-cn.txt',
-    path = './ruleset/tld-not-cn.yaml',
-    interval = 86400
-  },
-  telegramcidr = {
-    type = 'http',
-    behavior = 'ipcidr',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt',
-    path = './ruleset/telegramcidr.yaml',
-    interval = 86400
-  },
-  cncidr = {
-    type = 'http',
-    behavior = 'ipcidr',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt',
-    path = './ruleset/cncidr.yaml',
-    interval = 86400
-  },
-  lancidr = {
-    type = 'http',
-    behavior = 'ipcidr',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt',
-    path = './ruleset/lancidr.yaml',
-    interval = 86400
-  },
-  applications = {
-    type = 'http',
-    behavior = 'classical',
-    url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt',
-    path = './ruleset/applications.yaml',
-    interval = 86400
-  }
+local providers = {
+  { 'reject', 'domain', 'reject.txt', './ruleset/reject.yaml' },
+  { 'icloud', 'domain', 'icloud.txt', './ruleset/icloud.yaml' },
+  { 'apple', 'domain', 'apple.txt', './ruleset/apple.yaml' },
+  { 'google', 'domain', 'google.txt', './ruleset/google.yaml' },
+  { 'proxy', 'domain', 'proxy.txt', './ruleset/proxy.yaml' },
+  { 'direct', 'domain', 'direct.txt', './ruleset/direct.yaml' },
+  { 'private', 'domain', 'private.txt', './ruleset/private.yaml' },
+  { 'gfw', 'domain', 'gfw.txt', './ruleset/gfw.yaml' },
+  { 'greatfire', 'domain', 'greatfire.txt', './ruleset/greatfire.yaml' },
+  { 'tld-not-cn', 'domain', 'tld-not-cn.txt', './ruleset/tld-not-cn.yaml' },
+  { 'telegramcidr', 'ipcidr', 'telegramcidr.txt', './ruleset/telegramcidr.yaml' },
+  { 'cncidr', 'ipcidr', 'cncidr.txt', './ruleset/cncidr.yaml' },
+  { 'lancidr', 'ipcidr', 'lancidr.txt', './ruleset/lancidr.yaml' },
+  { 'applications', 'classical', 'applications.txt', './ruleset/applications.yaml' },
 }
+
+if type(config['rule-providers']) ~= 'table' then
+  config['rule-providers'] = {}
+end
+
+local base_url = 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/'
+for _, p in ipairs(providers) do
+  config['rule-providers'][p[1]] = {
+    type = 'http',
+    behavior = p[2],
+    url = base_url .. p[3],
+    path = p[4],
+    interval = 86400,
+  }
+end
 
 local extra_rules = {
   'RULE-SET,applications,DIRECT',
   'DOMAIN,clash.razord.top,DIRECT',
   'DOMAIN,yacd.haishan.me,DIRECT',
-  'RULE-SET,icloud,DIRECT',
-  'RULE-SET,apple,Apple',
   'RULE-SET,private,DIRECT',
   'RULE-SET,reject,REJECT',
-  'RULE-SET,tld-not-cn,Proxies',
+  'RULE-SET,icloud,DIRECT',
+  'RULE-SET,apple,DIRECT',
+  'RULE-SET,google,Proxies',
+  'RULE-SET,proxy,Proxies',
   'RULE-SET,gfw,Proxies',
-  'RULE-SET,telegramcidr,Telegram',
-  'GEOIP,LAN,DIRECT',
-  'GEOIP,CN,DIRECT'
+  'RULE-SET,greatfire,Proxies',
+  'RULE-SET,tld-not-cn,Proxies',
+  'RULE-SET,direct,DIRECT',
+  'RULE-SET,lancidr,DIRECT,no-resolve',
+  'RULE-SET,cncidr,DIRECT,no-resolve',
+  'RULE-SET,telegramcidr,Proxies,no-resolve',
+  'GEOIP,LAN,DIRECT,no-resolve',
+  'GEOIP,CN,DIRECT,no-resolve',
 }
 
-config.rules = {table.unpack(extra_rules), table.unpack(config.rules)}
-config.dns = {enable = false, ...config.dns}
+if type(config.rules) == 'table' then
+  local merged = {}
+  for _, r in ipairs(extra_rules) do
+    table.insert(merged, r)
+  end
+  for _, r in ipairs(config.rules) do
+    table.insert(merged, r)
+  end
+  config.rules = merged
+end
 
 return config

@@ -1,0 +1,14 @@
+---
+title: "Multi-Subscription Prefix & Deduplication"
+order: 5
+---
+
+Designed as a **scoped transform** for individual contributor subscriptions inside a Clash Nyanpasu 2.0 [Composition profile](/tutorial/profiles-and-subscriptions#combine-multiple-profiles-composition).
+
+When merging multiple subscriptions that both name their nodes `HK 01` or `US 01`, duplicate names collide in the core. Attach a copy of this transform to each contributor profile (changing `PREFIX` to `"[Primary] "` or `"[Backup] "`):
+
+1. Prepends `PREFIX` to every proxy node in `proxies` (skipping nodes that already start with `PREFIX`).
+2. Appends `#2`, `#3`, and so on if the same subscription contains duplicate node names internally.
+3. Updates matching references inside the profile's own `proxy-groups` and `dialer-proxy` fields so the subscription remains valid even when activated on its own.
+
+Because renaming requires building a dynamic lookup map across `proxies` and `proxy-groups`, this example ships in **JavaScript** and **Lua**, and works across all supported cores.

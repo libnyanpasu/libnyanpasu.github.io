@@ -8,7 +8,7 @@ Before changing repository content, read [docs/development/README.md](docs/devel
 
 ## Core Rules
 
-- Every transform under `chains/<name>/` ships three script variants: `script.yaml` (Merge), `script.js` (JavaScript), and `script.lua` (Lua). They must produce the same configuration. See [Chain examples](docs/development/chains.md).
+- Every declarative transform under `chains/<name>/` ships three script variants: `script.yaml` (YAML Overlay), `script.js` (JavaScript), and `script.lua` (Lua). Purely dynamic transforms that cannot be expressed declaratively in YAML Overlay ship `script.js` and `script.lua`. All variants shipped for an example must produce the same configuration. See [Chain examples](docs/development/chains.md).
 - Every transform ships `readme.md` (English) and `readme.zh-cn.md` (Chinese). Commit the generated page stubs with the example.
 - Stage explicit paths only; never `git add .`, `-A`, `--all`, or `*`.
 - Commit subjects are imperative, at most 72 characters, without a trailing period. One commit does one example or one fix.

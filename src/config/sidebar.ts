@@ -61,22 +61,34 @@ function humanizeDirectoryName(name: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+interface ReadmeMeta {
+  title?: string;
+  order?: number;
+}
+
 /**
- * Resolve a readme's title, preferring YAML frontmatter `title:` and
- * falling back to the first `# Heading` for backwards compatibility.
+ * Resolve a readme's title and optional sidebar order, preferring YAML
+ * frontmatter `title:` / `order:` and falling back to the first `# Heading`.
  */
-function readReadmeTitle(readmePath: string): string | undefined {
+function readReadmeMeta(readmePath: string): ReadmeMeta {
   try {
     const md = readFileSync(readmePath, "utf-8");
     const frontmatter = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    let title: string | undefined;
+    let order: number | undefined;
     if (frontmatter) {
-      const title = frontmatter[1].match(/^title:\s*["']?(.+?)["']?\s*$/m);
-      if (title) return title[1];
+      const titleMatch = frontmatter[1].match(/^title:\s*["']?(.+?)["']?\s*$/m);
+      if (titleMatch) title = titleMatch[1];
+      const orderMatch = frontmatter[1].match(/^order:\s*(-?\d+(?:\.\d+)?)\s*$/m);
+      if (orderMatch) order = Number(orderMatch[1]);
     }
-    const heading = md.match(/^#\s+(.+)/m);
-    return heading ? heading[1].trim() : undefined;
+    if (!title) {
+      const heading = md.match(/^#\s+(.+)/m);
+      if (heading) title = heading[1].trim();
+    }
+    return { title, order };
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -105,11 +117,17 @@ function syncChainExamplePages() {
     generated.add(enFile);
     generated.add(zhFile);
 
+    const enMeta = readReadmeMeta(join(CHAINS_ROOT, name, "readme.md"));
+    const zhMeta = readReadmeMeta(join(CHAINS_ROOT, name, "readme.zh-cn.md"));
+    const order = enMeta.order ?? zhMeta.order;
+    const orderLines = order !== undefined ? ["sidebar:", `  order: ${order}`] : [];
+
     // English
-    const enTitle = readReadmeTitle(join(CHAINS_ROOT, name, "readme.md")) ?? name;
+    const enTitle = enMeta.title ?? name;
     const enContent = [
       "---",
       `title: "${enTitle.replace(/"/g, '\\"')}"`,
+      ...orderLines,
       "---",
       "",
       'import ChainExamplePage from "@/components/docs/chain-example-page.astro";',
@@ -120,13 +138,11 @@ function syncChainExamplePages() {
     writeFileSync(enFile, enContent);
 
     // Chinese
-    const zhTitle =
-      readReadmeTitle(join(CHAINS_ROOT, name, "readme.zh-cn.md")) ??
-      readReadmeTitle(join(CHAINS_ROOT, name, "readme.md")) ??
-      name;
+    const zhTitle = zhMeta.title ?? enMeta.title ?? name;
     const zhContent = [
       "---",
       `title: "${zhTitle.replace(/"/g, '\\"')}"`,
+      ...orderLines,
       "---",
       "",
       'import ChainExamplePage from "@/components/docs/chain-example-page.astro";',

@@ -34,7 +34,7 @@ for (const [path, mod] of Object.entries(readmeMods) as [string, { Content: unkn
 
 // --- tab label mapping ---
 const tabLabels: Record<string, string> = {
-  yaml: "Merge",
+  yaml: "YAML Overlay",
   js: "JavaScript",
   lua: "Lua",
 };
@@ -66,9 +66,14 @@ interface CodeFile {
 const tabGroups: { base: string; files: CodeFile[] }[] = [];
 for (const [base, files] of Object.entries(groups)) {
   if (files.length === 0) continue;
+  // Present YAML Overlay first, then JavaScript, then Lua
+  const tabOrder: Record<string, number> = { yaml: 0, js: 1, lua: 2 };
+  const sortedFiles = [...files].sort(
+    (a, b) => (tabOrder[a.ext] ?? 99) - (tabOrder[b.ext] ?? 99),
+  );
   tabGroups.push({
     base,
-    files: files.map((f) => ({
+    files: sortedFiles.map((f) => ({
       label: tabLabels[f.ext] ?? f.ext,
       lang: f.ext === "yaml" ? "yaml" : f.ext === "js" ? "js" : "lua",
       code: readFileSync(f.path, "utf-8").trimEnd(),

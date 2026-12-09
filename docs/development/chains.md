@@ -8,30 +8,31 @@ Chain examples are copy-ready profile transforms. Each one lives in `chains/<nam
 chains/<name>/
   readme.md          # English description (required)
   readme.zh-cn.md    # Chinese description (required)
-  script.yaml        # Merge variant (YAML overlay DSL)
-  script.js          # JavaScript variant
-  script.lua         # Lua variant
+  script.yaml        # YAML Overlay variant (required when declaratively expressible)
+  script.js          # JavaScript variant (required)
+  script.lua         # Lua variant (required)
 ```
 
 - `<name>` is a lowercase, hyphenated slug, such as `dns` or `mihomo-tailscale`.
+- Optional `order:` in `readme.md` front matter sets `sidebar.order` on the generated tutorial page stubs.
 - The tutorial page stubs are generated during the build's content sync. Commit them with the example.
 
-## Three variants
+## Script variants
 
-Every transform ships three script variants, and all three must produce the same configuration:
+Declarative transforms ship all three variants (`script.yaml`, `script.js`, and `script.lua`). Transforms that require cross-field procedural logic (such as scanning `proxies` to dynamically build regional `proxy-groups` and prune dead `rules` references) may omit `script.yaml` and ship `script.js` + `script.lua`. All shipped variants for an example must produce the same configuration:
 
-| File          | Tab label  | Shape                                                                                                                                                             |
-| ------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `script.yaml` | Merge      | Overlay DSL with `prepend-*`, `append-*`, `override__*`, `filter__*` directives. See the [proxy chain tutorial](../../src/content/docs/tutorial/proxy-chain.mdx). |
-| `script.js`   | JavaScript | `export default function main(config) { ...; return config; }`                                                                                                    |
-| `script.lua`  | Lua        | Mutates the global `config` table and ends with `return config`.                                                                                                  |
+| File          | Tab label    | Shape                                                                                                                                                              |
+| ------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `script.yaml` | YAML Overlay | Overlay DSL with `prepend__*`, `append__*`, `override__*`, `filter__*` directives. See [Transform Engines](../../src/content/docs/tutorial/transform-engines.mdx). |
+| `script.js`   | JavaScript   | `export default function main(config) { ...; return config; }`                                                                                                     |
+| `script.lua`  | Lua          | Mutates the global `config` table and ends with `return config`.                                                                                                   |
 
 Rules:
 
 - Each variant is complete on its own. Do not rely on another variant or a shared helper file.
-- Use the same keys, values, and rule order in all three. Rule order matters: rules are matched top to bottom.
+- Use the same keys, values, and rule order across all shipped variants. Rule order matters: rules are matched top to bottom.
 - Keep the comment style of the existing examples: short Chinese or English notes that explain why a field is set, with optional fields commented out.
-- Match a field's semantics across formats. A YAML `override__path` skips with a warning when the path is missing, but JavaScript and Lua assignments always apply. If a YAML directive can be skipped, say so in the readme and keep the JavaScript and Lua variants' behavior the same for the intended profile.
+- Match a field's semantics across formats. A YAML `override__path` skips with a warning when the path is missing, whereas bare mapping keys merge/create and JavaScript/Lua assignments always apply. If a YAML directive can be skipped, say so in the readme and keep the JavaScript and Lua variants' behavior aligned for the intended profile.
 - Do not add speculative options beyond the example's purpose.
 
 ### Multi-tier examples
@@ -40,7 +41,7 @@ Some examples offer several tiers in the readme, such as the DNS example's Simpl
 
 ## Readme
 
-- Start with front matter that sets `title:`. Use the English title in `readme.md` and the Chinese title in `readme.zh-cn.md`.
+- Start with front matter that sets `title:` (and optional numeric `order:`). Use the English title in `readme.md` and the Chinese title in `readme.zh-cn.md`.
 - Explain what the transform changes, what it requires (for example, a core that supports a given proxy type), and link [Choose and manage a core](../../src/content/docs/tutorial/cores-and-compatibility.mdx) where relevant.
 - Both readmes must describe the same tiers and the same script behavior.
 
@@ -48,9 +49,9 @@ Some examples offer several tiers in the readme, such as the DNS example's Simpl
 
 Before committing a chain example, check all of the following:
 
-1. Every fenced `yaml` block in the readmes parses, and `script.yaml` parses.
+1. Every fenced `yaml` block in the readmes parses, and `script.yaml` (when present) parses.
 2. `script.js` passes a syntax check as an ES module, and `script.lua` passes `luac -p`.
-3. Run the three variants against the same base configuration and compare the resulting `dns` (or other changed) sections. They must match.
+3. Run all shipped variants against the same base configuration and compare the resulting changed sections. They must match.
 4. `pnpm check`, `pnpm lint`, `pnpm exec oxfmt --check chains`, and `pnpm exec astro build` pass.
 5. Remove the generated `project.inlang/cache` directory if the build created it.
 

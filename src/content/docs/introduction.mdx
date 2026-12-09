@@ -6,72 +6,64 @@ sidebar:
 
 import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Clash Nyanpasu is a cross-platform desktop client built with Tauri for managing Clash-compatible proxy profiles and their runtime on Windows, macOS, and Linux. The 2.0 release line adds a redesigned profile workflow, traffic analysis, and a customizable dashboard.
+Clash Nyanpasu is a cross-platform desktop client built with Tauri for managing Clash-compatible proxy profiles, cores, routing, and traffic insights on Windows, macOS, and Linux. The 2.0 release line introduces composition profiles, YAML/JavaScript/Lua processing chains with step-by-step inspection, multi-dimensional traffic topology, network-triggered proxy rules, remote browser access, and `nyanpasu-cli` agent integrations.
 
-## Choose a guide
+## Explore the documentation
 
 <CardGrid>
   <LinkCard
-    title="Make your first connection"
+    title="Getting Started & Core Concepts"
     href="/getting-started/first-connection/"
-    description="Import a profile, choose a proxy, and verify that traffic is routed."
+    description="Install Clash Nyanpasu, complete your first connection, and understand capture vs. routing modes."
   />
   <LinkCard
-    title="Manage profiles and subscriptions"
+    title="Core Features & Workspace"
     href="/features/profiles-and-subscriptions/"
-    description="Import remote or local profiles and keep subscriptions up to date."
+    description="Master composition profiles, proxy group pinning, providers, live connection auditing, and logs."
   />
   <LinkCard
-    title="Choose and manage a core"
-    href="/networking/cores-and-runtime/"
-    description="Compare built-in engines and check configuration compatibility."
-  />
-  <LinkCard
-    title="Choose System Proxy or TUN"
+    title="Networking, DNS & Runtime Fields"
     href="/networking/system-proxy-tun/"
-    description="Understand how traffic enters the core and how routing modes work."
+    description="Configure System Proxy, TUN, Linux Transparent Proxy, Wi-Fi Network Rules, DNS takeover, and guard fields."
   />
   <LinkCard
-    title="Dashboard and traffic analysis"
-    href="/features/connections-rules-traffic/"
-    description="Arrange widgets and inspect traffic by process, destination, and route."
+    title="Real-World Scenarios & Tips"
+    href="/recipes/developer-tools-proxy/"
+    description="Route Terminal, Git, WSL2, Docker, UWP apps, LAN devices, and UDP games with STUN detection."
   />
   <LinkCard
-    title="Troubleshoot a connection"
+    title="Customization & Integrations"
+    href="/integrations/cli-and-ai-agents/"
+    description="Use Material You themes, custom CSS, backups, cloud sync, remote Web access, nyanpasu-cli, and AI skills."
+  />
+  <LinkCard
+    title="Symptom-Based Troubleshooting"
     href="/troubleshooting/symptom-guide/"
-    description="Follow checks for startup, profile, proxy, and permission problems."
+    description="Diagnose proxy residue, Service Mode fallback, DNS/IPv6 leaks, VPN conflicts, and startup errors."
   />
 </CardGrid>
 
 ## What you can do
 
-- Import remote subscriptions and local configuration files, then choose which profile is active.
-- Add YAML, JavaScript, or Lua transformations to a profile and inspect generated configuration changes.
-- Choose proxy nodes, view delay results, and inspect connections, rules, logs, and traffic reports.
-- Arrange dashboard widgets for traffic, connections, proxy status, core status, and subscription information.
+- Manage remote subscriptions, local files, linked external files, and multi-source **Composition** profiles in folders.
+- Transform configurations with **YAML Overlay**, **JavaScript**, or **Lua**, and audit every field diff in the **Inspector**.
+- Switch and update built-in **Mihomo**, **Clash Rust**, **Meow**, and **Clash Premium** cores (Stable and Alpha tracks).
+- Automate **System Proxy**, **TUN Mode**, or Linux **Transparent Proxy** based on Wi-Fi SSID, Ethernet, or gateway MAC rules.
+- Take over **DNS & Hosts** visually, probe public IP and UDP reachability via **STUN**, and trace traffic across Sankey paths and geography views.
+- Control a running instance from the terminal with `nyanpasu-cli`, link built-in **AI Agent Skills**, or connect through authenticated **Remote Browser Access**.
 
-Feature availability can depend on the selected core, operating system, and release package. See the [installation guide](../getting-started/install) and the [current releases](https://github.com/libnyanpasu/clash-nyanpasu/releases) for platform details.
+Feature availability depends on the selected core, operating system, and release package. See the [installation guide](../getting-started/install) and [official GitHub releases](https://github.com/libnyanpasu/clash-nyanpasu/releases) for platform details.
 
 ## Platform and core support
 
-<Badge text="Windows" variant="success" /> <Badge text="macOS" variant="success" />
-<Badge text="Linux" variant="success" />
+<Badge text="Windows · x64 / ARM64" variant="success" /> <Badge text="macOS · Intel / Apple Silicon" variant="success" /> <Badge text="Linux · DEB / RPM / AppImage" variant="success" />
 
-The app includes several core engines, each with different configuration support. The current built-in choices are Clash Premium, Mihomo and Mihomo Alpha, Clash Rust and Clash Rust Alpha, and Meow and Meow Alpha. Check [core compatibility](../networking/cores-and-runtime) before selecting an engine for a profile.
-
-## Features
-
-- Choose proxy nodes and change routing modes from the tray menu.
-- Manage and update multiple stable and Alpha core builds in the app.
-- Apply profile transformations with YAML, JavaScript, or Lua, and manage remote providers.
-- Use the Material You interface and its motion effects across the main views.
-- Configure mixed proxy ports, including automatic selection of a free port.
-- Review connections, rules, logs, subscriptions, and traffic from one desktop app.
+Built-in core management covers Clash Premium, Mihomo and Mihomo Alpha, Clash Rust and Clash Rust Alpha, and Meow and Meow Alpha. Review [Cores, Control Channel, and Runtime Fields](../networking/cores-and-runtime) before switching engines for an existing profile.
 
 ## The name and icon
 
 The name _Nyanpasu_ comes from Nyanpasu AOSP. The project initially adopted its icon and received permission from its owners to use the name and logo. The project also acknowledges the open-source community and the projects that make its core engines and desktop app possible.
 
-In Chinese, _喵帕斯 (Miāo pà sī)_ is a convenient abbreviation for Clash Nyanpasu.
+In Chinese, _喵帕斯 (Miāo pà sī)_ is a common nickname for Clash Nyanpasu.
 
-The project is free and open source. Contributions and issue reports are welcome on [GitHub](https://github.com/libnyanpasu/clash-nyanpasu).
+The project is free and open source under GPL-3.0. Contributions and issue reports are welcome on [GitHub](https://github.com/libnyanpasu/clash-nyanpasu).

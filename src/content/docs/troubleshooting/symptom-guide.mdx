@@ -1,39 +1,75 @@
 ---
-title: "Troubleshoot a connection"
+title: "Symptom-Based Troubleshooting Guide"
+description: "Diagnose and fix proxy residue offline states, green latency tests with broken browsing, PPPoE issues, Service Mode fallback, TUN/VPN conflicts, and subscription errors."
 sidebar:
   order: 1
 ---
 
-Work through these checks in order. After each change, retry the same app or website so you can tell what fixed the problem.
+import { Steps } from "@astrojs/starlight/components";
 
-## The core does not start
+Instead of guessing and toggling every switch at once, match your **exact symptom** below and test one change at a time.
 
-1. Open the dashboard and check the core status.
-2. Confirm that a configuration is active. If you just imported one, open [Profiles and subscriptions](../../features/profiles-and-subscriptions).
-3. Open **Logs** and look for the first core or configuration error around the time it failed.
-4. If the message names a missing field or unsupported option, check that the configuration matches the selected core. See [Choose and manage a core](../../networking/cores-and-runtime), then ask the profile provider or author about compatibility.
+```mermaid
+flowchart TD
+    Start["Traffic fails or routes unexpectedly"] --> Q1{"Is Core Status 'Running' on Dashboard?"}
+    Q1 -->|No / Crashed| FixCore["Check Logs -> Core & Profile Inspector for rejected fields"]
+    Q1 -->|Yes| Q2{"Does the request appear in Connections when you retry?"}
+    Q2 -->|No| FixCapture["Traffic never reached the core: check System Proxy, Bypass, UWP, or TUN + Service Mode"]
+    Q2 -->|Yes| Q3{"Which rule & outbound did it match in Connections?"}
+    Q3 -->|Wrong rule / DIRECT| FixRule["Check Routing Mode (not Direct), Browser DoH, and rule order"]
+    Q3 -->|Expected proxy node| FixNode["Check Logs -> Core for dial/TLS/DNS errors, system clock, or QUIC UDP"]
+```
 
-## The core runs, but there is no connection
+## 1. “I have no internet at all whenever Clash Nyanpasu is closed!”
 
-1. Open **Proxies**, select the group used by your configuration, and choose an available node. Run the group's delay test if one is available.
-2. Check that the [proxy mode](../../networking/system-proxy-tun) is not **Direct** if you expect traffic to use a proxy.
-3. Check the **Connections** and **Rules** pages while retrying the request. They can show whether the request reached the core and which rule handled it.
-4. If the request is missing from both pages, confirm that System Proxy or TUN is enabled for the traffic you are testing.
+- **Why it happens**: After a sudden power loss, OS crash, or forced process kill, Clash Nyanpasu could not restore your operating system's previous proxy state, leaving the OS pointing to a closed `127.0.0.1:<port>`.
+- **Fix**:
+  - **Quickest**: Launch Clash Nyanpasu once, toggle **System Proxy** on and back **Off**, then quit normally.
+  - **Manual OS reset**:
+    - **Windows**: Open **Windows Settings → Network & internet → Proxy → Manual proxy setup** and turn **Use a proxy server** **Off**.
+    - **macOS**: Open **System Settings → Network → (Your active Wi-Fi/Ethernet) → Details → Proxies** and turn off **Web Proxy (HTTP)**, **Secure Web Proxy (HTTPS)**, and **SOCKS Proxy**.
+    - **Linux (GNOME)**: Open **Settings → Network → Proxy** and switch to **Disabled** / **None**.
 
-## Only one app bypasses the proxy
+## 2. “All nodes show green latency numbers, yet websites won't open!”
 
-Some applications ignore the operating system's system proxy setting or use their own proxy configuration. See [System Proxy and TUN](../../networking/system-proxy-tun) to choose a mode that covers the application. Check the app's own proxy settings before changing the global routing mode.
+A green delay test only confirms the core reached the test URL—check these five common culprits:
 
-## A profile will not import or update
+1. **Routing Mode stuck on `Direct` (or group pointing to `DIRECT`/`REJECT`)**: Check **Routing Mode** on **Dashboard** and ensure it is set to **Rule** or **Global**, and confirm your active selector group in **Proxies** has an actual node selected.
+2. **System clock out of sync**: Modern proxy protocols (VMess, VLESS, Trojan, Hysteria2, TLS 1.3) reject handshakes if your computer's clock drifts by more than `30–60` seconds. Sync your OS date & time automatically (`Resync now`) and retry.
+3. **Browser extension port mismatch**: If SwitchyOmega / ZeroOmega points hardcoded to `127.0.0.1:7890` while Nyanpasu's **Mixed Port** fell back to `7891` under **Allow Fallback**, either set the browser extension to **System Proxy** or set Nyanpasu's **Mixed Port** to **Fixed** (`Settings → Clash → Ports & Network`).
+4. **QUIC / IPv6 blackhole**: Turn **IPv6** to **Always off** (`Settings → Clash → Ports & Network`) if your nodes lack IPv6, and disable browser QUIC if a node drops UDP `443` (see [UWP, LAN, and Browser Pitfalls](../../recipes/apps-and-lan-sharing)).
+5. **Stale DNS cache**: Flush both caches (**Settings → Clash → DNS & Hosts → Flush core DNS cache** and **Settings → System → Service & Startup → Flush DNS Cache**).
 
-Check that the local file is a supported configuration, or that the remote URL is current and reachable. Some subscription services choose the response using the request's User-Agent; if the downloaded file has no usable proxy nodes, ask the provider whether it supports Clash Nyanpasu. Never include the full subscription URL in a public report.
+## 3. “Service Mode is on, yet TUN Mode will not start (or falls back to Local)”
 
-## TUN or permissions fail
+- **Check the fallback banner**: Open **Settings → System → Service & Startup** (or check the **Core status** widget on **Dashboard**). If it says `Service not installed`, `Service not running`, or `Service needs update` (`Core is running locally for now`), click **Install** / **Update** / **Start** first.
+- **macOS Gatekeeper blocking the helper copy**: Allowing `Clash Nyanpasu.app` does **not** automatically allow the `nyanpasu-service` binary copied outside the app bundle for `launchd`. Check **System Settings → Privacy & Security** for a blocked item notice, confirm background items under **System Settings → General → Login Items & Extensions** are enabled, or clear quarantine on the helper binary path (see [FAQ](../faq)).
+- **Windows Portable & Linux AppImage**: Never launch the entire desktop GUI or AppImage under `sudo`. Run the desktop app as your normal user and install **System Service** via the in-app elevation prompt. On Windows Portable builds, remember that enabling OS startup launches as a standard user—install **System Service** so privileged core operations do not require elevating the whole UI.
 
-Follow the platform-specific steps in [System Proxy and TUN](../../networking/system-proxy-tun). If the app reports that a service is missing or incompatible, open **Settings** and review the service status before reinstalling anything. Avoid changing core file ownership or permissions manually unless a current official guide specifically instructs you to do so.
+## 4. “System Proxy works on Wi-Fi, but fails on Windows PPPoE broadband dial-up”
 
-## Share a useful report
+Windows maintains separate proxy registry entries per dial-up/VPN adapter alongside the default LAN entry. Make sure you run the latest Clash Nyanpasu 2.0 build, avoid non-ASCII characters when naming the Windows PPPoE dial-up connection, or use **Service Mode + TUN Mode** so device routing works independently of Windows WinINet adapter proxy entries.
 
-Use **Help → Collect Logs** to gather diagnostics. Before sharing them, check for private domains, addresses, subscription URLs, tokens, or other account details and redact anything sensitive. Include your app version, operating system, selected core, the steps that reproduce the problem, and the first relevant error message.
+## 5. “Enabling TUN breaks intranet sites, printers, corporate VPNs, or dual-NIC setups”
 
-If the checks above do not resolve the issue, search existing [GitHub issues](https://github.com/libnyanpasu/clash-nyanpasu/issues) before [opening a new report](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose).
+- **Corporate VPN collisions (Cisco AnyConnect, Sangfor EasyConnect, GlobalProtect)**: Enterprise VPNs and Clash TUN both rewrite system routing tables and DNS hijack rules. Configure a [Network Rule](../../networking/network-rules) for your office Wi-Fi/Ethernet that sets **TUN Mode → Turn off** and uses **System Proxy** (or selective terminal/browser proxy) while on the corporate network.
+- **LAN devices / `.local` / `.lan` hosts fail under TUN**: Add your internal domain suffixes to **Fake-IP filter** (`Blacklist` mode) under **Settings → Clash → DNS & Hosts** so they resolve to real internal IPs instead of `198.18.x.x`.
+- **Wi-Fi and Ethernet connected simultaneously (or Windows IPv4 forwarding)**: When two physical NICs are active at once, `auto-detect-interface` in the core can pick the wrong outbound adapter, or active Windows IPv4 NIC forwarding can interfere with TUN return packets. Disconnect the unused NIC or specify `interface-name` explicitly in a scoped YAML Merge transform.
+
+## 6. “Subscription fails to download, or saving settings says ‘Core refused config’”
+
+- **Empty nodes or `HTTP 403` on subscription sync**: Open the profile's detail panel in **Profiles**, edit **User-Agent (`UA`)** to `clash-meta`, and if the subscription host itself is blocked directly, toggle **Update profile via Clash proxy** (once you have any working bootstrap node) or check **Sync History** for the exact HTTP status code.
+- **Candidate config refused on save/switch**: Open **Profiles → Inspect** (or click **View this configuration** on the candidate notice). Check which step failed or whether **Clash Field Filter** (`Settings → Clash → Runtime Config`) stripped a required top-level key, and verify your selected engine supports the proxy types in your file ([Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime)).
+
+## 7. Export clean diagnostics for GitHub Issues
+
+If none of the steps above solves the problem:
+
+<Steps>
+
+1. Reproduce the issue once while **Application Log Level** and **Core Log Level** are set to `info` or `debug` (**Settings → Nyanpasu → Logs & History**).
+2. Click **Help → Collect Logs** from the top menu bar to export a diagnostic bundle.
+3. **Redact sensitive data before uploading**: Remove full subscription URLs, server IPs/domains, passwords, and remote access tokens.
+4. Search existing [GitHub Issues](https://github.com/libnyanpasu/clash-nyanpasu/issues) and attach your OS version, package type (Installer / Portable / DMG / DEB / RPM / AppImage / AUR), active core version, and the **first** error recorded in **Logs**.
+
+</Steps>

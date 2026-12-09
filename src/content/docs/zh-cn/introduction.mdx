@@ -6,72 +6,62 @@ sidebar:
 
 import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 是一款基于 Tauri 的跨平台桌面客户端，可在 Windows、macOS 和 Linux 上管理 Clash 兼容代理配置及其运行状态。2.0 系列重新设计了配置管理流程，并加入流量分析和可定制仪表盘。
+Clash Nyanpasu 是一款基于 Tauri 构建的跨平台桌面代理客户端，可在 Windows、macOS 和 Linux 上统一管理 Clash 兼容配置、多代理内核、分流路由与流量可观测数据。2.0 系列带来了免脚本多源**组合配置**、可逐步对比差异的 **YAML / JavaScript / Lua 转换链**、多维**流量拓扑分析**、按网络环境自动触发的**网络规则**、细粒度**远程浏览器访问**以及 `nyanpasu-cli` 与 **AI 智能体技能**集成。
 
-## 选择一篇指南
+## 文档导航
 
 <CardGrid>
   <LinkCard
-    title="完成首次连接"
+    title="快速上手与核心概念"
     href="/zh-cn/getting-started/first-connection/"
-    description="导入配置、选择代理，并确认流量已正常转发。"
+    description="安装客户端、跑通首次连接，并厘清流量接管方式与出站路由模式的区别。"
   />
   <LinkCard
-    title="管理配置与订阅"
+    title="核心功能全景"
     href="/zh-cn/features/profiles-and-subscriptions/"
-    description="导入远程或本地配置，并保持订阅及时更新。"
+    description="掌握组合配置、代理组节点固定与断连策略、资源健康检查、实时连接审计与三端日志。"
   />
   <LinkCard
-    title="选择和管理内核"
-    href="/zh-cn/networking/cores-and-runtime/"
-    description="了解内置内核，并检查配置兼容性。"
-  />
-  <LinkCard
-    title="选择系统代理或 TUN"
+    title="网络接管与内核治理"
     href="/zh-cn/networking/system-proxy-tun/"
-    description="了解流量如何进入内核，以及路由模式的区别。"
+    description="配置系统代理、TUN、Linux 透明代理、按 Wi-Fi 自动切换规则、DNS 接管与受管字段优先级。"
   />
   <LinkCard
-    title="仪表盘与流量分析"
-    href="/zh-cn/features/connections-rules-traffic/"
-    description="调整小组件，并按进程、目标和路由查看流量。"
+    title="场景实战与使用技巧"
+    href="/zh-cn/recipes/developer-tools-proxy/"
+    description="打通终端命令行、Git HTTPS/SSH、WSL2、Docker、UWP 应用、局域网共享与游戏 STUN 检测。"
   />
   <LinkCard
-    title="排查连接问题"
+    title="进阶定制与生态集成"
+    href="/zh-cn/integrations/cli-and-ai-agents/"
+    description="定制 Material You 主题与 CSS 预设、目录迁移与云同步、远程访问、nyanpasu-cli 与 AI 智能体技能。"
+  />
+  <LinkCard
+    title="症状级故障排查手册"
     href="/zh-cn/troubleshooting/symptom-guide/"
-    description="逐步检查启动、配置、代理和权限问题。"
+    description="按症状快速定位断网残留、服务模式回退、有延迟打不开网页、DNS/IPv6 泄露与办公 VPN 冲突。"
   />
 </CardGrid>
 
-## 可以用它做什么
+## 核心能力一览
 
-- 导入远程订阅和本地配置文件，并选择当前启用的配置。
-- 为配置添加 YAML、JavaScript 或 Lua 转换，并检查生成配置的变化。
-- 选择代理节点、查看延迟结果，以及检查连接、规则、日志和流量报告。
-- 将流量、连接、代理状态、内核状态和订阅信息等小组件排列到仪表盘。
+- 统一管理远程订阅、本地文件、外部链接文件与多订阅**组合配置**，支持文件夹归类与同步历史追踪。
+- 使用 **YAML Overlay**、**JavaScript** 或 **Lua** 加工配置，并在**配置检查器**中逐步审查快照差异与步骤日志。
+- 在应用内一键切换与更新 **Mihomo**、**Clash Rust**、**Meow** 及 **Clash Premium**（含稳定版与 Alpha 滚动分支）。
+- 借助**网络规则**识别 Wi-Fi 名称、以太网或网关 MAC 地址，进出不同网络环境时自动开关系统代理、TUN 或透明代理。
+- 可视化接管 **DNS 与 Hosts**，内置 **STUN 公网 IP 检测**、桑基图连接路径与地理分布估算。
+- 支持通过终端 `nyanpasu-cli` 或 **Claude Code / Codex 等 AI 智能体技能**安全操控运行实例，也可开启基于令牌权限的**远程浏览器访问**。
 
-具体功能可能受所选内核、操作系统和安装包影响。平台信息请参阅[安装指南](../getting-started/install)和 [GitHub 当前发布版本](https://github.com/libnyanpasu/clash-nyanpasu/releases)。
+具体功能受所选内核、操作系统与安装包类型影响，请参阅[安装与更新指南](../getting-started/install)及 [GitHub 官方发布页](https://github.com/libnyanpasu/clash-nyanpasu/releases)。
 
 ## 平台与内核支持
 
-<Badge text="Windows" variant="success" /> <Badge text="macOS" variant="success" />
-<Badge text="Linux" variant="success" />
+<Badge text="Windows · x64 / ARM64" variant="success" /> <Badge text="macOS · Intel / Apple 芯片" variant="success" /> <Badge text="Linux · DEB / RPM / AppImage" variant="success" />
 
-应用内置多个代理内核，各自支持的配置字段和功能有所不同。当前可选内核包括 Clash Premium、Mihomo 与 Mihomo Alpha、Clash Rust 与 Clash Rust Alpha，以及 Meow 与 Meow Alpha。选择内核前，请先阅读[内核兼容性说明](../networking/cores-and-runtime)。
-
-## 功能
-
-- 从托盘菜单选择代理节点并切换路由模式。
-- 在应用内管理和更新多个 Stable 与 Alpha 内核版本。
-- 使用 YAML、JavaScript 或 Lua 转换配置，并管理远程提供者。
-- 使用采用 Material You 设计的界面和动效。
-- 配置混合代理端口，也可以自动选择可用端口。
-- 在同一桌面应用中查看连接、规则、日志、订阅和流量。
+内置核心管理器覆盖 Clash Premium、Mihomo 与 Mihomo Alpha、Clash Rust 与 Clash Rust Alpha，以及 Meow 与 Meow Alpha。为配置切换内核前，建议先阅读[多内核、控制通道与运行时字段治理](../networking/cores-and-runtime)。
 
 ## 名称与图标
 
-名称中的 _Nyanpasu_ 来自 Nyanpasu AOSP。项目早期沿用了 Nyanpasu AOSP 的图标，并获得其所有者授权使用名称和标志。项目也感谢开源社区，以及为内核和桌面应用提供基础的各个项目。
+名称中的 _Nyanpasu_ 源自 Nyanpasu AOSP，早期沿用了其图标并获得名称与标志授权；同时感谢开源社区及各代理内核与前端技术栈项目提供的坚实基础。中文社区通常将 Clash Nyanpasu 简称为 _喵帕斯_。
 
-中文交流中也常用 _喵帕斯_ 作为 Clash Nyanpasu 的简称。
-
-本项目是自由开源软件，欢迎通过 [GitHub](https://github.com/libnyanpasu/clash-nyanpasu) 参与贡献或反馈问题。
+本项目是基于 GPL-3.0 协议的自由开源软件，欢迎通过 [GitHub](https://github.com/libnyanpasu/clash-nyanpasu) 参与贡献或反馈问题。

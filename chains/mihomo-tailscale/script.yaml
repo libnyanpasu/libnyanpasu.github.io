@@ -1,33 +1,32 @@
-# 1. 添加 Mihomo 原生 Tailscale 节点
-prepend-proxies:
+# 1. Add Mihomo native Tailscale node
+prepend__proxies:
   - name: "Tailscale"
     type: tailscale
-    hostname: "nyanpasu-tailscale" # 在 Tailscale 控制台显示的设备名
-    # auth-key: "tskey-auth-xxxxxxxxxxxx" # 替换为 Tailscale 控制台生成的 Auth Key，或者在首次启动时查阅日志交互式 URL，详见 https://wiki.metacubex.one/config/proxies/tailscale/
-    state-dir: "nyanpasu-ts-state" # 持久化节点状态，防止每次重载都注册新设备
-    # accept-routes: true # 关键：必须开启，才能接收家里转发的 192.168.1.0/24 路由
+    hostname: "nyanpasu-tailscale" # Device name shown in the Tailscale admin console
+    # auth-key: "tskey-auth-xxxxxxxxxxxx" # Optional auth key; or use the interactive login URL in core logs
+    state-dir: "nyanpasu-ts-state" # Persist node identity across core reloads
+    # accept-routes: true # Enable to receive subnet routes advertised by your home router
     udp: true
-    # control-url: "https://controlplane.tailscale.com" # 官方默认可不写；自建 Headscale 时填你的地址
-    # ephemeral: false # 设为 true 则离线后自动从控制台移除该设备
-    # exit-node: "" # 如需把家里某台设备当出口节点，填其 Tailscale IP 或域名
-    # exit-node-allow-lan-access: false
+    # control-url: "https://controlplane.tailscale.com" # Override when using self-hosted Headscale
+    # ephemeral: false
+    # exit-node: ""
 
-# 2. 添加策略组（可选，方便在面板里查看状态或手动切换）
-prepend-proxy-groups:
+# 2. Add selector group so you can inspect status or bypass to DIRECT
+prepend__proxy-groups:
   - name: "Home-Tailscale"
     type: select
     proxies:
       - "Tailscale"
-      - DIRECT
+      - "DIRECT"
 
-# 3. 前置规则：把家庭内网和 Tailnet 流量导向 Tailscale 节点
-append-rules:
-  - IP-CIDR,100.64.0.0/10,Home-Tailscale,no-resolve
-  # - IP-CIDR,192.168.1.0/24,Home-Tailscale,no-resolve # 可选内网网段转发
-  - IP-CIDR6,fd7a:115c:a1e0::/48,Home-Tailscale,no-resolve
-  - DOMAIN-SUFFIX,ts.net,Home-Tailscale
+# 3. Prepend Tailnet and optional home LAN subnet rules ahead of subscription rules
+prepend__rules:
+  - "IP-CIDR,100.64.0.0/10,Home-Tailscale,no-resolve"
+  # - "IP-CIDR,192.168.1.0/24,Home-Tailscale,no-resolve" # Optional advertised home LAN subnet
+  - "IP-CIDR6,fd7a:115c:a1e0::/48,Home-Tailscale,no-resolve"
+  - "DOMAIN-SUFFIX,ts.net,Home-Tailscale"
 
-# 4. DNS 适配：让 MagicDNS 走 Tailscale 节点解析
+# 4. Route MagicDNS lookups through the Tailscale node
 dns:
   nameserver-policy:
     "+.ts.net": "100.100.100.100#Tailscale"

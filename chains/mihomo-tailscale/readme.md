@@ -1,7 +1,12 @@
 ---
 title: "Add Mihomo Native Tailscale"
+order: 7
 ---
 
-Adds a native [`tailscale`](https://wiki.metacubex.one/config/proxies/tailscale/) node, a `Home-Tailscale` proxy group, rules that route your home LAN and Tailnet traffic through it, and MagicDNS resolution via `100.100.100.100`.
+Adds a native Mihomo [`tailscale`](https://wiki.metacubex.one/en/config/proxies/tailscale/) node, a `Home-Tailscale` selector group, prepended routing rules (`prepend__rules`) for your Tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`, `*.ts.net`) and optional home LAN subnet, plus MagicDNS resolution via `100.100.100.100#Tailscale`.
 
-Requires a core that supports the native `tailscale` proxy type. See [Choose and manage a core](/tutorial/cores-and-compatibility) before applying it. For `auth-key`, the interactive login URL, and other options, see the [Mihomo Tailscale documentation](https://wiki.metacubex.one/config/proxies/tailscale/).
+Notes before applying:
+
+- Requires a core that supports the native `tailscale` outbound (Mihomo or Mihomo Alpha); see [Cores and configuration compatibility](/tutorial/cores-and-compatibility).
+- Make sure `dns` is allowed in **Clash Field Filter** and Nyanpasu's built-in **DNS Settings** override is turned off if you want the `nameserver-policy` entry for `+.ts.net` to take effect (see [Pipeline Precedence and Debugging](/tutorial/pipeline-and-debugging)).
+- If you uncomment `accept-routes: true` and a home LAN CIDR (such as `192.168.1.0/24`), ensure that subnet does not overlap with the local Wi-Fi or Ethernet subnet you are currently connected to. For `auth-key` and interactive sign-in URLs in core logs, see the [Mihomo Tailscale documentation](https://wiki.metacubex.one/en/config/proxies/tailscale/).

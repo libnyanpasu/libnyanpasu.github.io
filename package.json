@@ -17,7 +17,7 @@
     "docs:dev": "astro dev",
     "docs:build": "pnpm build",
     "docs:preview": "astro preview",
-    "lint": "oxlint --ignore-path .gitignore --ignore-pattern '.astro/**' .",
+    "lint": "oxlint --ignore-path .gitignore --ignore-pattern '.astro/**' --ignore-pattern 'vendor/**' .",
     "fmt": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore --write .",
     "fmt:check": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore --check .",
     "prepare": "husky",
@@ -30,6 +30,9 @@
     "@iconify-json/lucide": "^1.2.155",
     "@iconify-json/material-symbols": "^1.2.100",
     "@iconify/utils": "^3.1.7",
+    "@nyanpasu/theme": "workspace:^",
+    "@nyanpasu/ui": "workspace:^",
+    "@nyanpasu/utils": "workspace:^",
     "@paper-design/shaders-react": "^0.0.84",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -49,6 +52,7 @@
     "@astrojs/starlight": "^0.43.1",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@iconify/json": "^2.2.567",
     "@inlang/paraglide-js": "^3.2.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/d3-array": "^3.2.2",
@@ -66,9 +70,9 @@
     "oxlint": "^1.93.0",
     "playwright": "^1.65.1",
     "sharp": "^0.35.5",
-    "starlight-theme-md3": "^0.2.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "unplugin-icons": "^24.0.0"
   },
   "engines": {
     "node": ">=26"

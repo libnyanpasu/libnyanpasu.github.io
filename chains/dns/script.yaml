@@ -1,6 +1,8 @@
-# Simple tier: replace the whole dns block with encrypted resolvers.
-# override__dns is skipped with a warning when the profile has no dns block;
-# in that case use a plain `dns:` key instead so it is merged in.
+# Simple tier: ensure `dns` exists even if the source profile omitted it,
+# then replace the whole `dns` block cleanly with encrypted resolvers.
+dns:
+  enable: true
+
 override__dns:
   enable: true
   ipv6: false

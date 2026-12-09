@@ -1,14 +1,24 @@
 ---
-title: "DNS Configuration"
+title: "DNS Leak Protection & Fake-IP Setup"
+order: 6
 ---
 
-These examples replace the DNS section using the `override__dns` directive. Pick the one that matches what you need. `override__dns` replaces an existing `dns` block and is skipped if no `dns` block exists; if your configuration has no `dns` section yet, use a plain `dns:` key instead so it is merged in.
+Replaces the `dns` section cleanly using `dns:` followed by `override__dns` so the block is created even if your subscription has no `dns` section yet, without leaving stale subkeys behind. The `script.*` files below implement the **Simple** tier; copy **Full** or **Secure** into your transform if you need `fake-ip` and anti-leak policies.
+
+Before applying a custom DNS transform, check two app settings (see [Pipeline Precedence and Debugging](/tutorial/pipeline-and-debugging)):
+
+- Turn off Clash Nyanpasu's built-in **DNS Settings** override so post-processing does not replace your `dns` table.
+- If **Clash Field Filter** is enabled under **Clash Settings**, make sure `dns` (and `hosts` if used) is allowed.
+- Optional fields such as `respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, and `cache-algorithm` depend on the selected core; see [Cores and configuration compatibility](/tutorial/cores-and-compatibility).
 
 ## Simple
 
-Encrypted DoT/DoH resolvers with `redir-host`. A sensible default that avoids plaintext DNS without extra tuning.
+Encrypted DoT/DoH resolvers with `redir-host`. A lightweight baseline that avoids plaintext DNS queries without Fake-IP side effects.
 
 ```yaml
+dns:
+  enable: true
+
 override__dns:
   enable: true
   ipv6: false
@@ -35,77 +45,78 @@ override__dns:
 
 ## Full
 
-Everything turned on: `fake-ip`, fallback anti-pollution, per-domain `nameserver-policy`, `hosts`, cache tuning, and dedicated resolvers for proxy servers and direct connections. Treat it as a reference and remove what you do not need.
+Leak-resistant `fake-ip` setup for Mihomo: separates `proxy-server-nameserver` (preventing proxy-node hostname bootstrap deadlocks) and `direct-nameserver`, splits domestic vs. non-CN lookups via `nameserver-policy`, and includes a battle-tested `fake-ip-filter` list covering Windows connectivity probes (fixing the “no internet” globe icon), QQ/WeChat desktop sign-in callbacks, game console STUN checks, NTP, and LAN discovery.
 
 ```yaml
+dns:
+  enable: true
+
 override__dns:
   enable: true
   ipv6: true
   listen: 127.0.0.1:1053
   use-hosts: true
   use-system-hosts: false
-  respect-rules: false
+  respect-rules: true
 
-  # Resolve the DoH/DoT hostnames below (plain IPs only).
+  # Bootstrap plain-IP resolvers used only to resolve the DoH/DoT hostnames below.
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
     - 1.1.1.1
 
-  # Main resolvers (encrypted).
+  # Main encrypted resolvers (evaluated through proxy rules when respect-rules is true).
   nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
-    - https://dns.google/dns-query
     - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
 
-  # Resolvers for proxy server hostnames.
+  # Dedicated domestic resolvers for proxy server hostnames (avoids bootstrap deadlocks).
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
 
-  # Resolvers for direct connections.
+  # Dedicated domestic resolvers for DIRECT outbound traffic.
   direct-nameserver:
     - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
   direct-nameserver-follow-policy: false
 
-  # Concurrent fallback resolvers used to resist poisoning.
-  fallback:
-    - https://dns.google/dns-query
-    - https://cloudflare-dns.com/dns-query
-    - tls://dns.google
-
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    ipcidr:
-      - 240.0.0.0/4
-      - 127.0.0.1/32
-    domain:
-      - "+.google.com"
-      - "+.facebook.com"
-      - "+.youtube.com"
-
-  # Route specific domains to specific resolvers.
+  # Route domestic & private domains to domestic DoH, and non-CN domains to international DoH.
   nameserver-policy:
     "geosite:cn,private":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
     "geosite:geolocation-!cn":
-      - https://dns.google/dns-query
       - https://cloudflare-dns.com/dns-query
+      - https://dns.google/dns-query
 
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-ttl: 1
   fake-ip-filter:
+    # LAN, mDNS, and reverse lookups
     - "*.lan"
     - "*.local"
     - "*.arpa"
+    - "WORKGROUP"
+    # Windows NCSI connectivity probes (prevents false "No Internet" tray icon)
     - "+.msftconnecttest.com"
     - "+.msftncsi.com"
+    # NTP time sync
+    - "time.*.com"
+    - "ntp.*.com"
+    # Desktop QQ / WeChat quick-login localhost callbacks
     - "localhost.ptlogin2.qq.com"
-  fake-ip-filter-mode: blacklist
-  fake-ip-ttl: 1
+    - "localhost.sec.qq.com"
+    - "localhost.work.weixin.qq.com"
+    # Game voice / STUN NAT traversal (Switch, PlayStation, Xbox)
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "*.n.n.srv.nintendo.net"
+    - "+.stun.playstation.net"
+    - "xbox.*.*.microsoft.com"
+    - "+.xboxlive.com"
 
   cache-algorithm: arc
   prefer-h3: false
@@ -117,9 +128,12 @@ override__dns:
 
 ## Secure
 
-Privacy-first. Only encrypted resolvers (DoH/DoT), with IP-literal DoH endpoints to minimise bootstrap leakage, plus `fake-ip`, `respect-rules`, and fallback validation against poisoning.
+Privacy-first setup using encrypted IP-literal DoH endpoints to eliminate bootstrap hostname leakage, paired with `fake-ip`, `respect-rules: true`, and fallback poisoning checks.
 
 ```yaml
+dns:
+  enable: true
+
 override__dns:
   enable: true
   ipv6: true
@@ -128,24 +142,20 @@ override__dns:
   use-system-hosts: false
   respect-rules: true
 
-  # Bootstrap only. The DoH endpoints below use IP literals, so this is rarely used.
   default-nameserver:
     - 9.9.9.9
     - 1.1.1.1
 
-  # Encrypted resolvers only. IP-literal DoH endpoints avoid bootstrap leaks.
   nameserver:
     - https://9.9.9.9/dns-query
     - https://1.1.1.1/dns-query
     - https://dns.quad9.net/dns-query
     - https://mozilla.cloudflare-dns.com/dns-query
 
-  # Resolvers for proxy server hostnames.
   proxy-server-nameserver:
-    - https://9.9.9.9/dns-query
-    - https://1.1.1.1/dns-query
+    - https://1.12.12.12/dns-query
+    - https://120.53.53.53/dns-query
 
-  # Encrypted fallback resolvers used to validate against poisoning.
   fallback:
     - https://9.9.9.9/dns-query
     - https://dns.quad9.net/dns-query
@@ -158,7 +168,6 @@ override__dns:
       - 0.0.0.0/8
       - 127.0.0.0/8
 
-  # Send non-CN domains to privacy-friendly encrypted resolvers.
   nameserver-policy:
     "geosite:geolocation-!cn":
       - https://9.9.9.9/dns-query
@@ -180,81 +189,29 @@ override__dns:
 
 ## DNS Server Reference
 
-A larger set of resolvers to mix and match. Everything below is commented out. Copy the entries you want into a `nameserver`, `fallback`, `proxy-server-nameserver`, or `default-nameserver` list above and remove the leading `#`. `default-nameserver` only accepts plain IP addresses, so use the plaintext entries there for bootstrap.
+Uncomment and mix any of the resolvers below into `nameserver`, `fallback`, `proxy-server-nameserver`, or `default-nameserver`. Note that `default-nameserver` accepts plain IP literals only.
 
 ```yaml
 # ===== Plaintext (bootstrap / default-nameserver only) =====
 # - 223.5.5.5                     # AliDNS
-# - 223.6.6.6                     # AliDNS
 # - 119.29.29.29                  # DNSPod
-# - 114.114.114.114               # 114DNS
-# - 114.114.115.115               # 114DNS
-# - 180.76.76.76                  # Baidu DNS
 # - 1.1.1.1                       # Cloudflare
-# - 1.0.0.1                       # Cloudflare
 # - 8.8.8.8                       # Google
-# - 8.8.4.4                       # Google
 # - 9.9.9.9                       # Quad9
-# - 149.112.112.112               # Quad9
 
-# ===== Domestic DoH =====
+# ===== Domestic DoH / DoT =====
 # - https://dns.alidns.com/dns-query       # AliDNS
-# - https://doh.pub/dns-query              # dns.pub / DNSPod
+# - https://doh.pub/dns-query              # DNSPod
 # - https://1.12.12.12/dns-query           # DNSPod (IP)
-# - https://120.53.53.53/dns-query         # DNSPod (IP)
-# - https://doh.360.cn/dns-query           # 360
-
-# ===== Domestic DoT =====
-# - tls://dns.alidns.com                   # AliDNS
 # - tls://223.5.5.5                        # AliDNS (IP)
-# - tls://223.6.6.6                        # AliDNS (IP)
-# - tls://dot.pub                          # dns.pub / DNSPod
 # - tls://119.29.29.29                     # DNSPod (IP)
-# - tls://dot.360.cn                       # 360
 
-# ===== International DoH =====
+# ===== International DoH / DoT / DoQ =====
 # - https://cloudflare-dns.com/dns-query   # Cloudflare
 # - https://1.1.1.1/dns-query              # Cloudflare (IP)
-# - https://1.0.0.1/dns-query              # Cloudflare (IP)
 # - https://dns.google/dns-query           # Google
 # - https://dns.quad9.net/dns-query        # Quad9
-# - https://9.9.9.9/dns-query              # Quad9 (IP)
-# - https://doh.opendns.com/dns-query      # OpenDNS
-# - https://doh.dns.sb/dns-query           # DNS.SB
-# - https://dns0.eu                        # DNS0.eu
-# - https://zero.dns0.eu                   # DNS0.eu Zero
-# - https://doh.libredns.gr/dns-query      # LibreDNS
-# - https://dns.mullvad.net/dns-query      # Mullvad
-
-# ===== International DoH (security / adblock / family) =====
-# - https://adblock.dns.mullvad.net/dns-query          # Mullvad Adblock
-# - https://base.dns.mullvad.net/dns-query             # Mullvad Base
-# - https://dns.adguard-dns.com/dns-query              # AdGuard
-# - https://dns-family.adguard-dns.com/dns-query       # AdGuard Family
-# - https://unfiltered.adguard-dns.com/dns-query       # AdGuard Unfiltered
-# - https://doh.cleanbrowsing.org/doh/security-filter/ # CleanBrowsing Security
-# - https://doh.cleanbrowsing.org/doh/family-filter/   # CleanBrowsing Family
-# - https://doh.familyshield.opendns.com/dns-query     # OpenDNS FamilyShield
-# - https://kids.dns0.eu                               # DNS0.eu Kids
-# - https://freedns.controld.com/p0                    # ControlD Unfiltered
-# - https://freedns.controld.com/p1                    # ControlD Malware
-# - https://freedns.controld.com/p2                    # ControlD Ads & Trackers
-
-# ===== International DoT =====
-# - tls://dns.google                       # Google
-# - tls://one.one.one.one                  # Cloudflare
-# - tls://1.1.1.1                          # Cloudflare (IP)
-# - tls://1.0.0.1                          # Cloudflare (IP)
-# - tls://dns.quad9.net                    # Quad9
-# - tls://9.9.9.9                          # Quad9 (IP)
-# - tls://dns.adguard-dns.com              # AdGuard
-# - tls://dns.mullvad.net                  # Mullvad
-# - tls://dot.sb                           # DNS.SB
-# - tls://dns0.eu                          # DNS0.eu
-# - tls://freedns.controld.com             # ControlD
-
-# ===== DoQ / DNS over QUIC (optional) =====
-# - quic://dns.adguard-dns.com             # AdGuard
-# - quic://dns.quad9.net                   # Quad9
-# - quic://dns0.eu                         # DNS0.eu
+# - https://dns.adguard-dns.com/dns-query  # AdGuard Adblock
+# - tls://one.one.one.one                  # Cloudflare DoT
+# - quic://dns.adguard-dns.com             # AdGuard DoQ
 ```

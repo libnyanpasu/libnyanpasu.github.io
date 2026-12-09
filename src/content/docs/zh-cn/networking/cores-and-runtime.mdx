@@ -1,46 +1,76 @@
 ---
-title: "内核选择与配置兼容性"
+title: "多内核、控制通道与运行时字段治理"
+description: "横向对比 Mihomo、Clash Rust、Meow 与 Clash Premium 四大内核特性，配置本地 IPC 与 HTTP 控制通道，并彻底掌握 Nyanpasu 运行时字段覆盖优先级。"
 sidebar:
   order: 4
 ---
 
-import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+import { Aside, Badge } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 原生管理多个兼容 Clash 的内核。配置采用 Clash 风格的 YAML，并不代表每个内核都支持其中的所有字段或拥有相同的运行行为。
+Clash Nyanpasu 2.0 原生托管多个代理内核。不同内核支持的协议字段、管理接口和高级视图各有差异；同时 Nyanpasu 在订阅配置之上设计了一套清晰的**运行时字段治理流水线**。读懂本页可彻底解决“为什么切换内核报错”以及“为什么我在 YAML 里改了字段却被覆盖”两大疑惑。
 
-## 选择内核
+## 1. 四大内置内核横向对比
 
-内置的**核心管理**提供以下选项：
+前往 **设置 → Clash → 内核管理**，可查看各内核当前版本、点击**检查更新**（有新版时点击**点击更新**，损坏时可**重新安装内核**）并在稳定版与滚动发布的 Alpha 分支间一键切换：
 
-- <Badge text="稳定版" variant="success" /> Clash Premium、Mihomo、Clash Rust 和 Meow。
-- <Badge text="Alpha" variant="caution" /> Mihomo Alpha、Clash Rust Alpha 和 Meow Alpha。
+| 内核系列 | 可选分支 | 核心优势与 Nyanpasu 视图适配 | 注意事项 |
+| :--- | :--- | :--- | :--- |
+| **Mihomo**（原 Clash.Meta） | `Mihomo`、`Mihomo Alpha` | 现代协议支持最全（VLESS Reality、Hysteria2、TUIC、WireGuard、Tailscale 等），完整支持**连接**、**规则**、**资源**页面、`Mixed` TUN 堆栈、Linux **透明代理**及域名嗅探。 | 目前绝大多数主流订阅均以 Mihomo 为基准编写。 |
+| **Clash Rust**（`clash-rs`） | `Clash Rust`、`Clash Rust Alpha` | 采用 Rust 编写的内存安全实现，架构轻量现代。 | 部分 Meta 专属扩展字段不兼容；视内核 API 实现进度，**连接**、**规则**或**资源**页面可能显示为空。 |
+| **Meow**（`meow-rs`） | `Meow`、`Meow Alpha` | 深度集成 Nyanpasu 的 **Meow 流量账本**、结构化**事件簿**以及 `meow-cli` **AI 智能体技能**。 | **规则**与**资源**页暂不展示；切换代理时“仅当前代理组”断连不会关闭嵌套子组连接。 |
+| **Clash Premium** | `Clash Premium` | 兼容早期归档版 Premium 特性（如基于 Python 的 `script` 路由模式、`ebpf`）。 | 上游已停更归档，不支持 VLESS Reality / Hysteria2 等新协议及 `Mixed` TUN 堆栈。 |
 
-优先使用配置服务商建议的内核。Alpha 是滚动发布版本，更新频率和行为变化通常更快。非 Alpha 版本属于常规发布线，更新节奏通常更缓。不要假设一个内核支持另一个内核的所有字段或功能。
-
-<Aside type="caution" title="配置支持因内核而异">
-  一个内核接受的字段，其他内核可能无法识别；可选功能的运行行为也可能不同。切换内核前，请查看服务商说明以及
-  [Clash 字段参考](../field-reference)中的支持备注。
+<Aside type="caution" title="安全预检保护机制">
+  无论切换内核还是保存配置修改，Nyanpasu 都会先调用目标内核校验生成的候选配置。一旦内核报告不支持某个代理协议或配置键，Nyanpasu 会拒绝提交并保留原有正常运行的网络，不会让错误配置直接写死导致断网。
 </Aside>
 
-## 选择或更新内核
+## 2. 控制通道：本地 IPC 与 HTTP 外部控制器
 
-<Steps>
+Nyanpasu 需要通过控制通道与后台内核实时通信（读取连接流、测速、切节点、收日志）。前往 **设置 → Clash → 控制通道** 可精细收紧安全边界：
 
-1. 打开**设置 → Clash 设置**，找到**核心管理**。顶部显示当前内核及其版本；下方卡片显示其他可选内核和应用检测到的版本。
-2. 点击**检查更新**以获取最新可用版本。如果有可用更新，内核卡片会显示当前版本和较新版本；点击更新图标，其提示文字为**点击更新**。如果应用无法读取已安装版本，可用操作会显示为**重新安装内核**。
-3. 点击某个内核卡片即可切换。切换时当前内核连接会关闭，相关应用可能需要重新连接。
+- **控制通道模式**：
+  - **IPC 优先 (不可用时回退 HTTP)** <Badge text="推荐默认" variant="success" />：在支持本地套接字/命名管道的内核上优先通过本地 IPC 通信，免去本地 TCP 端口暴露风险；内核不支持 IPC 时自动回退至 HTTP 控制器。
+  - **仅 HTTP**：强制使用传统 Clash RESTful API（`external-controller`，如 `127.0.0.1:9090`）配合 **API 密钥（Secret）** 通信。
+- **IPC 模式下禁用 HTTP 外部控制器**：在 IPC 连接生效时，开启此项会彻底关闭内核的 HTTP 监听端口，防止本机网页脚本或第三方程序探测 Clash API。*（注：如果你需要外接 Yacd、Metacubexd 等外部 Web UI 面板，请保持此开关关闭，详见[远程浏览器访问与外部 Web 面板](../../integrations/remote-access-and-webui)。）*
+- **控制端口策略**：与代理端口一致，外部控制器同样支持 **允许回退**、**固定** 与 **随机** 三种策略。
 
-</Steps>
+## 3. 运行时字段治理：为什么我在 YAML 里改的字段变了？
 
-即使内核已是最新版本，应用仍会显示当前版本。只有应用检测到更新，或提供重新安装操作时，才会显示对应按钮。等待下载和重启完成后，再使用新版本。
+不少进阶用户会问：“我在订阅或 Merge 脚本里写了 `ipv6: true` 或 `allow-lan: true`，为什么最终配置里还是 `false`？”打开 **配置 → 检查** 查看 **Nyanpasu** 阶段即可看到，转换链跑完后还会依次经过以下四层明确治理规则：
 
-## 检查配置兼容性
+```mermaid
+flowchart LR
+    T["专属与全局转换输出"] --> F1["1. Clash 字段过滤"]
+    F1 --> F2["2. 受管守卫字段 (三态可选)"]
+    F2 --> F3["3. 宿主边界强制设置与显式接管"]
+    F3 --> F4["4. 补全默认值与内置转换"]
+```
 
-根据配置中使用的字段和服务商说明选择内核。[Clash 字段参考](../field-reference)会列出 `script`、`ebpf` 等字段的内核差异。
+### 第一层：Clash 字段过滤（`设置 → Clash → 运行时配置`）
 
-<Aside type="note" title="Nyanpasu 的 include-all 设置">
-  在**Clash 设置**中，**展开「include-all」字段**会按 Mihomo 语义预处理代理组。关闭后，Nyanpasu
-  会将这些字段原样传给所选内核。该设置与当前选择的内核相互独立。
-</Aside>
+开启 **Clash 字段过滤** 后，Nyanpasu 只保留你在白名单中勾选的顶层 YAML 字段。如果你在转换脚本里添加了 `dns`、`tun`、`hosts`、`sniffer` 或 `tunnels` 却发现最终配置里被剔除，请在此处勾选放行对应字段。
 
-切换内核或应用配置时，运行时会使用所选内核检查暂存的配置，通过后才会接受配置。如果检查报告未知或不受支持的选项，请记录内核名称和完整错误，并询问配置服务商支持哪些内核及配置版本。配置检查通过也不代表所有可选功能在不同内核中的行为完全相同。
+### 第二层：三态受管守卫字段（`跟随配置文件 / 强制开启 / 强制关闭`）
+
+针对三个最常因订阅编写不当引发故障的性能与双栈开关，Nyanpasu 提供三态选择器，由你决定“听客户端的”还是“听配置文件的”：
+
+| 配置字段 | 设置界面位置 | `跟随配置文件` | `强制开启` | `强制关闭` |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ipv6`** | **设置 → Clash → 端口与网络** | 保留配置文件或转换脚本中的 `ipv6` 值。 | 强制写入 `ipv6: true`。 | 强制写入 `ipv6: false`（防止单栈节点环境下 IPv6 流量直连泄露或超时）。 |
+| **`unified-delay`** | **设置 → Clash → 内核设置** | 保留配置文件的统一延迟设置。 | 强制开启统一延迟测速。 | 强制关闭统一延迟。 |
+| **`tcp-concurrent`** | **设置 → Clash → 内核设置** | 保留配置文件的 TCP 并发设置。 | 强制开启多 IP 并发择优握手。 | 强制关闭 TCP 并发。 |
+
+### 第三层：宿主安全边界强制设置与显式接管
+
+为防止恶意或编写粗糙的远程订阅擅自向局域网敞开本机代理端口，Nyanpasu **始终由客户端强制接管**涉及本机监听边界的设置：
+
+- **监听端口与局域网边界**：`mixed-port`、已开启的 `socks-port` / `port` / `redir-port` / `tproxy-port`、**允许局域网连接（`allow-lan`）**、`external-controller` 及 `secret` 始终以 Nyanpasu 设置面板为准。
+- **运行状态开关**：`mode`（规则/全局/直连）、内核 `log-level` 以及 **TUN 模式**（含所选 **TUN 堆栈**）。
+- **按需显式接管的 DNS 与 Hosts**：仅当你在 **DNS 与 Hosts** 页面主动打开 **使用 Nyanpasu 的 DNS 设置** 或 **使用 Nyanpasu 的 Hosts** 时才会整段替换。
+
+### 第四层：配置预处理开关（`运行时配置`）
+
+- **展开「include-all」字段**：在交给内核前由 Nyanpasu 按 Mihomo 语义预先展开代理组中的 `include-all`，提升跨内核兼容性。
+- **启用内置脚本支持**：自动执行内置兼容性修补转换（例如 Hysteria ALPN 字段规范化）。
+
+各顶层 YAML 键的具体含义可查阅下一页[Clash 配置字段参考](../field-reference)。

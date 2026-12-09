@@ -1,0 +1,62 @@
+---
+title: "DNS、Fake-IP 与 Hosts 可视化管理"
+description: "按需切换配置自带 DNS 与 Nyanpasu 全局 DNS 接管，吃透 Fake-IP 与 Redir-Host 差异，配置遵循规则防 DNS 泄露，并一键刷新双端 DNS 缓存。"
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
+
+DNS 解析是分流准确度与首屏打开速度的命脉。Clash Nyanpasu 在 **设置 → Clash → DNS 与 Hosts** 中提供了完整的可视化配置面板，同时采用“显式接管开关”设计，确保在你未主动开启接管前，绝不擅自覆盖订阅原有的精调 DNS 段落。
+
+## 跟随配置文件 vs 使用 Nyanpasu 接管
+
+在 **DNS 与 Hosts** 顶部的**接管**区域，有两个相互独立的接管总开关：
+
+- **使用 Nyanpasu 的 DNS 设置**：
+  - **关闭（默认）**：当前运行配置继续沿用订阅源文件（及转换脚本）生成的 `dns` 段；你在本页面填写的参数会安全暂存在本地，开启接管后立即生效。
+  - **开启**：使用下方可视化面板生成的设置整体替换配置文件的 `dns` 段。
+- **使用 Nyanpasu 的 Hosts**：用本页面维护的静态域名映射条目替换配置文件的 `hosts` 段（请同时确认常规选项中的**使用 Hosts**已开启）。
+
+<Aside type="note" title="未开接管但配置自带的 DNS 也没生效？">
+  当接管处于关闭状态时，请前往 **设置 → Clash → 运行时配置 → Clash 字段过滤**，确认 `dns` 与 `hosts` 字段已被勾选保留。另外，由于 **TUN 模式** 依赖内核完成域名解析，开启 TUN 时内核 DNS 会自动保持启用。
+</Aside>
+
+## Fake-IP 与 Redir-Host（Mapping）怎么选？
+
+在 **TUN 模式** 或 **透明代理** 等三层/四层接管场景下，应用程序会先向系统请求 DNS 得到 IP，随后才对目标 IP 发起连接。**增强模式**决定了内核如何把目标 IP 还原回域名以匹配 `DOMAIN-SUFFIX`、`GEOSITE` 分流规则：
+
+| 对比维度 | `fake-ip` <Badge text="TUN 模式首选" variant="success" /> | `redir-host`（Mapping 真实 IP 映射） |
+| :--- | :--- | :--- |
+| **工作原理** | 内核不等待远端查询，立刻从保留网段 `198.18.0.1/16` 分配一个虚拟 IP 返回，并在内存中记录 `虚拟 IP ↔ 域名`。 | 内核先向上游 DNS 查询真实 IP，记录 `真实 IP ↔ 域名` 映射后再把真实 IP 返回给应用。 |
+| **响应速度与防污染** | 省去本地前置解析等待，网页秒开；走代理的域名直接交由远端节点解析，彻底免疫本地运营商 DNS 抢答污染。 | 首次连接需等待上游 DNS 往返；必须搭配无污染的加密 DoH/DoT 上游与 `sniffer` 域名嗅探器。 |
+| **注意事项** | 对强依赖真实 IP 的局域网设备、STUN 打洞、游戏登录器或本地开发域名，需配置 **Fake-IP 过滤** 放行真实解析。 | 多个网站共用同一 CDN IP 时容易产生映射串台，必须依赖域名嗅探修正。 |
+
+## 防 DNS 泄露与避免 Fake-IP 副作用的三大关键项
+
+在 Nyanpasu 的 **DNS 与 Hosts** 面板中调优时，建议重点检查以下三项：
+
+1. **遵循规则（`Respect rules`）**：开启后，内核向上游国外加密 DNS（如 `https://dns.google/dns-query`）发起的查询请求本身也会走你的代理分流规则，既能防止国外 DoH 在本地直连被阻断，也能彻底消除 DNS Leak 检测网站上的**境外运营商 DNS 泄露**问题。
+2. **Fake-IP 过滤（`Fake-IP filter`）**：让不兼容 `198.18.x.x` 虚假地址的域名直接返回真实 IP（如局域网后缀 `*.lan`、`*.local`、Windows 联网状态探测 `*.msftconnecttest.com`、NTP 授时服务、游戏联机与 STUN 服务器等）：
+   - **过滤模式**支持切换 **黑名单**（列表内域名返回真实 IP，其余返回 Fake-IP）、**白名单**（仅列表内返回 Fake-IP）与 **规则**（如 `DOMAIN-SUFFIX,lan,real-ip`）。
+3. **IPv6 解析（`IPv6 answers`）**：如果你本地宽带或机场节点不支持稳定的 IPv6 出站，建议**关闭 IPv6 解析**，防止应用程序优先尝试连接无法连通的 `AAAA` 地址导致网页转圈等待回退。
+
+<Tabs>
+<TabItem label="预览生成的 YAML">
+
+在 **DNS 与 Hosts** 面板可随时打开 YAML 预览弹窗核对完整生成结构，或在保存后前往 **配置 → 检查** 查看实际注入内核的字段差异。
+
+</TabItem>
+<TabItem label="仅针对单个订阅覆写 DNS">
+
+如果你不希望全局接管所有配置，只想为某一份特定订阅定制分流 DNS，请保持**使用 Nyanpasu 的 DNS 设置**关闭，改为在该订阅中挂载内置的[DNS 配置转换示例](../../features/chains/dns)。
+
+</TabItem>
+</Tabs>
+
+## 一键清除双端 DNS 缓存
+
+在切换 **Fake-IP** 开关、修改 `hosts` 或从开启 TUN 切回直连后，操作系统或浏览器往往仍缓存着过期的 `198.18.x.x` 地址，导致明明关了代理却打不开常用网站。Nyanpasu 内置了双端缓存刷新按钮：
+
+- **清除内核 DNS 缓存**：位于 **设置 → Clash → DNS 与 Hosts**，一键丢弃代理内核当前缓存的全部域名解析结果。
+- **清除系统 DNS 缓存**：位于 **设置 → 系统 → 服务与启动 → 清除 DNS 缓存**，一键调用系统命令刷新操作系统本地 DNS 缓存，无需手动开终端敲 `ipconfig /flushdns` 或 `dscacheutil`。

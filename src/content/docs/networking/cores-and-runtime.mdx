@@ -1,48 +1,76 @@
 ---
-title: "Cores and configuration compatibility"
+title: "Cores, Control Channel, and Runtime Fields"
+description: "Compare Mihomo, Clash Rust, Meow, and Clash Premium engines, secure IPC vs. HTTP control channels, and master Nyanpasu's runtime field precedence."
 sidebar:
   order: 4
 ---
 
-import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+import { Aside, Badge } from "@astrojs/starlight/components";
 
-Clash Nyanpasu natively manages several Clash-compatible cores. A profile using Clash-style YAML is not guaranteed to work with every core: supported fields and runtime behavior can differ.
+Clash Nyanpasu 2.0 is a true multi-core manager. Because each proxy engine implements different YAML extensions, control transports, and telemetry APIs—and because Nyanpasu layers its own runtime guard and port settings on top of your profile—understanding how cores and runtime fields interact prevents configuration surprises.
 
-## Choose a core
+## 1. Compare built-in proxy cores
 
-The built-in **Core Manager** lists these choices:
+Open **Settings → Clash → Core Manager** to check versions, click **Check Updates** (or **Click to update** / **Reinstall core**), and switch between Stable and rolling Alpha tracks:
 
-- <Badge text="Stable" variant="success" /> Clash Premium, Mihomo, Clash Rust, and Meow.
-- <Badge text="Alpha" variant="caution" /> Mihomo Alpha, Clash Rust Alpha, and Meow Alpha.
+| Core series | Release tracks | Key strengths & Nyanpasu view support | Things to watch |
+| :--- | :--- | :--- | :--- |
+| **Mihomo** (formerly Clash.Meta) | `Mihomo`, `Mihomo Alpha` | Broadest modern protocol support (VLESS Reality, Hysteria2, TUIC, WireGuard, Tailscale, AnyTLS in newer builds), full **Rules** & **Providers** views, `Mixed` TUN stack, Linux **Transparent Proxy**, and Sniffer. | Most modern subscriptions target Mihomo; enable **Expand “include-all” fields** if switching away from it. |
+| **Clash Rust** (`clash-rs`) | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture. | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
+| **Meow** (`meow-rs`) | `Meow`, `Meow Alpha` | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**. | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets. |
+| **Clash Premium** | `Clash Premium` | Legacy archived Premium compatibility (`script` Python policy mode, `ebpf`). | Upstream archived; lacks modern protocols (VLESS Reality, Hysteria2) and `Mixed` TUN stack. |
 
-Follow the core recommended by your profile provider. Alpha builds are rolling releases, so versions and behavior can change more frequently. Choose a non-Alpha option for the regular release line, which usually changes less frequently. Do not assume that one core supports every field or feature available in another.
-
-<Aside type="caution" title="Core-specific configuration">
-  A field accepted by one core may be unknown to another, and optional features may behave
-  differently. Before changing cores, check the provider's instructions and the support notes in the
-  [Clash field reference](../field-reference).
+<Aside type="caution" title="Pre-check safety when switching cores">
+  Whenever you switch cores or save a profile change, Nyanpasu validates the candidate runtime configuration against the target core first. If the core rejects an unknown field or unsupported proxy protocol, Nyanpasu refuses the commit and keeps your previous working state intact.
 </Aside>
 
-## Select or update a core
+## 2. Control Channel: Local IPC vs. HTTP External Controller
 
-<Steps>
+Nyanpasu communicates with the running core to read connections, switch proxies, and stream logs. Configure this link under **Settings → Clash → Control Channel**:
 
-1. Open **Settings → Clash Settings** and locate **Core Manager**. The selected core and its version appear at the top; the other cards show the available core choices and their detected versions.
-2. Select **Check Updates** to fetch the latest available versions. If an update is available, the core card shows the current and newer versions; select the update icon whose tooltip says **Click to update**. If the installed version cannot be read, the action is **Reinstall core**.
-3. Select a core card to switch to it. Switching closes the current core connections; applications may need to reconnect.
+- **Control Channel Mode**:
+  - **Prefer IPC (HTTP fallback)** <Badge text="Recommended" variant="success" />: Uses a local domain socket / named pipe where the core supports it, avoiding TCP loopback ports and token exposure, and falls back to HTTP automatically when IPC is unavailable.
+  - **HTTP only**: Forces communication over the Clash RESTful HTTP API (`external-controller`, e.g., `127.0.0.1:9090`) authenticated with **Core Secret**.
+- **Disable HTTP controller in IPC mode (`IPC 模式下禁用 HTTP 外部控制器`)**: When IPC is active, turning this on shuts down the core's HTTP TCP port completely so no local web page or third-party process can probe the Clash API. Leave this **Off** if you use external dashboards such as Yacd or Metacubexd (see [Remote Browser Access and External Web UI](../../integrations/remote-access-and-webui)).
+- **Controller Port Strategy**: Just like proxy ports, `external-controller` supports **Allow Fallback**, **Fixed**, and **Random**.
 
-</Steps>
+## 3. Runtime Field Governance: why did a YAML setting change?
 
-The current core version is displayed even when it is up to date. An update control appears only when the app can identify an update or offer a reinstall. Wait for the download and restart to finish before relying on the new version.
+Users sometimes edit `ipv6: true`, `allow-lan: true`, or `mixed-port: 7890` inside a subscription file and wonder why the running core still uses a different value. Open **Profiles → Inspect** and examine the **Nyanpasu** stage—fields pass through four explicit rules in order:
 
-## Check configuration compatibility
+```mermaid
+flowchart LR
+    T["Output of Profile & Global Transforms"] --> F1["1. Clash Field Filter"]
+    F1 --> F2["2. Managed Guard Fields (3-state)"]
+    F2 --> F3["3. Forced Host & Takeover Settings"]
+    F3 --> F4["4. Defaults & Built-in Transforms"]
+```
 
-Choose a core that matches the fields your profile uses and the provider's instructions. The [Clash field reference](../field-reference) documents core-specific cases such as `script` and `ebpf`.
+### Layer 1: Clash Field Filter (`Settings → Clash → Runtime Config`)
 
-<Aside type="note" title="Nyanpasu's include-all setting">
-  Under **Clash Settings**, **Expand “include-all” fields** preprocesses proxy groups using Mihomo
-  semantics. When disabled, Nyanpasu passes those fields to the selected core as written. This
-  setting is separate from the core you select.
-</Aside>
+When **Clash Field Filter** is enabled, Nyanpasu keeps only the top-level Clash YAML keys enabled in the filter list (defaulting to standard core keys and Nyanpasu control fields). If an optional top-level key like `dns`, `tun`, `hosts`, `sniffer`, or `tunnels` disappears after your script runs, enable that field in **Clash Field Filter**.
 
-When you switch cores or apply a profile, the runtime checks the staged configuration with the selected core before accepting it. If validation reports an unknown or unsupported option, record the core name and full error, then ask the profile provider which core and configuration variant they support. A successful configuration check does not guarantee that every optional feature behaves identically across cores.
+### Layer 2: Three-state Managed Guard Fields (`跟随配置文件 / 强制开启 / 强制关闭`)
+
+For three performance and dual-stack fields, Nyanpasu lets you choose whether the UI or your profile wins:
+
+| Field | Settings location | `Follow profile` | `Always on` | `Always off` |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ipv6`** | **Settings → Clash → Ports & Network** | Preserves `ipv6` from your profile/transforms. | Forces `ipv6: true`. | Forces `ipv6: false` (prevents IPv6 leaks on IPv4-only subscriptions). |
+| **`unified-delay`** | **Settings → Clash → Core Settings** | Preserves profile `unified-delay`. | Forces `unified-delay: true`. | Forces `unified-delay: false`. |
+| **`tcp-concurrent`** | **Settings → Clash → Core Settings** | Preserves profile `tcp-concurrent`. | Forces concurrent multi-IP TCP dialing on. | Forces `tcp-concurrent: false`. |
+
+### Layer 3: Forced Host-Boundary and Takeover Settings
+
+To protect listener security boundaries and privilege separation, Nyanpasu **always** manages these host-facing settings from the app UI rather than trusting arbitrary downloaded subscriptions:
+
+- **Listener ports & LAN exposure**: `mixed-port`, optional `socks-port` / `port` / `redir-port` / `tproxy-port`, `allow-lan` (**Allow LAN** under **Ports & Network**), `external-controller`, and `secret`.
+- **Active capture & mode**: `mode` (`rule`/`global`/`direct`), `log-level`, and `tun` (when **TUN Mode** is toggled on in Nyanpasu, including your chosen **TUN Stack**).
+- **Opt-in DNS & Hosts Takeover**: Applied only when **Use Nyanpasu DNS settings** or **Use Nyanpasu hosts** is switched on under **DNS & Hosts**.
+
+### Layer 4: Profile Processing Switches (`Runtime Config`)
+
+- **Expand “include-all” fields**: Preprocesses Mihomo-style `include-all` proxy-group directives inside Nyanpasu before handing YAML to the core—helpful when testing profiles across non-Mihomo engines.
+- **Enable built-in script support**: Runs Nyanpasu's built-in compatibility transforms (such as Hysteria ALPN normalization).
+
+See the [Clash Field Reference](../field-reference) for per-key documentation links.

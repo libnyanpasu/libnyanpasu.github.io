@@ -1,0 +1,58 @@
+---
+title: "Automatic Switching with Network Rules"
+description: "Turn System Proxy, TUN, and Transparent Proxy on or off automatically when joining specific Wi-Fi SSIDs, Ethernet connections, or gateway MACs."
+sidebar:
+  order: 2
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Laptop users frequently move between environments with incompatible proxy needs: at home you may want **TUN Mode** capturing everything, on a corporate office Wi-Fi TUN may collide with an internal intranet VPN so only **System Proxy** (or neither) should run, and on a trusted lab Ethernet connection you may want all proxy capture turned off.
+
+Clash Nyanpasu 2.0's **Network Rules** (**Settings → System → Proxy → Network Rules**) automates these transitions without scripts.
+
+```mermaid
+flowchart TD
+    Join["Device joins or switches network"] --> Match{"Scan enabled Network Rules top to bottom"}
+    Match -->|First matching rule| ApplyRule["Apply rule's System Proxy / TUN / Transparent Proxy actions"]
+    Match -->|No rule matches| ApplyDefault["Apply 'Other networks' default actions"]
+    ApplyRule --> Manual["Manual toggle overrides stay until the next network change"]
+    ApplyDefault --> Manual
+```
+
+## How Network Rules evaluate
+
+- **First-match wins**: Enabled rules are evaluated from top to bottom whenever your network changes. The **first** rule whose conditions match your current network takes effect.
+- **Per-mechanism actions**: Each rule independently specifies what to do for **System Proxy**, **TUN Mode**, and (on Linux) **Transparent Proxy**:
+  - **Turn on (`开启`)**
+  - **Turn off (`关闭`)**
+  - **Keep (`保持不变`)**
+- **Other networks (`其他网络`)**: Defines the fallback actions executed whenever you join a network that matches none of your rules.
+- **Manual override grace**: If you flip **System Proxy** or **TUN Mode** by hand after joining a network, your manual choice stays active until your device disconnects or moves to a different network (or until you click **Apply now**).
+
+## Configure a Network Rule
+
+<Steps>
+
+1. Open **Settings → System → Proxy** and select **Network Rules**.
+2. Check **Current network** at the top of the page—it displays your live interface type (`Wi-Fi <SSID>`, `Ethernet`, `Offline`) and detected `Gateway <MAC>` so you can copy exact values.
+3. Click **Add rule**, give the rule a descriptive name (such as `Office Corporate Wi-Fi` or `Home Dock Ethernet`), and set its matching **Conditions**:
+   - **Interface kind**: `Wi-Fi`, `Ethernet`, or other connection types.
+   - **Wi-Fi name (SSID)**: Exact Wi-Fi network name.
+   - **Gateway MAC address**: Useful for distinguishing two Ethernet networks—or two Wi-Fi networks that share a generic SSID like `Guest`—by their router's hardware address.
+4. Set the desired action (`Turn on`, `Turn off`, or `Keep`) for each capture switch and save.
+5. Configure **Other networks** for unmatched environments, then turn on **Follow Network Rules** (and click **Apply now** to test against your current connection immediately).
+
+</Steps>
+
+<Aside type="caution" title="Wi-Fi SSID detection requires OS Location permission">
+  Modern Windows and macOS privacy policies restrict reading the connected Wi-Fi SSID unless **Location Services** access is granted to the application. If Nyanpasu displays `Wi-Fi (name unavailable)` or warns that location permission is required, click **Allow** / **Open settings** on the banner—or match the network using its **Gateway MAC** instead.
+</Aside>
+
+## Practical automation recipes
+
+| Environment | Condition | System Proxy | TUN Mode | Why it works well |
+| :--- | :--- | :--- | :--- | :--- |
+| **Corporate / Campus Intranet** | Wi-Fi SSID = `Corp-WiFi` (or office Ethernet gateway MAC) | `Turn on` (or `Turn off` if using intranet VPN) | `Turn off` | Prevents TUN routing table conflicts with Cisco AnyConnect, EasyConnect, or internal DNS domains. |
+| **Home Network (with Soft Router)** | Gateway MAC = `<home-openwrt-mac>` | `Turn off` | `Turn off` | Avoids double-proxying when your home router gateway already handles transparent routing. |
+| **Other Networks (Cafés / Hotspots)** | Fallback (`Other networks`) | `Turn on` | `Turn on` | Ensures full device protection automatically whenever you tether or join public Wi-Fi. |

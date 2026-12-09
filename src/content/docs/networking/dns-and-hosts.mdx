@@ -1,0 +1,62 @@
+---
+title: "DNS, Fake-IP, and Hosts Takeover"
+description: "Manage Clash DNS visually or follow your profile, understand Fake-IP vs. Redir-Host, prevent DNS leaks with Respect Rules, and flush DNS caches."
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
+
+DNS sits at the heart of rule-based routing. Under **Settings → Clash → DNS & Hosts**, Clash Nyanpasu gives you a full visual editor for DNS, Fake-IP filters, and custom Hosts—while keeping takeover strictly opt-in so you never accidentally overwrite a subscription's tuned DNS block.
+
+## Profile DNS vs. Nyanpasu DNS Takeover
+
+At the top of **DNS & Hosts**, two independent **Takeover** switches control who owns `dns` and `hosts` in the final configuration:
+
+- **Use Nyanpasu DNS settings (`使用 Nyanpasu 的 DNS 设置`)**:
+  - **Off (Default)**: The running core uses whatever `dns` section your active profile (and your YAML/JS/Lua transforms) produced. Your draft edits on this page remain saved locally for later.
+  - **On**: Replaces the profile's entire `dns` section with the settings configured on this page.
+- **Use Nyanpasu hosts (`使用 Nyanpasu 的 Hosts`)**: Replaces the profile's `hosts` mapping with the static hostname-to-IP entries defined on this page (make sure **Use hosts** is also enabled under DNS General settings).
+
+<Aside type="note" title="Check Clash Field Filter if profile DNS is missing">
+  When takeover is **Off**, your profile's own `dns` or `hosts` block only reaches the core if `dns` and `hosts` are checked under **Settings → Clash → Runtime Config → Clash Field Filter**. Also note that **TUN Mode** resolves DNS through the core, so DNS remains enabled automatically whenever TUN is on.
+</Aside>
+
+## Fake-IP vs. Redir-Host (Mapping)
+
+When **TUN Mode** or **Transparent Proxy** captures raw IP packets at Layer 3, the OS asks for a DNS answer *before* opening the TCP/UDP socket. **Enhanced mode** determines how the core maps that IP packet back to its original domain name so `DOMAIN-SUFFIX` and `GEOSITE` rules still match:
+
+| Feature | `fake-ip` <Badge text="Recommended for TUN" variant="success" /> | `redir-host` (Mapping) |
+| :--- | :--- | :--- |
+| **How it works** | Immediately returns a synthetic private IP from `198.18.0.1/16` and remembers `198.18.x.y ↔ domain`. | Queries real upstream DNS resolvers first, caches `Real IP ↔ domain`, and returns the real IP. |
+| **Latency & DNS pollution** | Zero upfront DNS wait; immune to local ISP DNS poisoning on proxied domains because the remote proxy resolves the hostname. | Slower initial connection; requires clean encrypted DoH/DoT upstreams and **Sniffer** to disambiguate shared CDN IPs. |
+| **Caveats** | Apps that cache IPs across restarts, check NAT via STUN, or expect real LAN IPs need `Fake-IP filter` exemptions. | Higher risk of misrouting if two domains share one CDN IP unless domain sniffing (`sniffer`) is active. |
+
+## Prevent Fake-IP side effects and DNS leaks
+
+When configuring **DNS & Hosts** in Nyanpasu, pay close attention to three high-impact controls:
+
+1. **Respect rules (`遵循规则`)**: Sends upstream DNS queries themselves through your active proxy routing rules instead of dialing foreign DoH servers directly from your local ISP—preventing both upstream timeouts and **DNS leaks** on leak-test sites.
+2. **Fake-IP Filter (`Fake-IP 过滤`)**: Exempts domains that break when handed a synthetic `198.18.x.x` address (such as `*.lan`, `*.local`, Windows connectivity checks `*.msftconnecttest.com`, NTP time servers, game login/STUN servers, or local dev domains):
+   - Choose **Filter mode**: **Blacklist** (listed domains get real IPs; everything else gets Fake-IP), **Whitelist** (only listed domains get Fake-IP), or **Rule** (rule expressions such as `DOMAIN-SUFFIX,lan,real-ip`).
+3. **IPv6 answers (`IPv6 解析`)**: Keep **IPv6 answers** turned **Off** if your local ISP or proxy nodes do not have working IPv6 connectivity; returning `AAAA` records over an IPv4-only proxy path often causes connection stalls.
+
+<Tabs>
+<TabItem label="Preview generated YAML">
+
+Click the YAML preview action in **DNS & Hosts** to inspect the exact `dns:` and `hosts:` block Nyanpasu generates, or open **Profiles → Inspect** after saving to verify the diff applied to your active core.
+
+</TabItem>
+<TabItem label="Scripted multi-profile DNS">
+
+If you only want a custom DNS configuration on *one* specific profile rather than globally across the whole app, leave **Use Nyanpasu DNS settings** off and attach the built-in [DNS Configuration](../../features/chains/dns) transform example to that profile instead.
+
+</TabItem>
+</Tabs>
+
+## Flush stale DNS caches
+
+After toggling **Fake-IP**, switching networks, or editing `hosts`, your OS or browser may still hold cached `198.18.x.x` or poisoned IP entries, causing websites to fail until the TTL expires. Nyanpasu provides two one-click cache resets:
+
+- **Flush Core DNS Cache**: Open **Settings → Clash → DNS & Hosts** and trigger **Flush core DNS cache** to discard resolver answers cached inside the running Clash core.
+- **Flush System DNS Cache**: Open **Settings → System → Service & Startup** and click **Flush DNS Cache** to refresh your operating system's native DNS resolver cache.

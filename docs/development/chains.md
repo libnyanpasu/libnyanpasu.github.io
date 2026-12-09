@@ -1,6 +1,6 @@
 # Chain examples
 
-Chain examples are copy-ready profile transforms. Each one lives in `chains/<name>/` and is rendered on the tutorial page `src/content/docs/tutorial/chains/<name>.mdx` (and its `zh-cn` twin). Follow this guide when adding or changing an example.
+Chain examples are copy-ready profile transforms. Each one lives in `chains/<name>/` and is rendered on the tutorial page `src/content/docs/features/chains/<name>.mdx` (and its `zh-cn` twin). Follow this guide when adding or changing an example.
 
 ## Directory layout
 
@@ -23,7 +23,7 @@ Declarative transforms ship all three variants (`script.yaml`, `script.js`, and 
 
 | File          | Tab label    | Shape                                                                                                                                                              |
 | ------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `script.yaml` | YAML Overlay | Overlay DSL with `prepend__*`, `append__*`, `override__*`, `filter__*` directives. See [Transform Engines](../../src/content/docs/tutorial/transform-engines.mdx). |
+| `script.yaml` | YAML Overlay | Overlay DSL with `prepend__*`, `append__*`, `override__*`, `filter__*` directives. See [Transform Engines](../../src/content/docs/features/transform-engines.mdx). |
 | `script.js`   | JavaScript   | `export default function main(config) { ...; return config; }`                                                                                                     |
 | `script.lua`  | Lua          | Mutates the global `config` table and ends with `return config`.                                                                                                   |
 
@@ -42,7 +42,7 @@ Some examples offer several tiers in the readme, such as the DNS example's Simpl
 ## Readme
 
 - Start with front matter that sets `title:` (and optional numeric `order:`). Use the English title in `readme.md` and the Chinese title in `readme.zh-cn.md`.
-- Explain what the transform changes, what it requires (for example, a core that supports a given proxy type), and link [Choose and manage a core](../../src/content/docs/tutorial/cores-and-compatibility.mdx) where relevant.
+- Explain what the transform changes, what it requires (for example, a core that supports a given proxy type), and link [Choose and manage a core](../../src/content/docs/networking/cores-and-runtime.mdx) where relevant.
 - Both readmes must describe the same tiers and the same script behavior.
 
 ## Verification and commits

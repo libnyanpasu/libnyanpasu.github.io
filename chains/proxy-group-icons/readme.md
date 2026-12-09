@@ -7,4 +7,4 @@ Automatically attaches icons to proxy groups by fuzzy-matching English names, Ch
 
 Rules run from specific services to regional groups to general selectors, only setting `icon` when a group does not already have one (preventing a group like `OpenAI US` from having its service icon overwritten by a regional flag). You can also merge `hidden: true` on helper groups you want hidden from the Proxies view.
 
-The `icon` and `hidden` fields depend on the selected core; see [Cores and configuration compatibility](/tutorial/cores-and-compatibility) before applying. Uses icons from [Koolson/Qure](https://github.com/Koolson/Qure) and flags from [HatScripts/circle-flags](https://github.com/HatScripts/circle-flags).
+The `icon` and `hidden` fields depend on the selected core; see [Cores and configuration compatibility](/networking/cores-and-runtime) before applying. Uses icons from [Koolson/Qure](https://github.com/Koolson/Qure) and flags from [HatScripts/circle-flags](https://github.com/HatScripts/circle-flags).

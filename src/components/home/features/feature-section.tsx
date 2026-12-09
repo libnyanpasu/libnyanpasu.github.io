@@ -129,7 +129,7 @@ export default function FeatureSection({
             title={profiles.title}
             description={profiles.description}
             extra={
-              <a className="m3f-button m3f-button-text" href={`${base}/tutorial/proxy-chain/`}>
+              <a className="m3f-button m3f-button-text" href={`${base}/features/proxy-chain/`}>
                 {profiles.guide}
                 <Icon icon={icons.outward} />
               </a>

@@ -443,7 +443,7 @@ export default function DownloadPanel({
         </p>
       )}
       <nav className="download-panel__links" aria-label={m.download_title(undefined, opts)}>
-        <a href={`${base}/tutorial/install/${selection.os ? `#${selection.os}` : ""}`}>
+        <a href={`${base}/getting-started/install/${selection.os ? `#${selection.os}` : ""}`}>
           {m.home_install_guide(undefined, opts)}
         </a>
         <a href={catalog.releaseUrl}>{m.download_notes(undefined, opts)}</a>

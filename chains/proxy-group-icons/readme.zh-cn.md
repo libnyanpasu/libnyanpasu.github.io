@@ -7,4 +7,4 @@ order: 8
 
 匹配顺序按“具体服务组 → 地区分组 → 通用选择/测速/兜底组”依次执行，且仅在策略组尚未设置 `icon` 时写入（避免 `OpenAI 美国` 这类复合名称被后面的美国国旗覆盖）。如果需要隐藏底层中转辅助组，也可以在同一规则中合并 `hidden: true`。
 
-`icon` 与 `hidden` 扩展字段依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/tutorial/cores-and-compatibility)。图标集来自 [Koolson/Qure](https://github.com/Koolson/Qure)，国旗图标来自 [HatScripts/circle-flags](https://github.com/HatScripts/circle-flags)。
+`icon` 与 `hidden` 扩展字段依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime)。图标集来自 [Koolson/Qure](https://github.com/Koolson/Qure)，国旗图标来自 [HatScripts/circle-flags](https://github.com/HatScripts/circle-flags)。

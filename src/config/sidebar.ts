@@ -96,8 +96,8 @@ function readReadmeMeta(readmePath: string): ReadmeMeta {
  * Synchronize auto-generated .mdx pages for each chain example in `chains/`.
  */
 function syncChainExamplePages() {
-  const enDir = join(DOCS_ROOT, "tutorial", "chains");
-  const zhDir = join(DOCS_ROOT, "zh-cn", "tutorial", "chains");
+  const enDir = join(DOCS_ROOT, "features", "chains");
+  const zhDir = join(DOCS_ROOT, "zh-cn", "features", "chains");
 
   mkdirSync(enDir, { recursive: true });
   mkdirSync(zhDir, { recursive: true });

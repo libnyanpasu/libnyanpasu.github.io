@@ -24,18 +24,18 @@ Clash Nyanpasu 2.0 采用“配置目录”与“数据目录”分离架构，�
 
 ### 各平台默认路径与一键目录搬家
 
-| 运行平台 | 默认配置目录（Config） | 默认数据目录（Data，内含 `logs/`） |
-| :--- | :--- | :--- |
-| **Windows（安装版）** | `%APPDATA%\Clash Nyanpasu\config` | `%LOCALAPPDATA%\Clash Nyanpasu\data` |
-| **Windows（便携版）** | `<程序目录>\.config\clash-nyanpasu` | `<程序目录>\.data\clash-nyanpasu` |
-| **macOS** | `~/Library/Application Support/Clash Nyanpasu` | `~/Library/Application Support/Clash Nyanpasu` |
-| **Linux** | `$XDG_CONFIG_HOME/clash-nyanpasu`（`~/.config/...`） | `$XDG_DATA_HOME/clash-nyanpasu`（`~/.local/share/...`） |
+| 运行平台              | 默认配置目录（Config）                               | 默认数据目录（Data，内含 `logs/`）                      |
+| :-------------------- | :--------------------------------------------------- | :------------------------------------------------------ |
+| **Windows（安装版）** | `%APPDATA%\Clash Nyanpasu\config`                    | `%LOCALAPPDATA%\Clash Nyanpasu\data`                    |
+| **Windows（便携版）** | `<程序目录>\.config\clash-nyanpasu`                  | `<程序目录>\.data\clash-nyanpasu`                       |
+| **macOS**             | `~/Library/Application Support/Clash Nyanpasu`       | `~/Library/Application Support/Clash Nyanpasu`          |
+| **Linux**             | `$XDG_CONFIG_HOME/clash-nyanpasu`（`~/.config/...`） | `$XDG_DATA_HOME/clash-nyanpasu`（`~/.local/share/...`） |
 
 如果你希望把占用较大的数据与配置目录从 Windows `C:` 盘搬到其他分区（如 `D:\Nyanpasu`）：
 
 - 在 **位置** 卡片点击对应目录右侧菜单选择 **更改位置…**，或直接点击 **一起移动配置和数据…** 选定一个新父文件夹同时完成两处切换。
 - 迁移采用安全事务保护：若目标磁盘空间不足或权限失败，应用会原样回退不做半成品改动；若原位置有少量被占用的文件未能清理，界面也会给出清晰提醒。
-- *注*：Windows **便携版**的目录固定在可执行文件旁以便随 U 盘移动；通过系统环境变量强制指定的目录在变量生效期间也保持固定。
+- _注_：Windows **便携版**的目录固定在可执行文件旁以便随 U 盘移动；通过系统环境变量强制指定的目录在变量生效期间也保持固定。
 
 ## 2. 本地快照备份（`存储 → 备份`）
 
@@ -64,5 +64,6 @@ Clash Nyanpasu 2.0 采用“配置目录”与“数据目录”分离架构，�
 - **远端历史快照（`快照`）**：在 **快照** 列表中可回溯历史同步节点，误删配置后点击 **恢复** 即可回滚并在下次同步时推送到其他设备。
 
 <Aside type="caution" title="远端未加密存储安全提示">
-  同步仓库会以**未加密的明文形式**保存在你所选的存储提供商上（其中包含远程订阅 URL 凭据）。请务必仅使用**完全由你本人私密掌控的私有存储桶或私有服务器**，并为其分配最小权限的专用访问密钥。
+  同步仓库会以**未加密的明文形式**保存在你所选的存储提供商上（其中包含远程订阅 URL
+  凭据）。请务必仅使用**完全由你本人私密掌控的私有存储桶或私有服务器**，并为其分配最小权限的专用访问密钥。
 </Aside>

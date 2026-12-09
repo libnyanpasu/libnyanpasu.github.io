@@ -34,15 +34,18 @@ flowchart LR
 
 Turning on Clash Nyanpasu and activating a profile starts a local proxy core listening on your device, yet no application uses it until you enable an inbound capture method (or point an app directly at Nyanpasu's port):
 
-| Capture method | Platforms | What it covers | Privileges required |
-| :--- | :--- | :--- | :--- |
-| **System Proxy** | Windows, macOS, Linux | Browsers and desktop apps that voluntarily read OS proxy settings (HTTP/SOCKS). Does **not** capture raw UDP traffic. | Normal user |
-| **TUN Mode** | Windows, macOS, Linux | Creates a virtual network interface and routes device-wide TCP and UDP traffic into the core, covering apps and games that ignore OS proxy settings. | System Service (**Service Mode**) |
-| **Transparent Proxy** | Linux (Mihomo) | Uses `REDIRECT` or `TPROXY` rules to capture local or LAN gateway traffic without a TUN virtual NIC. Mutually exclusive with TUN. | System Service (**Service Mode**) |
-| **Explicit Port (`Mixed Port`)** | All platforms (and LAN) | Terminal sessions, Git, WSL2, Docker, browser extensions, or phones on the same Wi-Fi configured to connect to `127.0.0.1:<port>` or `<LAN-IP>:<port>`. | Normal user |
+| Capture method                   | Platforms               | What it covers                                                                                                                                          | Privileges required               |
+| :------------------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------- |
+| **System Proxy**                 | Windows, macOS, Linux   | Browsers and desktop apps that voluntarily read OS proxy settings (HTTP/SOCKS). Does **not** capture raw UDP traffic.                                   | Normal user                       |
+| **TUN Mode**                     | Windows, macOS, Linux   | Creates a virtual network interface and routes device-wide TCP and UDP traffic into the core, covering apps and games that ignore OS proxy settings.    | System Service (**Service Mode**) |
+| **Transparent Proxy**            | Linux (Mihomo)          | Uses `REDIRECT` or `TPROXY` rules to capture local or LAN gateway traffic without a TUN virtual NIC. Mutually exclusive with TUN.                       | System Service (**Service Mode**) |
+| **Explicit Port (`Mixed Port`)** | All platforms (and LAN) | Terminal sessions, Git, WSL2, Docker, browser extensions, or phones on the same Wi-Fi configured to connect to `127.0.0.1:<port>` or `<LAN-IP>:<port>`. | Normal user                       |
 
 <Aside type="tip" title="Recommended daily setup">
-  Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode** when you use command-line tools, desktop messengers, or games that ignore OS proxy settings. You can also automate switching per Wi-Fi or Ethernet network with [Network Rules](../../networking/network-rules).
+  Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode**
+  when you use command-line tools, desktop messengers, or games that ignore OS proxy settings. You
+  can also automate switching per Wi-Fi or Ethernet network with [Network
+  Rules](../../networking/network-rules).
 </Aside>
 
 ## 2. Outbound routing mode: how the core forwards traffic
@@ -54,7 +57,9 @@ Once a request arrives inside the core, **Routing Mode** (under **Settings → S
 - **Direct**: Sends **all** captured traffic straight out through your local network interface without any proxy node.
 
 <Aside type="caution" title="Routing Mode does not capture traffic by itself">
-  Selecting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are turned off leaves applications connecting directly through your OS network stack. Always check both layers when diagnosing a connection.
+  Selecting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are turned off
+  leaves applications connecting directly through your OS network stack. Always check both layers
+  when diagnosing a connection.
 </Aside>
 
 ## 3. Runtime configuration pipeline: how your config is built

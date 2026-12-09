@@ -41,14 +41,18 @@ You can let phones, iPads, another laptop, or game consoles (Nintendo Switch, Pl
 </Steps>
 
 <Aside type="tip" title="Track LAN device usage separately">
-  Once a phone or console connects, open **Traffic → Top devices** (or filter **Connections** by source IP) in Clash Nyanpasu to see how much bandwidth each LAN device uses. Note that HTTP proxy settings on consoles only cover store downloads and HTTP traffic—multiplayer UDP gaming on consoles requires a router gateway or Linux [Transparent Proxy](../../networking/system-proxy-tun).
+  Once a phone or console connects, open **Traffic → Top devices** (or filter **Connections** by
+  source IP) in Clash Nyanpasu to see how much bandwidth each LAN device uses. Note that HTTP proxy
+  settings on consoles only cover store downloads and HTTP traffic—multiplayer UDP gaming on
+  consoles requires a router gateway or Linux [Transparent
+  Proxy](../../networking/system-proxy-tun).
 </Aside>
 
 ## 3. Common browser pitfalls (DoH, QUIC, Extensions, WebRTC)
 
 If websites load inconsistently, trigger CAPTCHAs, or bypass your profile's routing rules inside Chrome, Edge, Brave, or Firefox, check these four browser behaviors:
 
-- **Browser Secure DNS (DNS-over-HTTPS / DoH)**: Browsers often enable independent DoH (e.g., Cloudflare or Google DNS) under *Privacy and security → Use secure DNS*. Under **TUN Mode** (`Fake-IP`), browser-level DoH bypasses Clash Nyanpasu's local Fake-IP DNS responder, forcing IP-only matching and breaking domain rules! Set browser Secure DNS to **Use your current service provider** (OS default) when using TUN + Fake-IP.
+- **Browser Secure DNS (DNS-over-HTTPS / DoH)**: Browsers often enable independent DoH (e.g., Cloudflare or Google DNS) under _Privacy and security → Use secure DNS_. Under **TUN Mode** (`Fake-IP`), browser-level DoH bypasses Clash Nyanpasu's local Fake-IP DNS responder, forcing IP-only matching and breaking domain rules! Set browser Secure DNS to **Use your current service provider** (OS default) when using TUN + Fake-IP.
 - **QUIC (`UDP 443`) hangs or IP leaks**: Modern browsers and AI web apps prefer HTTP/3 (QUIC over UDP port `443`). Under **System Proxy** (which only proxies TCP HTTP/SOCKS unless SOCKS5 UDP is negotiated, and browsers send QUIC directly when using an HTTP proxy!)—or when your active proxy node does not support UDP—QUIC requests can either leak directly or stall for several seconds before falling back to TCP. If pages hang initially or leak your local region:
   - Disable `Experimental QUIC protocol` (`chrome://flags/#enable-quic`) in your browser, **or**
   - In **TUN Mode**, prepend a rule `AND,((NETWORK,UDP),(DST-PORT,443)),REJECT` via a YAML Merge transform so browsers fall back cleanly and instantly to HTTP/2 over TCP.

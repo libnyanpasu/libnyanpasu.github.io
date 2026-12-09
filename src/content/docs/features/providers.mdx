@@ -9,7 +9,10 @@ import { Aside, Badge } from "@astrojs/starlight/components";
 
 Many modern Clash configurations split large node pools and rapidly changing routing lists out of the main YAML into modular **Proxy Providers** (`proxy-providers`) and **Rule Providers** (`rule-providers`). Clash Nyanpasu dedicates the **Providers** page (under main navigation or **More → Providers**) to inspecting and refreshing these external resources without re-downloading your entire profile.
 
-<Badge text="Core-dependent" variant="caution" /> Provider support varies by core engine. **Mihomo** supports the full range of HTTP, File, and Inline proxy/rule providers; if **Providers** appears empty after switching to **Clash Rust** or **Meow**, verify core support in [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime).
+<Badge text="Core-dependent" variant="caution" /> Provider support varies by core engine. **Mihomo**
+supports the full range of HTTP, File, and Inline proxy/rule providers; if **Providers** appears
+empty after switching to **Clash Rust** or **Meow**, verify core support in [Cores, Control Channel,
+and Runtime Fields](../../networking/cores-and-runtime).
 
 ## Proxy Providers (`代理提供者`)
 
@@ -28,7 +31,9 @@ Under **Rule Providers**, Nyanpasu lists external domain, IP-CIDR, or classical 
 - **Independent Refresh**: Click **Update** on an individual rule set (or refresh all) whenever an upstream rule repository adds newly discovered domains—no profile restart or manual YAML editing required.
 
 <Aside type="tip" title="Add rule sets cleanly with Profile Transformations">
-  If your subscription comes with outdated built-in rules, avoid editing the remote file directly. Attach the ready-to-use [Loyalsoldier Rule Sets](../chains/loyalsoldier-rules) transform example in YAML, JavaScript, or Lua, then manage updates right from **Providers**.
+  If your subscription comes with outdated built-in rules, avoid editing the remote file directly.
+  Attach the ready-to-use [Loyalsoldier Rule Sets](../chains/loyalsoldier-rules) transform example
+  in YAML, JavaScript, or Lua, then manage updates right from **Providers**.
 </Aside>
 
 ## Pin providers to the Dashboard

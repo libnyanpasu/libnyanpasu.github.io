@@ -24,18 +24,18 @@ At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots 
 
 ### Default locations and safe relocation
 
-| Platform | Default Config directory | Default Data directory (includes `logs/`) |
-| :--- | :--- | :--- |
-| **Windows (Installer)** | `%APPDATA%\Clash Nyanpasu\config` | `%LOCALAPPDATA%\Clash Nyanpasu\data` |
-| **Windows (Portable)** | `<app-folder>\.config\clash-nyanpasu` | `<app-folder>\.data\clash-nyanpasu` |
-| **macOS** | `~/Library/Application Support/Clash Nyanpasu` | `~/Library/Application Support/Clash Nyanpasu` |
-| **Linux** | `$XDG_CONFIG_HOME/clash-nyanpasu` (`~/.config/...`) | `$XDG_DATA_HOME/clash-nyanpasu` (`~/.local/share/...`) |
+| Platform                | Default Config directory                            | Default Data directory (includes `logs/`)              |
+| :---------------------- | :-------------------------------------------------- | :----------------------------------------------------- |
+| **Windows (Installer)** | `%APPDATA%\Clash Nyanpasu\config`                   | `%LOCALAPPDATA%\Clash Nyanpasu\data`                   |
+| **Windows (Portable)**  | `<app-folder>\.config\clash-nyanpasu`               | `<app-folder>\.data\clash-nyanpasu`                    |
+| **macOS**               | `~/Library/Application Support/Clash Nyanpasu`      | `~/Library/Application Support/Clash Nyanpasu`         |
+| **Linux**               | `$XDG_CONFIG_HOME/clash-nyanpasu` (`~/.config/...`) | `$XDG_DATA_HOME/clash-nyanpasu` (`~/.local/share/...`) |
 
 To move directories to another disk (for example moving `D:\NyanpasuData` off `C:` on a standard installation):
 
 - Use **Change location…** on the Config or Data row, or click **Move config and data together…** to relocate both roots into a single chosen parent folder atomically.
 - If a transaction fails mid-move, Nyanpasu aborts without altering your active path; if any leftover files remain in the old folder, a notice flags them cleanly.
-- *Note*: Portable builds pin directories beside the executable, and paths forced via environment variables cannot be relocated from the UI while that variable is set.
+- _Note_: Portable builds pin directories beside the executable, and paths forced via environment variables cannot be relocated from the UI while that variable is set.
 
 ## 2. Local Backups (`设置 → Nyanpasu → 存储 → 备份`)
 
@@ -64,5 +64,7 @@ When you use Clash Nyanpasu across a desktop PC and a laptop, **Sync** keeps pro
 - **Snapshots (`快照`)**: Browse remote sync points under **Snapshots** and click **Restore** to roll back an unwanted configuration change; the restored state pushes cleanly on the next sync cycle.
 
 <Aside type="caution" title="Unencrypted remote vault notice">
-  The sync repository is stored **unencrypted** on your chosen storage provider—including subscription URLs inside synced profiles. Only use a private bucket or server that you personally control and trust, with least-privilege storage credentials.
+  The sync repository is stored **unencrypted** on your chosen storage provider—including
+  subscription URLs inside synced profiles. Only use a private bucket or server that you personally
+  control and trust, with least-privilege storage credentials.
 </Aside>

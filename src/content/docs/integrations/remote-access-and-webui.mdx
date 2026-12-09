@@ -9,11 +9,11 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 
 Clash Nyanpasu 2.0 supports **two distinct web control planes**. Choosing the right one depends on whether you want to operate **all of Nyanpasu** remotely or simply attach a third-party **Clash core dashboard**:
 
-| Capability | 1. Nyanpasu Browser Access (`远程访问`) | 2. Clash External Web UI (`控制通道 → Web UI`) |
-| :--- | :--- | :--- |
-| **What it serves** | The full Clash Nyanpasu 2.0 UI and RPC API (profiles, transforms, inspector, traffic history, multi-source logs, settings). | Third-party Clash REST dashboards (Metacubexd, Yacd, Zashboard) talking directly to the core's `external-controller`. |
-| **Transport & TLS** | Built-in HTTPS server with exportable local Certificate Authority and fingerprint pinning. | Plain HTTP (or core `external-controller-tls` if manually configured) against the Clash core port. |
-| **Access control** | Granular **Roles** (`Viewer`, `Operator`, `Admin`), per-resource read/write scopes, subnet allowlists, and revocable browser sessions. | Single shared `Core Secret` bearer token with full core API access. |
+| Capability          | 1. Nyanpasu Browser Access (`远程访问`)                                                                                                | 2. Clash External Web UI (`控制通道 → Web UI`)                                                                        |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| **What it serves**  | The full Clash Nyanpasu 2.0 UI and RPC API (profiles, transforms, inspector, traffic history, multi-source logs, settings).            | Third-party Clash REST dashboards (Metacubexd, Yacd, Zashboard) talking directly to the core's `external-controller`. |
+| **Transport & TLS** | Built-in HTTPS server with exportable local Certificate Authority and fingerprint pinning.                                             | Plain HTTP (or core `external-controller-tls` if manually configured) against the Clash core port.                    |
+| **Access control**  | Granular **Roles** (`Viewer`, `Operator`, `Admin`), per-resource read/write scopes, subnet allowlists, and revocable browser sessions. | Single shared `Core Secret` bearer token with full core API access.                                                   |
 
 ## 1. Nyanpasu Remote Browser Access (`Settings → Nyanpasu → Remote Access`)
 
@@ -41,7 +41,9 @@ Unless **Reachable from** is restricted to **This computer** with sign-in made o
 - **Browser Sessions**: Inspect active signed-in browser sessions under **Remote Access** and revoke any unfamiliar or expired device immediately.
 
 <Aside type="caution" title="Protect tokens and anonymous loopback permissions">
-  Never enable **Not required** authentication on a multi-user workstation—when sign-in is disabled on `This computer`, any local process or user account can invoke the granted anonymous permissions (capped at `Operator`; remote-access administration is never granted anonymously).
+  Never enable **Not required** authentication on a multi-user workstation—when sign-in is disabled
+  on `This computer`, any local process or user account can invoke the granted anonymous permissions
+  (capped at `Operator`; remote-access administration is never granted anonymously).
 </Aside>
 
 ## 2. Clash Core External Web UI (`Settings → Clash → Control Channel`)
@@ -52,7 +54,7 @@ If you also enjoy lightweight community Clash panels such as **Metacubexd**, **Z
 
 1. Open **Settings → Clash → Control Channel**.
 2. Confirm **Disable HTTP controller in IPC mode** is turned **Off**—otherwise the core shuts down its HTTP port whenever IPC is active, leaving external Web UIs unable to connect.
-3. Review **External Controller** (e.g., `127.0.0.1:9090`) and **Core Secret**. *(If you want another LAN device to open the external core controller directly, change the controller listen host from `127.0.0.1` to `0.0.0.0` and set a strong **Core Secret**.)*
+3. Review **External Controller** (e.g., `127.0.0.1:9090`) and **Core Secret**. _(If you want another LAN device to open the external core controller directly, change the controller listen host from `127.0.0.1` to `0.0.0.0` and set a strong **Core Secret**.)_
 4. Under **Web UI**, click **Add new** and enter the dashboard URL using host/port/secret placeholders as prompted in the live preview, then click open to launch it in your browser with connection parameters pre-filled.
 
 </Steps>

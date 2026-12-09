@@ -13,15 +13,17 @@ The **Proxies** page is your daily control center for inspecting policy groups, 
 
 Profiles define several types of proxy groups, each with distinct selection rules:
 
-| Group type | Default behavior | Can you pick a node manually? |
-| :--- | :--- | :--- |
-| `select` | Routes traffic to whichever node or nested group you click. | **Yes** — standard manual choice. |
-| `url-test` | Periodically tests member nodes and picks the lowest-latency node within tolerance. | **Yes (Pinning)** — clicking a node marks the group **Pinned** until you click **Restore Auto**. |
-| `fallback` | Uses the first alive node in list order, switching only when the current node fails health checks. | **Yes (Pinning)** — supports temporary manual pinning via **Pinned** / **Restore Auto**. |
-| `load-balance` | Distributes requests across alive member nodes by hash or round-robin strategy. | Automatic distribution by the core. |
+| Group type     | Default behavior                                                                                   | Can you pick a node manually?                                                                    |
+| :------------- | :------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| `select`       | Routes traffic to whichever node or nested group you click.                                        | **Yes** — standard manual choice.                                                                |
+| `url-test`     | Periodically tests member nodes and picks the lowest-latency node within tolerance.                | **Yes (Pinning)** — clicking a node marks the group **Pinned** until you click **Restore Auto**. |
+| `fallback`     | Uses the first alive node in list order, switching only when the current node fails health checks. | **Yes (Pinning)** — supports temporary manual pinning via **Pinned** / **Restore Auto**.         |
+| `load-balance` | Distributes requests across alive member nodes by hash or round-robin strategy.                    | Automatic distribution by the core.                                                              |
 
 <Aside type="tip" title="Temporarily locking an automatic group">
-  When an automatic `url-test` group keeps oscillating between two close nodes during a video call or SSH session, simply click the node you prefer. Nyanpasu displays a **Pinned** badge on the group header; click **Restore Auto** whenever you want automatic selection back.
+  When an automatic `url-test` group keeps oscillating between two close nodes during a video call
+  or SSH session, simply click the node you prefer. Nyanpasu displays a **Pinned** badge on the
+  group header; click **Restore Auto** whenever you want automatic selection back.
 </Aside>
 
 ## Search, sort, and organize proxy groups
@@ -42,7 +44,9 @@ Clicking the lightning **Latency Test** button on a single node or group header 
 - **Unified Delay (`统一延迟`)**: Managed under **Settings → Clash → Core Settings** (`Follow profile` / `Always on` / `Always off`). Enabling **Unified Delay** removes one-time TCP/TLS handshake overhead from measurement by sending two probes over the established tunnel, giving a fairer comparison across protocols like Hysteria2, VLESS, and Trojan.
 
 <Aside type="note" title="Low latency does not guarantee high bandwidth">
-  A delay test only measures how fast a tiny HTTP `204` response returns. Congestion, QoS throttling, or UDP blocking on a node will not show up in millisecond numbers—verify real throughput in **Connections** or **Traffic**.
+  A delay test only measures how fast a tiny HTTP `204` response returns. Congestion, QoS
+  throttling, or UDP blocking on a node will not show up in millisecond numbers—verify real
+  throughput in **Connections** or **Traffic**.
 </Aside>
 
 ## Close active connections automatically on switch <Badge text="Essential Tip" variant="tip" />
@@ -53,7 +57,7 @@ Instead of manually clicking **Close All Connections** every time, configure aut
 
 1. **Close active connections on proxy switch**:
    - **Off**: Existing connections continue through their original node; only newly opened sockets use the new node.
-   - **Current group only** <Badge text="Recommended" variant="success" />: Closes only active connections routed through the specific proxy group you just changed (or unpinned), leaving downloads or calls in other groups uninterrupted. *(Note: On the Meow core, `Current group only` does not close connections established via nested sub-groups.)*
+   - **Current group only** <Badge text="Recommended" variant="success" />: Closes only active connections routed through the specific proxy group you just changed (or unpinned), leaving downloads or calls in other groups uninterrupted. _(Note: On the Meow core, `Current group only` does not close connections established via nested sub-groups.)_
    - **All connections**: Drops all active core connections whenever you pick a different proxy.
 2. **Close active connections on profile switch**: Drops all existing connections when activating a different profile.
 3. **Close active connections on routing mode switch**: Drops all existing connections when toggling between **Rule**, **Global**, and **Direct**.

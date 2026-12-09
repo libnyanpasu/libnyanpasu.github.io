@@ -41,14 +41,18 @@ Windows 系统的 UWP 应用（如 **Microsoft Store 微软商店**、**Xbox**�
 </Steps>
 
 <Aside type="tip" title="监控各台局域网设备的流量与主机联机边界">
-  其他设备接入后，可在电脑端打开 **流量 → 热门设备**（或在**连接**页按源地址筛选）单独查看每台手机/主机的实时速率与累计消耗。需要注意：在 Switch / PS5 上填写 HTTP 代理主要用于**加速商店游戏下载与账号更新**；主机联机对战的纯 UDP 数据包不会经过 HTTP 代理，如需加速主机 UDP 联机需配合软路由或 Linux [透明代理 TPROXY 网关](../../networking/system-proxy-tun)。
+  其他设备接入后，可在电脑端打开 **流量 →
+  热门设备**（或在**连接**页按源地址筛选）单独查看每台手机/主机的实时速率与累计消耗。需要注意：在
+  Switch / PS5 上填写 HTTP 代理主要用于**加速商店游戏下载与账号更新**；主机联机对战的纯 UDP
+  数据包不会经过 HTTP 代理，如需加速主机 UDP 联机需配合软路由或 Linux [透明代理 TPROXY
+  网关](../../networking/system-proxy-tun)。
 </Aside>
 
 ## 3. 浏览器四大高频避坑技巧（DoH / QUIC / 插件 / WebRTC）
 
 如果你发现 Chrome、Edge、Brave 或 Firefox 中“部分网站分流不生效”、“AI 服务提示地区不支持”或“首次打开网页卡好几秒才出来”，请重点排查以下四项：
 
-- **浏览器自带“安全 DNS（DoH）”绕过 Fake-IP**：许多浏览器在 *设置 → 隐私和安全 → 使用安全 DNS* 中默认开启了独立 DoH。在 **TUN 模式 + Fake-IP** 下，浏览器自行通过加密通道查出真实 IP，会直接绕过 Nyanpasu 内核的 Fake-IP 映射，导致基于域名的分流规则失效！开启 TUN 时建议将浏览器安全 DNS 改为**使用当前服务提供商**（跟随系统 DNS）。
+- **浏览器自带“安全 DNS（DoH）”绕过 Fake-IP**：许多浏览器在 _设置 → 隐私和安全 → 使用安全 DNS_ 中默认开启了独立 DoH。在 **TUN 模式 + Fake-IP** 下，浏览器自行通过加密通道查出真实 IP，会直接绕过 Nyanpasu 内核的 Fake-IP 映射，导致基于域名的分流规则失效！开启 TUN 时建议将浏览器安全 DNS 改为**使用当前服务提供商**（跟随系统 DNS）。
 - **QUIC（`UDP 443`）引发卡顿或真实地区暴露**：现代浏览器及海外 AI 网站优先尝试基于 UDP 443 端口的 HTTP/3（QUIC）。在仅开启**系统代理**（HTTP 系统代理不接管浏览器直发的 QUIC UDP）或当前代理节点不支持 UDP 转发时，QUIC 请求要么直连暴露本地 IP，要么黑洞超时数秒后才回退 TCP。解决办法：
   - 在浏览器 `chrome://flags/#enable-quic` 中将 `Experimental QUIC protocol` 设为 `Disabled`；**或者**
   - 在 **TUN 模式** 下通过 YAML Merge 转换前置一条 `AND,((NETWORK,UDP),(DST-PORT,443)),REJECT` 规则，让浏览器毫秒级无感回退到高速 TCP HTTP/2。

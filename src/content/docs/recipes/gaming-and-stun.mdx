@@ -30,7 +30,11 @@ Clash Nyanpasu 2.0 includes a privacy-conscious **Public IP Detection** engine (
 4. **Opt-in HTTPS Lookup fallback**: Only when **every** STUN server fails to answer does Nyanpasu fall back to HTTPS IP lookup providers—and **every HTTPS lookup provider stays off by default** until you explicitly review its privacy notice and click **Agree and enable**.
 
 <Aside type="note" title="Why automatic IP probing pauses while TUN Mode is on">
-  When **TUN Mode** (or local Linux **Transparent Proxy**) is active, outbound STUN packets are routed through your core's active rules and could report a proxy exit IP instead of your local ISP connection. Therefore, automatic local IP probing on the Dashboard and Traffic pages pauses while TUN is enabled, and manually testing a STUN server displays a reminder that results follow your current routing rules.
+  When **TUN Mode** (or local Linux **Transparent Proxy**) is active, outbound STUN packets are
+  routed through your core's active rules and could report a proxy exit IP instead of your local ISP
+  connection. Therefore, automatic local IP probing on the Dashboard and Traffic pages pauses while
+  TUN is enabled, and manually testing a STUN server displays a reminder that results follow your
+  current routing rules.
 </Aside>
 
 ## 3. Bypass domestic games, Steam downloads, and anti-cheat engines

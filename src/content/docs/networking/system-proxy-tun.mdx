@@ -34,11 +34,11 @@ Open **Settings → System → Proxy** to enable **System Proxy** and verify wha
 
 Under **Settings → Clash → Ports & Network → Port Settings**, Nyanpasu manages listener ports with three **Port Strategies**:
 
-| Strategy | Behavior | Best when |
-| :--- | :--- | :--- |
-| **Fixed (`固定`)** | Binds strictly to the configured port; the core refuses to start if another app holds that port. | You hardcode a fixed port (e.g. `7890`) in terminal scripts, Git, WSL2, or SwitchyOmega. |
+| Strategy                        | Behavior                                                                                                   | Best when                                                                                |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Fixed (`固定`)**              | Binds strictly to the configured port; the core refuses to start if another app holds that port.           | You hardcode a fixed port (e.g. `7890`) in terminal scripts, Git, WSL2, or SwitchyOmega. |
 | **Allow Fallback (`允许回退`)** | Tries your configured start port first, and automatically picks a free port if the preferred port is busy. | Daily desktop use with **System Proxy**, preventing startup failures on port collisions. |
-| **Random (`随机`)** | Picks an available ephemeral port automatically on startup. | Multi-user machines where no external tool relies on a fixed port number. |
+| **Random (`随机`)**             | Picks an available ephemeral port automatically on startup.                                                | Multi-user machines where no external tool relies on a fixed port number.                |
 
 - **Mixed Port (`混合端口`)**: Always active; accepts both `HTTP(S)` and `SOCKS5` connections on one port. Whenever fallback or random picks a different runtime port, the card displays `Current <port>` alongside your configured start port.
 - **Optional Dedicated Ports**: You can independently toggle on **SOCKS5 Port** (default `7891`), **HTTP Port** (`7892`), **Redir Port** (`7893`), and **TPROXY Port** (`7894`).
@@ -58,16 +58,19 @@ Because creating virtual interfaces and modifying system routing tables require 
 </Steps>
 
 <Aside type="caution" title="Watch for Service Mode local-execution fallback">
-  If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls back to running the core locally as an unprivileged child process and displays a warning banner. Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—reinstall or update the service under **Service & Startup** first.
+  If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls
+  back to running the core locally as an unprivileged child process and displays a warning banner.
+  Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—reinstall
+  or update the service under **Service & Startup** first.
 </Aside>
 
 ### Choose a TUN Stack (`Settings → Clash → Ports & Network`)
 
-| TUN Stack | Characteristics | Core availability |
-| :--- | :--- | :--- |
-| **System** | Uses the OS kernel TCP/IP stack for high throughput and low CPU overhead. | Mihomo, Clash Rust, Meow, Clash Premium (check platform support) |
-| **gVisor** | User-space network stack developed by Google; strong isolation and broad compatibility across quirky OS network drivers. | Mihomo, Clash Rust, Meow, Clash Premium |
-| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | Handles TCP via the fast `System` stack and UDP via `gVisor`, balancing download speed with reliable UDP NAT handling. | Mihomo (not supported on Clash Premium) |
+| TUN Stack                                                      | Characteristics                                                                                                          | Core availability                                                |
+| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| **System**                                                     | Uses the OS kernel TCP/IP stack for high throughput and low CPU overhead.                                                | Mihomo, Clash Rust, Meow, Clash Premium (check platform support) |
+| **gVisor**                                                     | User-space network stack developed by Google; strong isolation and broad compatibility across quirky OS network drivers. | Mihomo, Clash Rust, Meow, Clash Premium                          |
+| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | Handles TCP via the fast `System` stack and UDP via `gVisor`, balancing download speed with reliable UDP NAT handling.   | Mihomo (not supported on Clash Premium)                          |
 
 Where supported by the core, you can also configure the **TCP Congestion Controller** (or keep **Core default**) in the same section.
 

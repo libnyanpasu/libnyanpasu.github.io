@@ -18,7 +18,7 @@ Every surface, button, indicator, and chart token in Nyanpasu derives harmonious
   - **System accent**: Automatically extracts your operating system's current accent color.
   - **Presets & HCT Picker**: Pick a curated swatch, enter a **Hex source color**, or dial exact perceptual **Hue**, **Chroma**, and **Tone** sliders while previewing a live mockup before clicking apply.
 - **7 Palette Scheme Styles**: Control how your chosen source color expands across primary, secondary, tertiary, and neutral background surfaces:
-  - **Tonal Spot** *(Default)*: Calm neutral surfaces faithful to your source hue.
+  - **Tonal Spot** _(Default)_: Calm neutral surfaces faithful to your source hue.
   - **Expressive**: Playful accent hues shifted away from the source color for energetic contrast.
   - **Vibrant**: Maximum chroma primary accents paired with lively secondary and tertiary tones.
   - **Fidelity**: Keeps the primary accent as close to your exact source color as possible, even at high chroma.
@@ -31,11 +31,11 @@ Every surface, button, indicator, and chart token in Nyanpasu derives harmonious
 
 Want to switch the app's navigation bar into a classic left sidebar without writing a single line of CSS? Open **Settings → Nyanpasu → User Interface → Custom CSS** and inspect **Bundled presets**:
 
-| Preset name | Effect | Compatibility notes |
-| :--- | :--- | :--- |
-| **Vertical Navbar (`竖向导航栏`)** | Places a vertical sidebar on the left with icon + text rows, pill-shaped active indicator, and rounded content surface. | Enable **either** Vertical Navbar **or** Material You Sidebar, not both at once. |
-| **Material You Sidebar (`Material You 侧边栏`)** | Places a compact Material 3 icon-only navigation rail on the left with rounded indicators and content surface. | Mutually exclusive with **Vertical Navbar**. |
-| **Left-Aligned Title Bar (`靠左标题栏`)** | Aligns the app title, logo, and menu bar to the left of the title bar right after the window traffic-light buttons. | **macOS only**. |
+| Preset name                                      | Effect                                                                                                                  | Compatibility notes                                                              |
+| :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| **Vertical Navbar (`竖向导航栏`)**               | Places a vertical sidebar on the left with icon + text rows, pill-shaped active indicator, and rounded content surface. | Enable **either** Vertical Navbar **or** Material You Sidebar, not both at once. |
+| **Material You Sidebar (`Material You 侧边栏`)** | Places a compact Material 3 icon-only navigation rail on the left with rounded indicators and content surface.          | Mutually exclusive with **Vertical Navbar**.                                     |
+| **Left-Aligned Title Bar (`靠左标题栏`)**        | Aligns the app title, logo, and menu bar to the left of the title bar right after the window traffic-light buttons.     | **macOS only**.                                                                  |
 
 Want to tweak a preset's width, font size, or padding? Open the preset's row menu and choose **Duplicate to edit**—Nyanpasu creates an editable copy in your custom CSS list!
 
@@ -78,7 +78,9 @@ profile-card {
 ```
 
 <Aside type="caution" title="Recovering from broken custom layouts">
-  Clash Nyanpasu does not block aggressive CSS rules (`display: none`, negative margins, off-screen positioning) that might hide navigation controls:
-  - If you can still reach **Settings → Nyanpasu → User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the editor).
-  - If the main window becomes unclickable, use the developer debug KV storage tool to clear the `custom-css` key and restore default styling.
+  Clash Nyanpasu does not block aggressive CSS rules (`display: none`, negative margins, off-screen
+  positioning) that might hide navigation controls: - If you can still reach **Settings → Nyanpasu →
+  User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the
+  editor). - If the main window becomes unclickable, use the developer debug KV storage tool to
+  clear the `custom-css` key and restore default styling.
 </Aside>

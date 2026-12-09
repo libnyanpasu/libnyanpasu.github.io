@@ -39,7 +39,8 @@ Keep linked files at a stable, readable absolute path so the profile remains loa
 </Tabs>
 
 <Aside type="caution" title="Protect your subscription URLs">
-  Subscription links typically embed personal tokens or account credentials. Never post full URLs—or unredacted `nyanpasu-cli profile show` output—in screenshots, GitHub issues, or shared logs.
+  Subscription links typically embed personal tokens or account credentials. Never post full URLs—or
+  unredacted `nyanpasu-cli profile show` output—in screenshots, GitHub issues, or shared logs.
 </Aside>
 
 ## Combine multiple subscriptions with Composition profiles <Badge text="2.0 Feature" variant="success" />
@@ -58,7 +59,10 @@ If you subscribe to two or more providers (or maintain a self-hosted node file a
 When building a Composition, Nyanpasu runs each member profile's own scoped transforms first, appends contributor proxies in list order into the base configuration, then runs the Composition's own transforms followed by **Global Transforms**. You can trace every merged step visually in **Profiles → Inspect** (see [Profile Transformations](../proxy-chain)).
 
 <Aside type="note" title="Referencing contributed proxies in groups">
-  Contributing proxies adds them to the combined `proxies` list. If your base profile's proxy groups use `include-all: true` (with **Expand “include-all” fields** enabled under **Settings → Clash → Runtime Config**) or regex `filter`, contributed nodes appear in those groups automatically; otherwise add a short YAML Merge transform to reference them.
+  Contributing proxies adds them to the combined `proxies` list. If your base profile's proxy groups
+  use `include-all: true` (with **Expand “include-all” fields** enabled under **Settings → Clash →
+  Runtime Config**) or regex `filter`, contributed nodes appear in those groups automatically;
+  otherwise add a short YAML Merge transform to reference them.
 </Aside>
 
 ## Organize with folders

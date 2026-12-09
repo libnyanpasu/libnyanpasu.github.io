@@ -13,15 +13,17 @@ Clash Nyanpasu 2.0 is a true multi-core manager. Because each proxy engine imple
 
 Open **Settings → Clash → Core Manager** to check versions, click **Check Updates** (or **Click to update** / **Reinstall core**), and switch between Stable and rolling Alpha tracks:
 
-| Core series | Release tracks | Key strengths & Nyanpasu view support | Things to watch |
-| :--- | :--- | :--- | :--- |
-| **Mihomo** (formerly Clash.Meta) | `Mihomo`, `Mihomo Alpha` | Broadest modern protocol support (VLESS Reality, Hysteria2, TUIC, WireGuard, Tailscale, AnyTLS in newer builds), full **Rules** & **Providers** views, `Mixed` TUN stack, Linux **Transparent Proxy**, and Sniffer. | Most modern subscriptions target Mihomo; enable **Expand “include-all” fields** if switching away from it. |
-| **Clash Rust** (`clash-rs`) | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture. | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
-| **Meow** (`meow-rs`) | `Meow`, `Meow Alpha` | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**. | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets. |
-| **Clash Premium** | `Clash Premium` | Legacy archived Premium compatibility (`script` Python policy mode, `ebpf`). | Upstream archived; lacks modern protocols (VLESS Reality, Hysteria2) and `Mixed` TUN stack. |
+| Core series                      | Release tracks                   | Key strengths & Nyanpasu view support                                                                                                                                                                               | Things to watch                                                                                                                                       |
+| :------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mihomo** (formerly Clash.Meta) | `Mihomo`, `Mihomo Alpha`         | Broadest modern protocol support (VLESS Reality, Hysteria2, TUIC, WireGuard, Tailscale, AnyTLS in newer builds), full **Rules** & **Providers** views, `Mixed` TUN stack, Linux **Transparent Proxy**, and Sniffer. | Most modern subscriptions target Mihomo; enable **Expand “include-all” fields** if switching away from it.                                            |
+| **Clash Rust** (`clash-rs`)      | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture.                                                                                                                                                     | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
+| **Meow** (`meow-rs`)             | `Meow`, `Meow Alpha`             | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**.                                                                                    | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets.                             |
+| **Clash Premium**                | `Clash Premium`                  | Legacy archived Premium compatibility (`script` Python policy mode, `ebpf`).                                                                                                                                        | Upstream archived; lacks modern protocols (VLESS Reality, Hysteria2) and `Mixed` TUN stack.                                                           |
 
 <Aside type="caution" title="Pre-check safety when switching cores">
-  Whenever you switch cores or save a profile change, Nyanpasu validates the candidate runtime configuration against the target core first. If the core rejects an unknown field or unsupported proxy protocol, Nyanpasu refuses the commit and keeps your previous working state intact.
+  Whenever you switch cores or save a profile change, Nyanpasu validates the candidate runtime
+  configuration against the target core first. If the core rejects an unknown field or unsupported
+  proxy protocol, Nyanpasu refuses the commit and keeps your previous working state intact.
 </Aside>
 
 ## 2. Control Channel: Local IPC vs. HTTP External Controller
@@ -54,11 +56,11 @@ When **Clash Field Filter** is enabled, Nyanpasu keeps only the top-level Clash 
 
 For three performance and dual-stack fields, Nyanpasu lets you choose whether the UI or your profile wins:
 
-| Field | Settings location | `Follow profile` | `Always on` | `Always off` |
-| :--- | :--- | :--- | :--- | :--- |
-| **`ipv6`** | **Settings → Clash → Ports & Network** | Preserves `ipv6` from your profile/transforms. | Forces `ipv6: true`. | Forces `ipv6: false` (prevents IPv6 leaks on IPv4-only subscriptions). |
-| **`unified-delay`** | **Settings → Clash → Core Settings** | Preserves profile `unified-delay`. | Forces `unified-delay: true`. | Forces `unified-delay: false`. |
-| **`tcp-concurrent`** | **Settings → Clash → Core Settings** | Preserves profile `tcp-concurrent`. | Forces concurrent multi-IP TCP dialing on. | Forces `tcp-concurrent: false`. |
+| Field                | Settings location                      | `Follow profile`                               | `Always on`                                | `Always off`                                                           |
+| :------------------- | :------------------------------------- | :--------------------------------------------- | :----------------------------------------- | :--------------------------------------------------------------------- |
+| **`ipv6`**           | **Settings → Clash → Ports & Network** | Preserves `ipv6` from your profile/transforms. | Forces `ipv6: true`.                       | Forces `ipv6: false` (prevents IPv6 leaks on IPv4-only subscriptions). |
+| **`unified-delay`**  | **Settings → Clash → Core Settings**   | Preserves profile `unified-delay`.             | Forces `unified-delay: true`.              | Forces `unified-delay: false`.                                         |
+| **`tcp-concurrent`** | **Settings → Clash → Core Settings**   | Preserves profile `tcp-concurrent`.            | Forces concurrent multi-IP TCP dialing on. | Forces `tcp-concurrent: false`.                                        |
 
 ### Layer 3: Forced Host-Boundary and Takeover Settings
 

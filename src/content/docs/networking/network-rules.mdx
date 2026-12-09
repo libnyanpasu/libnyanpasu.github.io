@@ -46,13 +46,16 @@ flowchart TD
 </Steps>
 
 <Aside type="caution" title="Wi-Fi SSID detection requires OS Location permission">
-  Modern Windows and macOS privacy policies restrict reading the connected Wi-Fi SSID unless **Location Services** access is granted to the application. If Nyanpasu displays `Wi-Fi (name unavailable)` or warns that location permission is required, click **Allow** / **Open settings** on the banner—or match the network using its **Gateway MAC** instead.
+  Modern Windows and macOS privacy policies restrict reading the connected Wi-Fi SSID unless
+  **Location Services** access is granted to the application. If Nyanpasu displays `Wi-Fi (name
+  unavailable)` or warns that location permission is required, click **Allow** / **Open settings**
+  on the banner—or match the network using its **Gateway MAC** instead.
 </Aside>
 
 ## Practical automation recipes
 
-| Environment | Condition | System Proxy | TUN Mode | Why it works well |
-| :--- | :--- | :--- | :--- | :--- |
-| **Corporate / Campus Intranet** | Wi-Fi SSID = `Corp-WiFi` (or office Ethernet gateway MAC) | `Turn on` (or `Turn off` if using intranet VPN) | `Turn off` | Prevents TUN routing table conflicts with Cisco AnyConnect, EasyConnect, or internal DNS domains. |
-| **Home Network (with Soft Router)** | Gateway MAC = `<home-openwrt-mac>` | `Turn off` | `Turn off` | Avoids double-proxying when your home router gateway already handles transparent routing. |
-| **Other Networks (Cafés / Hotspots)** | Fallback (`Other networks`) | `Turn on` | `Turn on` | Ensures full device protection automatically whenever you tether or join public Wi-Fi. |
+| Environment                           | Condition                                                 | System Proxy                                    | TUN Mode   | Why it works well                                                                                 |
+| :------------------------------------ | :-------------------------------------------------------- | :---------------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------ |
+| **Corporate / Campus Intranet**       | Wi-Fi SSID = `Corp-WiFi` (or office Ethernet gateway MAC) | `Turn on` (or `Turn off` if using intranet VPN) | `Turn off` | Prevents TUN routing table conflicts with Cisco AnyConnect, EasyConnect, or internal DNS domains. |
+| **Home Network (with Soft Router)**   | Gateway MAC = `<home-openwrt-mac>`                        | `Turn off`                                      | `Turn off` | Avoids double-proxying when your home router gateway already handles transparent routing.         |
+| **Other Networks (Cafés / Hotspots)** | Fallback (`Other networks`)                               | `Turn on`                                       | `Turn on`  | Ensures full device protection automatically whenever you tether or join public Wi-Fi.            |

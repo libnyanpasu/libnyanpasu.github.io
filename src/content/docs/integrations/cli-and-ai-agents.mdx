@@ -95,15 +95,15 @@ nyanpasu-cli --context home-pc --json status
 
 ### CLI exit codes reference
 
-| Exit code | Meaning | Recommended action |
-| :--- | :--- | :--- |
-| `0` | Success | Proceed normally. |
-| `1` | Application error returned by Nyanpasu | Inspect the error JSON; do not blindly retry in a loop. |
-| `2` | CLI usage / argument syntax error | Fix command flags or arguments. |
-| `3` | Target unreachable | Start Clash Nyanpasu or turn on **Allow command-line connections** (or HTTP server). |
-| `4` | Unauthenticated or permission scope denied | Token expired/revoked or lacks required scope; check `nyanpasu-cli --json methods`. |
-| `5` | Unsupported method or version mismatch | Update Nyanpasu or `nyanpasu-cli` so both match the same version. |
-| `6` | Committed with runtime degradation | Setting saved, but a side effect (e.g., core restart or OS proxy) reported warnings on `stderr`. |
+| Exit code | Meaning                                    | Recommended action                                                                               |
+| :-------- | :----------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| `0`       | Success                                    | Proceed normally.                                                                                |
+| `1`       | Application error returned by Nyanpasu     | Inspect the error JSON; do not blindly retry in a loop.                                          |
+| `2`       | CLI usage / argument syntax error          | Fix command flags or arguments.                                                                  |
+| `3`       | Target unreachable                         | Start Clash Nyanpasu or turn on **Allow command-line connections** (or HTTP server).             |
+| `4`       | Unauthenticated or permission scope denied | Token expired/revoked or lacks required scope; check `nyanpasu-cli --json methods`.              |
+| `5`       | Unsupported method or version mismatch     | Update Nyanpasu or `nyanpasu-cli` so both match the same version.                                |
+| `6`       | Committed with runtime degradation         | Setting saved, but a side effect (e.g., core restart or OS proxy) reported warnings on `stderr`. |
 
 ## 3. Link AI Agent Skills (`Claude Code`, `Codex`, `Agents`) <Badge text="2.0 Feature" variant="success" />
 
@@ -119,4 +119,4 @@ Under **Settings → Nyanpasu → Integrations → AI Agents**, Clash Nyanpasu b
   ```
 
 - **Built-in agent safety rules**: The bundled skill instructs agents to treat read queries as safe, **always explain and ask your confirmation before running any state-mutating command** (such as switching proxies, restarting the core, or toggling TUN), and **never print raw `profile show` subscription credentials** into chat transcripts.
-- **Meow Core Agent Skill (`meow-cli`)**: When **Meow** or **Meow Alpha** is installed, **Integrations** also provides a one-click prompt to link Meow's native `meow-cli` skill. *(Note: When **Service Mode** is enabled, the core runs under `root` or `SYSTEM`, so user-level `meow-cli` skills cannot attach to it directly—use `nyanpasu-cli` instead.)*
+- **Meow Core Agent Skill (`meow-cli`)**: When **Meow** or **Meow Alpha** is installed, **Integrations** also provides a one-click prompt to link Meow's native `meow-cli` skill. _(Note: When **Service Mode** is enabled, the core runs under `root` or `SYSTEM`, so user-level `meow-cli` skills cannot attach to it directly—use `nyanpasu-cli` instead.)_

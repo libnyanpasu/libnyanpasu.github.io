@@ -51,7 +51,8 @@ export default defineConfig({
     "/tutorial/chains/multi-sub-prefix": "/features/chains/multi-sub-prefix/",
     "/zh-cn/tutorial/chains/multi-sub-prefix": "/zh-cn/features/chains/multi-sub-prefix/",
     "/tutorial/chains/node-filter-and-groups": "/features/chains/node-filter-and-groups/",
-    "/zh-cn/tutorial/chains/node-filter-and-groups": "/zh-cn/features/chains/node-filter-and-groups/",
+    "/zh-cn/tutorial/chains/node-filter-and-groups":
+      "/zh-cn/features/chains/node-filter-and-groups/",
     "/others/faq": "/troubleshooting/faq/",
     "/zh-cn/others/faq": "/zh-cn/troubleshooting/faq/",
     "/others/field": "/networking/field-reference/",

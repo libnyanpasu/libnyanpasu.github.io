@@ -1,0 +1,12 @@
+---
+title: "节点清洗、高倍率剔除与自动地区分组"
+order: 4
+---
+
+自动清理订阅中的杂项信息节点、防止高倍率节点在后台自动测速组偷跑流量，并按可用节点动态生成分地区自动选优组：
+
+1. **剔除无效信息假节点**：从顶层 `proxies` 中移除包含 `剩余流量`、`套餐到期`、`官网`、`重置` 等字样的提示条目，并同步清理已有 `proxy-groups` 中的失效引用。
+2. **自动测速组剔除高倍率节点**：默认将超过 `1.5x`（识别 `2x`、`5X`、`×3`、`2倍率` 等常见命名）的节点从所有 `url-test`、`fallback` 与 `load-balance` 策略组中移出；若策略组启用了 `include-all`，还会自动补上 `exclude-filter` 正则（原理详见[管线优先级与排障指南](/zh-cn/tutorial/pipeline-and-debugging#include-all-展开时机与节点过滤陷阱)）。
+3. **按需生成地区自动测速与故障转移组**：扫描低倍率节点，仅为实际存在节点的地区创建 `Auto-HK`、`Auto-TW`、`Auto-JP`、`Auto-SG`、`Auto-US`（绝不生成空组报错），汇总至 `Auto-Fallback` 故障转移组，并自动挂入 `Proxies` 主选择组。
+
+由于需要跨字段扫描 `proxies` 动态构建 `proxy-groups`，本示例提供 **JavaScript** 与 **Lua** 两种等价实现。其中 `include-all` 组的 `exclude-filter` 字段需所选内核支持（如 Mihomo），请参阅[内核选择与配置兼容性](/zh-cn/tutorial/cores-and-compatibility)。

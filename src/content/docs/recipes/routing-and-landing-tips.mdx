@@ -1,0 +1,74 @@
+---
+title: "Split Routing, Leak Prevention, and Chained Landing Proxies"
+description: "Stop IPv6 and DNS region leaks on streaming and AI services, and build multi-hop transit-to-landing proxy chains with dialer-proxy."
+sidebar:
+  order: 4
+---
+
+import { Badge, Steps } from "@astrojs/starlight/components";
+
+Two advanced routing scenarios come up constantly in the Clash community: **preventing region-detection mismatches** on streaming or AI platforms, and **chaining a fast transit node into a clean residential/self-hosted landing IP (`dialer-proxy`)**.
+
+## 1. Fix region-detection drift and DNS / IPv6 leaks
+
+If you select a supported region node in **Proxies**, yet an AI service, streaming site, or IP checker still flags your local country or an unexpected region, run through these four checks in Clash Nyanpasu:
+
+1. **Turn off IPv6 when your nodes are IPv4-only**: If your local ISP provides native IPv6 while your proxy node only handles IPv4, dual-stack websites may connect directly over IPv6 or leak local IPv6 DNS records. Set **IPv6** under **Settings → Clash → Ports & Network** to **Always off** (and keep **IPv6 answers** off under **DNS & Hosts**).
+2. **Route DNS through rules**: Under **Settings → Clash → DNS & Hosts**, enable **Respect rules** (when using Nyanpasu DNS takeover) so foreign resolver queries travel through your proxy exit rather than leaking your local ISP's DNS egress.
+3. **Drop stale persistent connections on switch**: Enable **Close active connections on proxy switch → Current group only** under **Settings → Clash → Core Settings** so switching nodes immediately terminates old HTTP/2 and QUIC sockets.
+4. **Verify every sub-domain in Connections**: Many modern web apps load login tokens, telemetry, or API calls from separate domains (for example `auth.*`, `api.*`, `cdn.*`). Open **Connections**, type the service keyword while loading the page, and confirm every related host hits the same target proxy group rather than splitting across `DIRECT` and `MATCH`.
+
+## 2. Chained / Landing Proxies (`dialer-proxy`) <Badge text="Mihomo Core" variant="note" />
+
+A **chained proxy** (multi-hop relay) sends your traffic through a fast low-latency **entry/transit proxy** (such as an IEPL subscription group) first, and instructs that transit proxy to dial your own **landing/exit proxy** (such as a self-hosted VPS, residential static IP, or corporate bastion host):
+
+```mermaid
+flowchart LR
+    Device["Clash Nyanpasu"] -->|1. Encrypted hop| Transit["Transit Group / Subscription Node"]
+    Transit -->|2. dialer-proxy| Landing["Self-hosted / Residential Landing Node"]
+    Landing -->|3. Clean Exit IP| Target["Target Service"]
+```
+
+### Build a persistent landing chain with a YAML Merge transform
+
+Because **Mihomo** supports the `dialer-proxy` field natively on any proxy definition, you can inject your landing node cleanly via a **YAML Merge** transform in **Profiles** so subscription updates never overwrite it:
+
+<Steps>
+
+1. Confirm your active core under **Settings → Clash → Core Manager** is **Mihomo** (or **Mihomo Alpha**).
+2. Check the exact name of the transit proxy group in your active subscription (for example `Transit-Group` or `Proxy`).
+3. In **Profiles**, create a new **Merge (YAML)** transform that appends your landing node with `dialer-proxy` pointing to that transit group, creates a dedicated selector group, and routes target domains to it:
+
+   ```yaml
+   append__proxies:
+     - name: "Landing-Home-SOCKS"
+       type: socks5
+       server: 203.0.113.10
+       port: 10808
+       username: "myuser"
+       password: "mypassword"
+       udp: true
+       dialer-proxy: "Proxy"
+
+   append__proxy-groups:
+     - name: "Clean-Exit"
+       type: select
+       proxies:
+         - "Landing-Home-SOCKS"
+         - "Proxy"
+
+   prepend__rules:
+     - DOMAIN-SUFFIX,example.com,Clean-Exit
+   ```
+
+4. Enable this transform on your subscription profile and apply changes.
+
+</Steps>
+
+### Verify and troubleshoot a chained proxy
+
+- **Confirm both hops in Connections**: Visit `example.com` and check **Connections**—the **Chains** column displays the full multi-hop path confirming traffic traversed both hops.
+- **Latency accumulation & failures**: A chained node's latency equals `Transit RTT + Transit-to-Landing RTT`, and throughput is capped by the slower link. If **Latency Test** on `Landing-Home-SOCKS` reports `Failed` / `Timeout`:
+  1. Test the upstream `Proxy` group node first—if the transit node is dead or blocks your landing server's port, the entire chain fails.
+  2. Check **Logs → Core** for authentication, TLS, or `connect error` messages on the landing hop.
+  3. Remember to URL-encode special characters if importing credentials via URI tools, or quote strings explicitly in YAML as shown above.

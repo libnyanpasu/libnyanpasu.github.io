@@ -1,0 +1,56 @@
+---
+title: "UWP Apps, LAN Sharing, and Browser Pitfalls"
+description: "Unblock Windows UWP apps with the built-in loopback utility, share your Clash Nyanpasu proxy to phones and game consoles on Wi-Fi, and fix browser QUIC/DoH issues."
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+
+Even when **System Proxy** works for general websites, sandboxes on Windows, secondary devices on your Wi-Fi, and modern browser transport features often need one extra step.
+
+## 1. Fix Windows UWP apps (Microsoft Store, Xbox, Mail) <Badge text="Windows" variant="note" />
+
+Windows Universal Windows Platform (UWP) apps run inside an AppContainer sandbox that blocks network connections to `localhost` / `127.0.0.1` by default. When **System Proxy** points to `127.0.0.1:<mixed-port>`, Microsoft Store, Xbox app, or bundled Windows apps suddenly report “No internet connection.”
+
+Use Clash Nyanpasu's built-in **UWP Loopback Utility**:
+
+<Steps>
+
+1. Open **Settings → System → Service & Startup**.
+2. Click **UWP Loopback Utility (`UWP 回环解除工具`)** and approve the Windows administrator prompt.
+3. In the utility window, check the UWP packages that need network access (such as `Microsoft.WindowsStore`, `Microsoft.XboxApp`, or `Select All`), then click **Save Changes**.
+
+</Steps>
+
+## 2. Share proxy access across your LAN (Phones, Tablets, Consoles)
+
+You can let phones, iPads, another laptop, or game consoles (Nintendo Switch, PlayStation 5, Steam Deck) on the same Wi-Fi/LAN route traffic through Clash Nyanpasu without installing a client on those devices:
+
+<Steps>
+
+1. Open **Settings → Clash → Ports & Network**.
+2. Set **Mixed Port** strategy to **Fixed** (for example `7890`) so the port number stays constant across restarts.
+3. Turn **On** **Allow LAN (`允许局域网连接`)**.
+4. Click the **LAN Addresses (`局域网地址`)** button right next to it—Nyanpasu lists every active LAN IPv4 address and enabled proxy port on your computer (for example `192.168.1.25:7890`) ready to copy.
+5. **Check your computer's OS Firewall**: Ensure Windows Defender Firewall, macOS Application Firewall, or Linux `ufw`/`firewalld` permits inbound connections to the active proxy core (or TCP port `7890`) on your local Private network.
+6. On your phone, tablet, or console:
+   - Open the Wi-Fi network's details → set **HTTP Proxy** to **Manual**.
+   - Enter your computer's LAN IP (e.g. `192.168.1.25`) as **Server** and `7890` as **Port**, leaving authentication blank unless you configured `authentication` in your profile.
+
+</Steps>
+
+<Aside type="tip" title="Track LAN device usage separately">
+  Once a phone or console connects, open **Traffic → Top devices** (or filter **Connections** by source IP) in Clash Nyanpasu to see how much bandwidth each LAN device uses. Note that HTTP proxy settings on consoles only cover store downloads and HTTP traffic—multiplayer UDP gaming on consoles requires a router gateway or Linux [Transparent Proxy](../../networking/system-proxy-tun).
+</Aside>
+
+## 3. Common browser pitfalls (DoH, QUIC, Extensions, WebRTC)
+
+If websites load inconsistently, trigger CAPTCHAs, or bypass your profile's routing rules inside Chrome, Edge, Brave, or Firefox, check these four browser behaviors:
+
+- **Browser Secure DNS (DNS-over-HTTPS / DoH)**: Browsers often enable independent DoH (e.g., Cloudflare or Google DNS) under *Privacy and security → Use secure DNS*. Under **TUN Mode** (`Fake-IP`), browser-level DoH bypasses Clash Nyanpasu's local Fake-IP DNS responder, forcing IP-only matching and breaking domain rules! Set browser Secure DNS to **Use your current service provider** (OS default) when using TUN + Fake-IP.
+- **QUIC (`UDP 443`) hangs or IP leaks**: Modern browsers and AI web apps prefer HTTP/3 (QUIC over UDP port `443`). Under **System Proxy** (which only proxies TCP HTTP/SOCKS unless SOCKS5 UDP is negotiated, and browsers send QUIC directly when using an HTTP proxy!)—or when your active proxy node does not support UDP—QUIC requests can either leak directly or stall for several seconds before falling back to TCP. If pages hang initially or leak your local region:
+  - Disable `Experimental QUIC protocol` (`chrome://flags/#enable-quic`) in your browser, **or**
+  - In **TUN Mode**, prepend a rule `AND,((NETWORK,UDP),(DST-PORT,443)),REJECT` via a YAML Merge transform so browsers fall back cleanly and instantly to HTTP/2 over TCP.
+- **Browser Proxy Extensions (SwitchyOmega / ZeroOmega)**: If you run a proxy switcher extension, set it to **System Proxy**—or if pointing directly to `127.0.0.1:7890`, ensure Nyanpasu's **Mixed Port** uses the **Fixed** strategy so port fallback never silently breaks your extension profile.
+- **WebRTC local/public IP exposure**: During browser-based video calls or strict region checks, WebRTC STUN probes can reveal your real direct IP over UDP when only **System Proxy** is active. Either enable **TUN Mode** or restrict WebRTC ICE handling in your browser settings.

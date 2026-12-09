@@ -1,0 +1,56 @@
+---
+title: "UWP 回环解除、局域网共享与浏览器避坑技巧"
+description: "一键解除 Windows UWP 沙盒断网限制，通过内置局域网地址面板将代理共享给手机与游戏主机，并排查浏览器 DoH、QUIC 与 WebRTC 引发的分流失效。"
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+
+日常开启**系统代理**后，普通网页已经能顺畅打开，但遇到 Windows 商店应用、同一 Wi-Fi 下的手机/主机共享，或者现代浏览器的加密传输特性时，往往还需要针对性处理。
+
+## 1. 解决 Windows UWP 应用无法联网 <Badge text="Windows" variant="note" />
+
+Windows 系统的 UWP 应用（如 **Microsoft Store 微软商店**、**Xbox**、系统自带天气/邮件/反馈中心等）运行在严格隔离的 AppContainer 沙盒内，默认被系统禁止访问本机回环地址 `127.0.0.1`。因此一旦开启系统代理（指向 `127.0.0.1:<混合端口>`），这些 UWP 应用反而会提示“无网络连接”。
+
+无需使用第三方命令行，直接使用 Nyanpasu 内置的回环解除工具即可：
+
+<Steps>
+
+1. 打开 **设置 → 系统 → 服务与启动**。
+2. 点击 **UWP 回环解除工具** 并在弹出的 UAC 窗口中授予管理员权限。
+3. 在列表中勾选需要联网的 UWP 程序（如 `Microsoft.WindowsStore`、`Microsoft.XboxApp`，或按需全选），点击顶部的 **Save Changes** 保存即可立即生效。
+
+</Steps>
+
+## 2. 局域网共享代理（手机、平板、Switch / PS5 / Steam Deck）
+
+当手机、iPad、另一台电脑或家用游戏主机与运行 Clash Nyanpasu 的电脑连接在**同一个路由器 / Wi-Fi 局域网**下时，无需在其他设备上安装客户端即可共享本机代理：
+
+<Steps>
+
+1. 打开电脑端 Nyanpasu 的 **设置 → Clash → 端口与网络**。
+2. 点击**混合端口**，将端口策略设为 **固定**（例如 `7890`），防止重启电脑后端口变动导致手机断网。
+3. 打开 **允许局域网连接** 开关。
+4. 点击旁边的 **局域网地址** 按钮——弹窗会自动枚举本机当前可用的局域网 IPv4 地址与对应端口（例如 `192.168.1.25:7890`），点击即可复制。
+5. **检查本机系统防火墙**：确认 Windows Defender 防火墙（将当前 Wi-Fi 设为“专用网络”并放行代理内核入站）、macOS 防火墙或 Linux `ufw`/`firewalld` 没有拦截来自局域网网段的 `7890` 端口连接。
+6. 在手机、平板或游戏主机的 Wi-Fi 设置中：
+   - 进入当前已连接 Wi-Fi 的详情页，将 **HTTP 代理** 改为 **手动**。
+   - **服务器/主机名**填入第 4 步看到的电脑局域网 IP（如 `192.168.1.25`），**端口**填入 `7890` 保存即可。
+
+</Steps>
+
+<Aside type="tip" title="监控各台局域网设备的流量与主机联机边界">
+  其他设备接入后，可在电脑端打开 **流量 → 热门设备**（或在**连接**页按源地址筛选）单独查看每台手机/主机的实时速率与累计消耗。需要注意：在 Switch / PS5 上填写 HTTP 代理主要用于**加速商店游戏下载与账号更新**；主机联机对战的纯 UDP 数据包不会经过 HTTP 代理，如需加速主机 UDP 联机需配合软路由或 Linux [透明代理 TPROXY 网关](../../networking/system-proxy-tun)。
+</Aside>
+
+## 3. 浏览器四大高频避坑技巧（DoH / QUIC / 插件 / WebRTC）
+
+如果你发现 Chrome、Edge、Brave 或 Firefox 中“部分网站分流不生效”、“AI 服务提示地区不支持”或“首次打开网页卡好几秒才出来”，请重点排查以下四项：
+
+- **浏览器自带“安全 DNS（DoH）”绕过 Fake-IP**：许多浏览器在 *设置 → 隐私和安全 → 使用安全 DNS* 中默认开启了独立 DoH。在 **TUN 模式 + Fake-IP** 下，浏览器自行通过加密通道查出真实 IP，会直接绕过 Nyanpasu 内核的 Fake-IP 映射，导致基于域名的分流规则失效！开启 TUN 时建议将浏览器安全 DNS 改为**使用当前服务提供商**（跟随系统 DNS）。
+- **QUIC（`UDP 443`）引发卡顿或真实地区暴露**：现代浏览器及海外 AI 网站优先尝试基于 UDP 443 端口的 HTTP/3（QUIC）。在仅开启**系统代理**（HTTP 系统代理不接管浏览器直发的 QUIC UDP）或当前代理节点不支持 UDP 转发时，QUIC 请求要么直连暴露本地 IP，要么黑洞超时数秒后才回退 TCP。解决办法：
+  - 在浏览器 `chrome://flags/#enable-quic` 中将 `Experimental QUIC protocol` 设为 `Disabled`；**或者**
+  - 在 **TUN 模式** 下通过 YAML Merge 转换前置一条 `AND,((NETWORK,UDP),(DST-PORT,443)),REJECT` 规则，让浏览器毫秒级无感回退到高速 TCP HTTP/2。
+- **浏览器代理扩展（SwitchyOmega / ZeroOmega）端口失配**：如果你安装了代理切换扩展，要么将其切为“系统代理”，要么在手动指向 `127.0.0.1:7890` 时务必把 Nyanpasu 混合端口策略设为**固定**，避免端口回退顺延后扩展连空。
+- **WebRTC 暴露直连 IP**：仅开启**系统代理**时，网页端音视频或风控脚本可通过 WebRTC STUN UDP 探测获取你的本地直连公网 IP。遇到严格检测网站时，建议开启 **TUN 模式** 或在浏览器中限制 WebRTC 非代理 UDP 传输。

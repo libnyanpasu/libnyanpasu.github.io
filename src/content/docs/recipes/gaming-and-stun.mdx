@@ -1,0 +1,55 @@
+---
+title: "Gaming UDP and STUN Public IP Detection"
+description: "Route UDP PC games with TUN Mode, test UDP/TCP reachability using Clash Nyanpasu's built-in STUN servers, and keep domestic games and anti-cheat processes direct."
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+
+PC multiplayer games and voice chat clients (Discord voice, Steam P2P, Valorant, Apex Legends, VRChat) rely heavily on **raw UDP packets** rather than standard HTTP requests.
+
+## 1. Why System Proxy does not cover PC games
+
+Enabling **System Proxy** only sets an OS preference that web browsers read for HTTP/HTTPS traffic. Game engines open raw UDP sockets directly through your OS network interface, completely ignoring **System Proxy**:
+
+- **To proxy a game with Clash Nyanpasu**:
+  1. Ensure your active proxy node actually supports **UDP relay** (`udp: true` in your subscription's node definition, over a low-jitter protocol).
+  2. Enable **Service Mode** and **TUN Mode** (on **Mihomo**, select the **Mixed** or **System** TUN Stack under **Settings → Clash → Ports & Network**).
+- **When to prefer a dedicated game booster**: General web-browsing proxy nodes optimize for TCP throughput rather than game-server UDP jitter or symmetric/full-cone NAT traversal. For competitive twitch shooters requiring strict Full-Cone (`NAT1`/`Open`) P2P matchmaking, verify UDP reachability first and bypass Nyanpasu for games handled by a dedicated accelerator.
+
+## 2. Use built-in Public IP Detection and STUN servers <Badge text="2.0 Feature" variant="success" />
+
+Clash Nyanpasu 2.0 includes a privacy-conscious **Public IP Detection** engine (**Settings → Nyanpasu → Public IP Detection**) that feeds both the **Dashboard → Network info** widget and **Traffic → Geography** local origin mapping.
+
+### How Nyanpasu probes via STUN
+
+1. **Sequential & parallel STUN probing**: Nyanpasu queries your enabled **STUN Servers** in priority order (drag rows to reorder), launching the next server in parallel if the current one does not answer promptly.
+2. **Built-in DoH fallback against Fake-IP**: If your system DNS fails to resolve a STUN hostname or returns a `198.18.x.x` Fake-IP, Nyanpasu automatically resolves the STUN server through built-in DNS-over-HTTPS resolvers.
+3. **Add & test custom STUN servers**: Click **Add Server**, enter a STUN host and port (for example `stun.cloudflare.com:3478`), and click **Test and Add**. Nyanpasu tests the endpoint across **UDP and TCP** and **IPv4 and IPv6**, displaying exact answered IP families and millisecond latencies (`<address> · <latency> ms`) and enabling only the transports that responded.
+4. **Opt-in HTTPS Lookup fallback**: Only when **every** STUN server fails to answer does Nyanpasu fall back to HTTPS IP lookup providers—and **every HTTPS lookup provider stays off by default** until you explicitly review its privacy notice and click **Agree and enable**.
+
+<Aside type="note" title="Why automatic IP probing pauses while TUN Mode is on">
+  When **TUN Mode** (or local Linux **Transparent Proxy**) is active, outbound STUN packets are routed through your core's active rules and could report a proxy exit IP instead of your local ISP connection. Therefore, automatic local IP probing on the Dashboard and Traffic pages pauses while TUN is enabled, and manually testing a STUN server displays a reminder that results follow your current routing rules.
+</Aside>
+
+## 3. Bypass domestic games, Steam downloads, and anti-cheat engines
+
+When **TUN Mode** is active for daily work, routing domestic low-ping multiplayer games or kernel-level anti-cheat daemons through an overseas proxy adds `50–200 ms` of unnecessary latency and can trigger region-mismatch disconnects:
+
+<Steps>
+
+1. Launch the game or platform client (e.g., Steam, Battle.net, Riot Client) and open Nyanpasu's **Connections** page.
+2. Search for the game's executable name in the **Process** column (for example `cs2.exe` or `steam.exe`).
+3. Create a **YAML Merge** transform under **Profiles** and prepend `PROCESS-NAME` `DIRECT` rules so those executables always bypass proxy nodes even while TUN Mode stays on:
+
+   ```yaml
+   prepend__rules:
+     - PROCESS-NAME,cs2.exe,DIRECT
+     - DOMAIN-SUFFIX,cm.steampowered.com,DIRECT
+     - DOMAIN-SUFFIX,steamserver.net,DIRECT
+   ```
+
+4. Enable the transform on your active profile (or under **Global Transforms**) and click **Close All Connections** in **Connections** so the game reconnects directly.
+
+</Steps>

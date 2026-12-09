@@ -1,0 +1,176 @@
+---
+title: "Terminal, Git, WSL2, and Docker Proxy Guide"
+description: "Route shell sessions, Git HTTPS/SSH, WSL2 NAT or Mirrored networks, Docker, and package managers through Clash Nyanpasu's active Mixed Port."
+sidebar:
+  order: 1
+---
+
+import { Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+
+Command-line tools (`curl`, `git`, `ssh`, `npm`, `pip`, `cargo`), **WSL2**, and **Docker** normally ignore your operating system's **System Proxy** setting. You have two clean ways to cover them in Clash Nyanpasu:
+
+1. **Zero-config device capture**: Enable **Service Mode** + **TUN Mode** (see [System Proxy, TUN, and Service Mode](../../networking/system-proxy-tun)), which routes local CLI and container traffic transparently at the virtual NIC layer.
+2. **Explicit Mixed Port proxy**: Point specific developer tools at Clash Nyanpasu's **Mixed Port**—ideal when you prefer not to run TUN or only want terminal commands proxied on demand.
+
+## Step 0: Check your active Mixed Port and use “Copy Env”
+
+Before hardcoding `7890` from generic tutorials, check Nyanpasu's actual bound port:
+
+- Open **Settings → Clash → Ports & Network → Port Settings → Mixed Port**.
+- If **Port Strategy** is set to **Allow Fallback** or **Random**, the live runtime port (`Current <port>`) can change when a port is busy!
+- **For permanent CLI / Git / WSL2 configs**: Switch **Mixed Port** strategy to **Fixed** (for example `7890`) so your scripts never point to a stale port.
+- **For one-off terminal sessions**: Right-click the Nyanpasu **Tray Icon → Copy Env** and pick **Shell Env**, **Cmd Env**, or **Pwsh Env**. Nyanpasu copies the exact `export` / `set` / `$env:` commands pre-filled with the live running port!
+
+## 1. Terminal shell proxy (Bash / Zsh / PowerShell / CMD)
+
+<Tabs>
+<TabItem label="macOS / Linux (Bash & Zsh)">
+
+Paste the output of **Tray Menu → Copy Env → Shell Env**, or add helper functions to `~/.zshrc` / `~/.bashrc` (assuming fixed Mixed Port `7890`):
+
+```bash
+proxy_on() {
+  export http_proxy="http://127.0.0.1:7890"
+  export https_proxy="http://127.0.0.1:7890"
+  export all_proxy="socks5h://127.0.0.1:7890"
+  export HTTP_PROXY="$http_proxy" HTTPS_PROXY="$https_proxy" ALL_PROXY="$all_proxy"
+  export no_proxy="localhost,127.0.0.1,::1,.local"
+}
+
+proxy_off() {
+  unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY no_proxy
+}
+```
+
+Use `socks5h://` (with the `h`) so tools like `curl` resolve domain names remotely through Clash Nyanpasu rather than leaking local DNS queries.
+
+</TabItem>
+<TabItem label="Windows PowerShell">
+
+Use **Tray Menu → Copy Env → Pwsh Env** for the current window, or add functions to your PowerShell `$PROFILE`:
+
+```powershell
+function proxy-on {
+  $env:HTTP_PROXY = "http://127.0.0.1:7890"
+  $env:HTTPS_PROXY = "http://127.0.0.1:7890"
+  $env:ALL_PROXY = "socks5://127.0.0.1:7890"
+}
+
+function proxy-off {
+  Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY, Env:ALL_PROXY -ErrorAction SilentlyContinue
+}
+```
+
+</TabItem>
+<TabItem label="Windows CMD">
+
+Use **Tray Menu → Copy Env → Cmd Env**:
+
+```bat
+set http_proxy=http://127.0.0.1:7890
+set https_proxy=http://127.0.0.1:7890
+```
+
+</TabItem>
+</Tabs>
+
+## 2. Git over HTTPS and SSH
+
+Setting `http.proxy` in Git only covers `https://github.com/...` URLs—it does **not** cover `git@github.com:...` SSH remotes! Configure both protocols against Nyanpasu's fixed Mixed Port (`7890`):
+
+<Tabs>
+<TabItem label="Git HTTPS (Scoped to GitHub)">
+
+Scope the proxy specifically to `github.com` so internal corporate GitLab/Gitea servers stay direct:
+
+```bash
+git config --global http.https://github.com.proxy socks5h://127.0.0.1:7890
+```
+
+To remove it later:
+
+```bash
+git config --global --unset http.https://github.com.proxy
+```
+
+</TabItem>
+<TabItem label="Git SSH (macOS / Linux)">
+
+Add a `ProxyCommand` entry to `~/.ssh/config` using `nc` (`netcat`) over SOCKS5 (`-X 5`), optionally switching to port `443` on `ssh.github.com` if your network blocks port `22`:
+
+```ssh-config
+Host github.com
+  HostName ssh.github.com
+  User git
+  Port 443
+  ProxyCommand nc -X 5 -x 127.0.0.1:7890 %h %p
+```
+
+</TabItem>
+<TabItem label="Git SSH (Windows)">
+
+Git for Windows bundles `connect.exe` inside its `mingw64/bin` folder. Add this block to `C:\Users\<YourName>\.ssh\config`:
+
+```ssh-config
+Host github.com
+  HostName ssh.github.com
+  User git
+  Port 443
+  ProxyCommand connect -S 127.0.0.1:7890 %h %p
+```
+
+Verify with `ssh -T git@github.com` and confirm the connection appears in Nyanpasu's **Connections** page.
+
+</TabItem>
+</Tabs>
+
+## 3. WSL2 integration on Windows
+
+How WSL2 reaches Clash Nyanpasu on the Windows host depends on your WSL networking mode:
+
+<Tabs>
+<TabItem label="Windows 11 Mirrored Mode (Recommended)">
+
+On Windows 11 22H2+, enabling `networkingMode=mirrored` and `autoProxy=true` in `C:\Users\<YourName>\.wslconfig` lets WSL2 share `127.0.0.1` directly with Windows:
+
+```ini
+[wsl2]
+networkingMode=mirrored
+autoProxy=true
+dnsTunneling=true
+```
+
+Run `wsl --shutdown` once in PowerShell. Inside WSL2, `http://127.0.0.1:<mixed-port>` (and Windows **TUN Mode**) works out of the box without enabling **Allow LAN**.
+
+</TabItem>
+<TabItem label="Default NAT Mode">
+
+In classic WSL2 NAT mode, `127.0.0.1` inside Linux refers to the VM itself, so WSL2 connects to Windows over the virtual `vEthernet (WSL)` LAN subnet:
+
+<Steps>
+
+1. In Clash Nyanpasu, open **Settings → Clash → Ports & Network**:
+   - Set **Mixed Port** to **Fixed** (`7890`).
+   - Turn **On** **Allow LAN (`允许局域网连接`)** (you can click **LAN Addresses** to verify bound interfaces).
+2. Allow inbound traffic through **Windows Defender Firewall** for the `vEthernet (WSL)` interface (or allow the active core binary / port `7890` on Private/Public profiles so Windows does not silently drop packets from WSL2).
+3. Inside WSL2 `~/.bashrc` or `~/.zshrc`, resolve the Windows host IP dynamically:
+
+   ```bash
+   win_ip=$(ip route show default | awk '{print $3}')
+   export http_proxy="http://${win_ip}:7890"
+   export https_proxy="http://${win_ip}:7890"
+   export all_proxy="socks5h://${win_ip}:7890"
+   ```
+
+</Steps>
+
+</TabItem>
+</Tabs>
+
+## 4. Docker and package managers
+
+- **Docker image pulls (`docker pull`)**: `docker pull` runs inside the background Docker daemon, not your current shell!
+  - **Docker Desktop (Windows / macOS)**: Open **Docker Desktop → Settings → Resources → Proxies**, enable **Manual proxy configuration**, and enter `http://127.0.0.1:7890` for Web Server (HTTP) and Secure Web Server (HTTPS).
+  - **Linux `dockerd`**: Create `/etc/systemd/system/docker.service.d/http-proxy.conf` with `Environment="HTTP_PROXY=http://127.0.0.1:7890" "HTTPS_PROXY=http://127.0.0.1:7890" "NO_PROXY=localhost,127.0.0.1"`, then run `sudo systemctl daemon-reload && sudo systemctl restart docker`.
+- **Containers reaching Nyanpasu**: Inside a container, use `http://host.docker.internal:7890` (with **Allow LAN** enabled in Nyanpasu on Linux bridge networks).
+- **Package Managers**: Most tools (`npm`, `pnpm`, `pip`, `cargo`, `brew`) automatically respect your shell's `HTTPS_PROXY` environment variable—prefer temporary shell env helpers (via **Tray Menu → Copy Env**) over saving permanent global proxy keys inside `~/.npmrc` or `~/.cargo/config.toml` that break when Nyanpasu is closed.

@@ -1,81 +1,174 @@
+# Match service groups first, then regional groups, then general groups.
+# Each step checks `item.icon == nil` so earlier specific matches are never overwritten.
 filter__proxy-groups:
   - when: |
-      item.name == 'HK'
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'openai', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'chatgpt', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'claude', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]ai[^a-z]') ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'telegram', 1, true) ~= nil
+        or string.find(item.name or '', '电报', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]tg[^a-z]') ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'youtube', 1, true) ~= nil
+        or string.find(item.name or '', '油管', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'netflix', 1, true) ~= nil
+        or string.find(item.name or '', '奈飞', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'disney', 1, true) ~= nil
+        or string.find(item.name or '', '迪士尼', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney%2B.png"
+  - when: |
+      item.icon == nil and string.find(string.lower(item.name or ''), 'spotify', 1, true) ~= nil
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'apple', 1, true) ~= nil
+        or string.find(item.name or '', '苹果', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'microsoft', 1, true) ~= nil
+        or string.find(item.name or '', '微软', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'google', 1, true) ~= nil
+        or string.find(item.name or '', '谷歌', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google.png"
+  - when: |
+      item.icon == nil and string.find(string.lower(item.name or ''), 'github', 1, true) ~= nil
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png"
+  - when: |
+      item.icon == nil and string.find(string.lower(item.name or ''), 'steam', 1, true) ~= nil
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'bilibili', 1, true) ~= nil
+        or string.find(item.name or '', '哔哩', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"
+  - when: |
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'bahamut', 1, true) ~= nil
+        or string.find(item.name or '', '巴哈', 1, true) ~= nil
+      )
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png"
+  - when: |
+      item.icon == nil and string.find(string.lower(item.name or ''), 'paypal', 1, true) ~= nil
+    merge:
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png"
+  - when: |
+      item.icon == nil and (
+        string.find(item.name or '', '香港', 1, true) ~= nil
+        or string.find(item.name or '', '🇭🇰', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'hong kong', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'hongkong', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]hk[^a-z]') ~= nil
+      )
     merge:
       icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/hk.svg"
   - when: |
-      item.name == 'TW'
+      item.icon == nil and (
+        string.find(item.name or '', '台湾', 1, true) ~= nil
+        or string.find(item.name or '', '🇹🇼', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'taiwan', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]tw[^a-z]') ~= nil
+      )
     merge:
       icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/tw.svg"
   - when: |
-      item.name == 'JP'
+      item.icon == nil and (
+        string.find(item.name or '', '日本', 1, true) ~= nil
+        or string.find(item.name or '', '🇯🇵', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'japan', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]jp[^a-z]') ~= nil
+      )
     merge:
       icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/jp.svg"
   - when: |
-      item.name == 'SG'
+      item.icon == nil and (
+        string.find(item.name or '', '新加坡', 1, true) ~= nil
+        or string.find(item.name or '', '狮城', 1, true) ~= nil
+        or string.find(item.name or '', '🇸🇬', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'singapore', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]sg[^a-z]') ~= nil
+      )
     merge:
       icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/sg.svg"
   - when: |
-      item.name == 'US'
+      item.icon == nil and (
+        string.find(item.name or '', '美国', 1, true) ~= nil
+        or string.find(item.name or '', '🇺🇸', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'united states', 1, true) ~= nil
+        or string.find(' ' .. string.lower(item.name or '') .. ' ', '[^a-z]us[^a-z]') ~= nil
+      )
     merge:
       icon: "https://raw.githubusercontent.com/HatScripts/circle-flags/gh-pages/flags/us.svg"
   - when: |
-      item.name == 'Apple'
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'fallback', 1, true) ~= nil
+        or string.find(item.name or '', '故障转移', 1, true) ~= nil
+      )
     merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"
   - when: |
-      item.name == 'Netflix'
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'auto', 1, true) ~= nil
+        or string.find(item.name or '', '自动', 1, true) ~= nil
+        or string.find(item.name or '', '延迟', 1, true) ~= nil
+      )
     merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
   - when: |
-      item.name == 'YouTube'
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'final', 1, true) ~= nil
+        or string.find(item.name or '', '漏网之鱼', 1, true) ~= nil
+      )
     merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png"
   - when: |
-      item.name == 'Disney'
+      item.icon == nil and (
+        string.find(string.lower(item.name or ''), 'proxies', 1, true) ~= nil
+        or string.find(string.lower(item.name or ''), 'proxy', 1, true) ~= nil
+        or string.find(item.name or '', '节点选择', 1, true) ~= nil
+      )
     merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Disney%2B.png
-  - when: |
-      item.name == 'Microsoft'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
-  - when: |
-      item.name == 'OpenAI'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
-  - when: |
-      item.name == 'PayPal'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png
-  - when: |
-      item.name == 'Spotify'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png
-  - when: |
-      item.name == 'Steam'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png
-  - when: |
-      item.name == 'Telegram'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png
-  - when: |
-      item.name == 'Bilibili'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png
-  - when: |
-      item.name == 'Google'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google.png
-  - when: |
-      item.name == 'Bahamut'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png
-  - when: |
-      item.name == 'Proxies'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
-  - when: |
-      item.name == 'Final'
-    merge:
-      icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
+      icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png"
+  # Optional: hide internal transit helper groups from the UI
+  # - when: |
+  #     item.name == 'Chain-Transit'
+  #   merge:
+  #     hidden: true

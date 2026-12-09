@@ -1,0 +1,87 @@
+---
+import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
+import Search from "@astrojs/starlight/components/Search.astro";
+import M3eThemePopover from "./m3e-theme-popover";
+
+const route = Astro.locals.starlightRoute;
+const isZh = route.locale === "zh-cn";
+const base = isZh ? "/zh-cn" : "";
+const pathname = Astro.url.pathname;
+const isDownload = pathname.includes("/download");
+const isDocs = !isDownload;
+---
+
+<div
+  data-slot="docs-app-navbar"
+  class="bg-secondary-container text-on-secondary-container flex h-14 w-full items-center justify-between gap-3 px-3 md:px-5"
+>
+  <div class="flex min-w-0 flex-1 items-center gap-2.5">
+    <a
+      href={base || "/"}
+      class="focus-visible:ring-primary flex shrink-0 items-center gap-2.5 rounded-full pr-2 no-underline outline-none focus-visible:ring-2"
+    >
+      <span class="m3e-cookie-badge m3e-brand-cookie">
+        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.6 8.5L21.5 9.2L16.2 13.8L17.8 20.6L12 17L6.2 20.6L7.8 13.8L2.5 9.2L9.4 8.5L12 2Z" />
+        </svg>
+      </span>
+      <span class="hidden min-w-0 sm:block">
+        <span class="text-on-secondary-container block truncate text-sm leading-4 font-semibold">
+          Clash Nyanpasu
+        </span>
+        <span class="text-on-secondary-container/75 block truncate text-[11px] leading-4">
+          {isZh ? "M3E 2025 · 官方文档" : "M3E 2025 · Documentation"}
+        </span>
+      </span>
+    </a>
+
+    <nav
+      aria-label={isZh ? "主视图导航" : "Primary sections"}
+      class="hidden items-center gap-1 md:flex"
+    >
+      <a
+        href={base || "/"}
+        class="text-on-secondary-container/80 hover:bg-on-secondary-container/8 hover:text-on-secondary-container rounded-full px-3.5 py-1.5 text-xs font-medium no-underline transition-colors"
+      >
+        {isZh ? "首页" : "Home"}
+      </a>
+      <a
+        href={`${base}/introduction/`}
+        aria-current={isDocs ? "page" : undefined}
+        class:list={[
+          "rounded-full px-3.5 py-1.5 text-xs no-underline transition-colors",
+          isDocs
+            ? "bg-primary-container text-on-primary-container font-semibold"
+            : "text-on-secondary-container/80 hover:bg-on-secondary-container/8 hover:text-on-secondary-container font-medium",
+        ]}
+      >
+        {isZh ? "使用文档" : "Docs"}
+      </a>
+      <a
+        href={`${base}/download/`}
+        class="text-on-secondary-container/80 hover:bg-on-secondary-container/8 hover:text-on-secondary-container rounded-full px-3.5 py-1.5 text-xs font-medium no-underline transition-colors"
+      >
+        {isZh ? "下载 v2.0" : "Download"}
+      </a>
+    </nav>
+  </div>
+
+  <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <Search />
+    <M3eThemePopover client:idle locale={isZh ? "zh-cn" : "en"} />
+    <div class="hidden sm:flex items-center">
+      <LanguageSelect />
+    </div>
+    <a
+      href="https://github.com/libnyanpasu/clash-nyanpasu"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="GitHub"
+      class="text-on-secondary-container hover:bg-on-secondary-container/10 flex size-9 items-center justify-center rounded-full transition-colors"
+    >
+      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+      </svg>
+    </a>
+  </div>
+</div>

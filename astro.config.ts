@@ -4,7 +4,7 @@ import starlight from "@astrojs/starlight";
 import react from "@astrojs/react";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import mermaid from "astro-mermaid";
-import md3Theme from "starlight-theme-md3";
+import Icons from "unplugin-icons/vite";
 import { sidebar } from "./src/config/sidebar";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -86,12 +86,7 @@ export default defineConfig({
       editLink: {
         baseUrl: "https://github.com/libnyanpasu/libnyanpasu.github.io/edit/main/",
       },
-      plugins: [
-        md3Theme({
-          seed: "#1867C0",
-        }),
-      ],
-      customCss: ["./src/styles/tailwind.css"],
+      customCss: ["./src/styles/tailwind.css", "./src/styles/starlight-m3e.css"],
       defaultLocale: "root",
       locales: {
         root: {
@@ -106,6 +101,10 @@ export default defineConfig({
       sidebar,
       components: {
         Head: "./src/components/overrides/head.astro",
+        Header: "./src/components/overrides/header.astro",
+        Sidebar: "./src/components/overrides/sidebar.astro",
+        TableOfContents: "./src/components/overrides/table-of-contents.astro",
+        Pagination: "./src/components/overrides/pagination.astro",
       },
       lastUpdated: true,
       credits: true,
@@ -120,9 +119,31 @@ export default defineConfig({
       alias: {
         "@/*": "./src/*",
       },
+      dedupe: ["react", "react-dom"],
     },
     plugins: [
       tailwindcss(),
+      Icons({
+        compiler: "jsx",
+      }) as AstroPluginOption,
+      {
+        name: "nyanpasu-ui-ssr-compat",
+        transform(code: string, id: string) {
+          if (id.endsWith("frontend/hooks/src/index.ts")) {
+            return code.replace(
+              "useSyncExternalStore(subscribeBreakpoint, getBreakpoint)",
+              "useSyncExternalStore(subscribeBreakpoint, getBreakpoint, () => 'lg')",
+            );
+          }
+          if (id.endsWith("frontend/ui/src/drawer.tsx")) {
+            return code.replace(
+              "window.innerHeight",
+              "(typeof window !== 'undefined' ? window.innerHeight : 800)",
+            );
+          }
+          return null;
+        },
+      } as AstroPluginOption,
       paraglideVitePlugin({
         project: "./project.inlang",
         outdir: "./src/paraglide",

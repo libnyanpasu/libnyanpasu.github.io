@@ -1,0 +1,43 @@
+---
+const { pagination, locale } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+const isZh = locale === "zh-cn";
+---
+
+{
+  (prev || next) && (
+    <nav
+      data-slot="m3e-pagination"
+      aria-label={isZh ? "上下篇导航" : "Page navigation"}
+      class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2"
+    >
+      {prev ? (
+        <a
+          href={prev.href}
+          rel="prev"
+          class="bg-surface-container-lowest dark:bg-surface-container hover:shadow-on-surface/8 rounded-extra-large flex flex-col gap-1 p-5 no-underline transition-shadow hover:shadow-[inset_0_0_0_100px]"
+        >
+          <span class="text-on-surface-variant text-xs font-medium">
+            ← {isZh ? "上一篇" : "Previous"}
+          </span>
+          <span class="text-on-surface text-sm font-semibold">{prev.label}</span>
+        </a>
+      ) : (
+        <div />
+      )}
+
+      {next && (
+        <a
+          href={next.href}
+          rel="next"
+          class="bg-surface-container-lowest dark:bg-surface-container hover:shadow-on-surface/8 rounded-extra-large flex flex-col gap-1 p-5 text-right no-underline transition-shadow hover:shadow-[inset_0_0_0_100px]"
+        >
+          <span class="text-on-surface-variant text-xs font-medium">
+            {isZh ? "下一篇" : "Next"} →
+          </span>
+          <span class="text-on-surface text-sm font-semibold">{next.label}</span>
+        </a>
+      )}
+    </nav>
+  )
+}

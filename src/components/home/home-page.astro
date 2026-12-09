@@ -1,7 +1,7 @@
 ---
 import { m } from "@/paraglide/messages.js";
 import type { Locale } from "@/paraglide/runtime";
-import { createMd3ThemeOptionsCss } from "starlight-theme-md3";
+import { createM3eThemeCss } from "@/lib/m3e-theme";
 import { homeBlogPosts, homeRelease, repositoryUrl } from "@/data/home";
 import HomeHeader from "./home-header";
 import IconifyIcon from "../iconify-icon.astro";
@@ -83,7 +83,7 @@ const previewLabels = {
   navLabel: m.client_preview_nav_label(undefined,opts),
   comingSoon: m.client_preview_coming_soon(undefined,opts),
 };
-const themeCss = createMd3ThemeOptionsCss({ seed: "#3e64a7" });
+const themeCss = createM3eThemeCss("#3e64a7");
 const platforms = [
   { name: "Windows", anchor: "windows", icon: "logos:microsoft-windows-icon" as const, shape: "square" as const },
   { name: "macOS", anchor: "macos", icon: "logos:apple" as const, shape: "cookie9" as const },

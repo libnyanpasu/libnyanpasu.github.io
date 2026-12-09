@@ -1,5 +1,5 @@
 ---
-import { createMd3ThemeOptionsCss } from "starlight-theme-md3";
+import { createM3eThemeCss } from "@/lib/m3e-theme";
 import { icons as materialIcons } from "@iconify-json/material-symbols";
 import { getIconData, iconToSVG } from "@iconify/utils";
 import { m } from "@/paraglide/messages.js";
@@ -19,7 +19,7 @@ const { locale } = Astro.props;
 const opts = { locale };
 const base = locale === "zh-cn" ? "/zh-cn" : "";
 const catalog = catalogJson as DownloadCatalog;
-const themeCss = createMd3ThemeOptionsCss({ seed: "#3e64a7" });
+const themeCss = createM3eThemeCss("#3e64a7");
 const iconNames = {
   download: "download-rounded",
   device: "devices-rounded",

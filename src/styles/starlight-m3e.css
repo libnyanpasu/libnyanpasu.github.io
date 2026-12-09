@@ -1,0 +1,316 @@
+/*
+ * Clash Nyanpasu Docs — Material 3 Expressive (2025) & Android 17 Starlight Theme
+ * Maps Starlight shell & MDX primitives directly onto `@nyanpasu/theme` SURFACE_LADDER.
+ */
+
+:root {
+  --sl-nav-height: 3.5rem;
+  --sl-sidebar-width: 19.5rem;
+  --sl-content-width: 52rem;
+
+  /* Map Starlight core tokens to SURFACE_LADDER (light polarity) */
+  --sl-color-accent-low: var(--color-primary-container);
+  --sl-color-accent: var(--color-primary);
+  --sl-color-accent-high: var(--color-on-primary-container);
+  --sl-color-white: var(--color-on-surface);
+  --sl-color-gray-1: var(--color-on-surface);
+  --sl-color-gray-2: var(--color-on-surface-variant);
+  --sl-color-gray-3: var(--color-on-surface-variant);
+  --sl-color-gray-4: var(--color-outline);
+  --sl-color-gray-5: var(--color-outline-variant);
+  --sl-color-gray-6: var(--color-surface-container);
+  --sl-color-black: var(--color-surface-container-lowest);
+
+  --sl-color-bg: var(--color-surface-container-low);
+  --sl-color-bg-nav: var(--color-secondary-container);
+  --sl-color-bg-sidebar: var(--color-surface-container);
+  --sl-color-bg-inline-code: var(--color-surface-container-highest);
+
+  /* Tonal separation replaces hairline border clutter */
+  --sl-color-hairline: transparent;
+  --sl-color-hairline-light: transparent;
+  --sl-color-hairline-shade: transparent;
+
+  --m3e-card-bg: var(--color-surface-container-lowest);
+  --m3e-well-bg: var(--color-surface-container);
+}
+
+:root[data-theme="dark"],
+:root.dark {
+  --sl-color-bg: var(--color-surface);
+  --sl-color-bg-nav: var(--color-secondary-container);
+  --sl-color-bg-sidebar: var(--color-surface-container-low);
+  --sl-color-bg-inline-code: var(--color-surface-container-highest);
+  --sl-color-black: var(--color-surface-container);
+
+  --m3e-card-bg: var(--color-surface-container);
+  --m3e-well-bg: var(--color-surface-container-high);
+}
+
+/* Remove Starlight default header/sidebar borders for pure A17 tonal framing */
+header.header {
+  padding: 0 !important;
+  background-color: var(--color-secondary-container) !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.sidebar-pane {
+  background-color: var(--sl-color-bg-sidebar) !important;
+  border-inline-end: none !important;
+}
+
+.right-sidebar {
+  border-inline-start: none !important;
+}
+
+.main-frame {
+  background-color: var(--sl-color-bg);
+}
+
+/* Grouped NavigationList Geometry (mirrors frontend/ui/src/navigation-list.tsx) */
+.m3e-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m3e-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--color-on-surface);
+  text-decoration: none;
+  background-color: var(--m3e-card-bg);
+  border-radius: var(--radius-extra-large);
+  transition:
+    border-radius 300ms cubic-bezier(0.38, 1.21, 0.22, 1),
+    background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 180ms ease;
+}
+
+.m3e-nav-group-items > .m3e-nav-item:first-child:not(:only-child) {
+  border-bottom-right-radius: var(--radius-extra-small);
+  border-bottom-left-radius: var(--radius-extra-small);
+}
+
+.m3e-nav-group-items > .m3e-nav-item:last-child:not(:only-child) {
+  border-top-left-radius: var(--radius-extra-small);
+  border-top-right-radius: var(--radius-extra-small);
+}
+
+.m3e-nav-group-items > .m3e-nav-item:not(:first-child):not(:last-child) {
+  border-radius: var(--radius-extra-small);
+}
+
+.m3e-nav-item:hover {
+  color: var(--color-on-surface);
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+}
+
+.m3e-nav-item[data-active="true"] {
+  font-weight: 600;
+  color: var(--color-on-secondary-container);
+  background-color: var(--color-secondary-container);
+  border-radius: var(--radius-extra-large) !important;
+}
+
+/* 6-lobe MaterialShape Cookie active morph */
+.m3e-cookie-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  transition:
+    transform 360ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+    border-radius 320ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.m3e-nav-item[data-active="true"] .m3e-cookie-badge,
+.m3e-brand-cookie {
+  color: var(--color-on-primary) !important;
+  background-color: var(--color-primary) !important;
+  clip-path: polygon(
+    97% 50%, 95.3% 56.2%, 91.2% 61.1%, 86.4% 65.1%, 83.2% 69.2%, 82.8% 74.8%,
+    84.2% 81.2%, 84.1% 86.9%, 80.5% 90.5%, 74.8% 91.1%, 68.4% 89.2%, 63.1% 87.9%,
+    58.3% 89.1%, 54.2% 93.1%, 50% 97%, 45.8% 93.1%, 41.7% 89.1%, 36.9% 87.9%,
+    31.6% 89.2%, 25.2% 91.1%, 19.5% 90.5%, 15.9% 86.9%, 15.8% 81.2%, 17.2% 74.8%,
+    16.8% 69.2%, 13.6% 65.1%, 8.8% 61.1%, 4.7% 56.2%, 3% 50%, 4.7% 43.8%,
+    8.8% 38.9%, 13.6% 34.9%, 16.8% 30.8%, 17.2% 25.2%, 15.8% 18.8%, 15.9% 13.1%,
+    19.5% 9.5%, 25.2% 8.9%, 31.6% 10.8%, 36.9% 12.1%, 41.7% 10.9%, 45.8% 6.9%,
+    50% 3%, 54.2% 6.9%, 58.3% 10.9%, 63.1% 12.1%, 68.4% 10.8%, 74.8% 8.9%,
+    80.5% 9.5%, 84.1% 13.1%, 84.2% 18.8%, 82.8% 25.2%, 83.2% 30.8%, 86.4% 34.9%,
+    91.2% 38.9%, 95.3% 43.8%
+  );
+}
+
+/* MDX <Aside> -> @nyanpasu/ui Tonal Alert */
+.sl-markdown-content .starlight-aside {
+  padding: 1rem 1.25rem;
+  border: none;
+  border-radius: var(--radius-large);
+  box-shadow: none;
+}
+
+.sl-markdown-content .starlight-aside--note {
+  color: var(--color-on-secondary-container);
+  background-color: var(--color-secondary-container);
+}
+
+.sl-markdown-content .starlight-aside--tip {
+  color: var(--color-on-primary-container);
+  background-color: var(--color-primary-container);
+}
+
+.sl-markdown-content .starlight-aside--caution {
+  color: var(--color-on-tertiary-container);
+  background-color: var(--color-tertiary-container);
+}
+
+.sl-markdown-content .starlight-aside--danger {
+  color: var(--color-on-error-container);
+  background-color: var(--color-error-container);
+}
+
+.sl-markdown-content .starlight-aside__title {
+  color: inherit;
+}
+
+/* MDX <LinkCard> -> M3E Expressive Card */
+.sl-markdown-content .sl-link-card {
+  padding: 1.15rem 1.35rem;
+  background-color: var(--m3e-card-bg);
+  border: none;
+  border-radius: var(--radius-extra-large);
+  box-shadow: none;
+  transition: box-shadow 180ms ease, transform 240ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+
+.sl-markdown-content .sl-link-card:hover {
+  background-color: var(--m3e-card-bg);
+  box-shadow: inset 0 0 0 120px color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+}
+
+/* MDX <Tabs> -> M3E Pill Switcher inside Nested Well */
+.sl-markdown-content starlight-tabs {
+  padding: 0.5rem;
+  background-color: var(--m3e-well-bg);
+  border-radius: var(--radius-large-increased);
+}
+
+.sl-markdown-content starlight-tabs [role="tablist"] {
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-bottom: none;
+}
+
+.sl-markdown-content starlight-tabs [role="tab"] {
+  padding: 0.4rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-on-surface-variant);
+  border: none;
+  border-radius: 9999px;
+}
+
+.sl-markdown-content starlight-tabs [role="tab"][aria-selected="true"] {
+  font-weight: 600;
+  color: var(--color-on-primary-container);
+  background-color: var(--color-primary-container);
+}
+
+/* Code surfaces -> SURFACE_LADDER['code-ground'] */
+.sl-markdown-content pre,
+.sl-markdown-content .expressive-code pre {
+  background-color: var(--color-surface-container-lowest) !important;
+  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 32%, transparent) !important;
+  border-radius: var(--radius-large) !important;
+}
+
+.sl-markdown-content :not(pre) > code {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.85em;
+  color: var(--color-on-surface);
+  background-color: var(--color-surface-container-highest);
+  border-radius: var(--radius-small);
+}
+
+/* Tables inside clean M3E card surface */
+.sl-markdown-content table {
+  overflow: hidden;
+  background-color: var(--m3e-card-bg);
+  border-collapse: collapse;
+  border-radius: var(--radius-large-increased);
+}
+
+.sl-markdown-content th {
+  color: var(--color-primary);
+  background-color: transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 45%, transparent);
+}
+
+.sl-markdown-content td {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 24%, transparent);
+}
+
+/* Right Table of Contents M3E Active Pill */
+starlight-toc nav ul,
+starlight-toc nav li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+starlight-toc nav a {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  border-radius: 9999px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+starlight-toc nav a:hover {
+  color: var(--color-on-surface);
+  background-color: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+}
+
+starlight-toc nav a[aria-current="true"] {
+  font-weight: 600;
+  color: var(--color-on-secondary-container);
+  background-color: var(--color-secondary-container);
+}
+
+/* Pagefind Search Trigger & Dialog -> M3E Elevated Surface */
+site-search button[data-open-modal] {
+  height: 2.25rem;
+  color: var(--color-on-secondary-container);
+  background-color: color-mix(in srgb, var(--color-on-secondary-container) 10%, transparent);
+  border: none;
+  border-radius: 9999px;
+}
+
+site-search button[data-open-modal]:hover {
+  background-color: color-mix(in srgb, var(--color-on-secondary-container) 16%, transparent);
+}
+
+site-search dialog {
+  background-color: var(--color-surface-container-high);
+  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 42%, transparent);
+  border-radius: var(--radius-extra-large);
+  box-shadow: 0 20px 48px -12px rgb(0 0 0 / 32%);
+}
+
+site-search dialog::backdrop {
+  background-color: rgb(0 0 0 / 32%);
+}

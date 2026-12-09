@@ -1,170 +1,119 @@
-/* Tailwind v4 via PostCSS — utilities + theme only, no preflight to avoid conflicts with Starlight */
+/* Tailwind v4 + @nyanpasu/theme + @nyanpasu/ui unified token entry (no preflight to preserve Starlight reset) */
 
-/* Establish Starlight's cascade order before Tailwind and theme styles. */
 @layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.utils;
-
 @layer theme, base, components, utilities;
 
 @import "tailwindcss/theme" layer(theme);
 @import "tailwindcss/utilities" layer(utilities);
+@import "@nyanpasu/theme/styles/tokens.css";
+@import "@nyanpasu/theme/styles/theme.css";
+@import "@nyanpasu/ui/styles.css";
 
-/* Map Starlight's data-theme attribute to Tailwind's dark variant */
-@variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@source "../../vendor/clash-nyanpasu/frontend/theme/src";
+@source "../../vendor/clash-nyanpasu/frontend/ui/src";
 
-/* body {
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    Segoe UI,
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    "Noto Sans",
-    sans-serif,
-    "Color Emoji Flags",
-    "Color Emoji";
-} */
-
-/* do not use layer */
-:where(code, kbd, pre, samp) {
-  font-family: var(--font-mono);
-  font-feature-settings:
-    "liga" 0,
-    "calt" 0;
-}
-
-@theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-
-  /* --font-mono:
-    "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", "Courier New", "等距更纱黑体 SC", monospace,
-    "Color Emoji Flags", "Color Emoji"; */
-  --custom-text-shadow: 0px 0px 1px rgb(0 0 0 / 20%), 0px 0px 1px rgb(1 0 5 / 10%);
-  --custom-text-shadow-sm: 1px 1px 3px rgb(36 37 47 / 25%);
-  --custom-text-shadow-md: 0px 1px 2px rgb(30 29 39 / 19%), 1px 2px 4px rgb(54 64 147 / 18%);
-  --custom-text-shadow-lg: 3px 3px 6px rgb(0 0 0 / 26%), 0 0 5px rgb(15 3 86 / 22%);
-  --custom-text-shadow-xl: 1px 1px 3px rgb(0 0 0 / 29%), 2px 4px 7px rgb(73 64 125 / 35%);
-  --custom-text-shadow-none: none;
-
-  /* Material Design 3 color roles supplied by starlight-theme-md3 */
-  --color-primary: var(--md-sys-color-primary);
-  --color-on-primary: var(--md-sys-color-on-primary);
-  --color-primary-container: var(--md-sys-color-primary-container);
-  --color-on-primary-container: var(--md-sys-color-on-primary-container);
-  --color-secondary: var(--md-sys-color-secondary);
-  --color-on-secondary: var(--md-sys-color-on-secondary);
-  --color-secondary-container: var(--md-sys-color-secondary-container);
-  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
-  --color-tertiary: var(--md-sys-color-tertiary);
-  --color-on-tertiary: var(--md-sys-color-on-tertiary);
-  --color-tertiary-container: var(--md-sys-color-tertiary-container);
-  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
-  --color-error: var(--md-sys-color-error);
-  --color-on-error: var(--md-sys-color-on-error);
-  --color-error-container: var(--md-sys-color-error-container);
-  --color-on-error-container: var(--md-sys-color-on-error-container);
-  --color-background: var(--md-sys-color-background);
-  --color-on-background: var(--md-sys-color-on-background);
-  --color-surface: var(--md-sys-color-surface);
-  --color-on-surface: var(--md-sys-color-on-surface);
-  --color-surface-variant: var(--md-sys-color-surface-variant);
-  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
-  --color-outline: var(--md-sys-color-outline);
-  --color-outline-variant: var(--md-sys-color-outline-variant);
-  --color-scrim: var(--md-sys-color-scrim);
-  --color-inverse-surface: var(--md-sys-color-inverse-surface);
-  --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
-  --color-inverse-primary: var(--md-sys-color-inverse-primary);
-
-  /* Progress Spin Animation (Circular) */
-  --animate-progress-spin: progress-spin 5332ms cubic-bezier(0.4, 0, 0.2, 1) infinite both;
-  --animate-progress-spin-left: progress-spin-left 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite both;
-  --animate-progress-spin-right: progress-spin-right 1333ms cubic-bezier(0.4, 0, 0.2, 1) infinite
-    both;
-
-  /* Linear Progress Animation (Indeterminate) */
-  --animate-linear-progress-primary: linear-progress-primary 2.1s
-    cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
-  --animate-linear-progress-secondary: linear-progress-secondary 2.1s
-    cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
-}
+/* Unify desktop client `.dark` and Starlight `[data-theme="dark"]` */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
 
 :root {
-  --sl-font: "Inter", system-ui, sans-serif;
+  --sl-font: var(--font-sans);
+
+  /* Bridge legacy `--md-sys-color-*` consumers (ClientPreview / Download) to `@nyanpasu/theme` */
+  --md-sys-color-primary: var(--color-md-primary);
+  --md-sys-color-on-primary: var(--color-md-on-primary);
+  --md-sys-color-primary-container: var(--color-md-primary-container);
+  --md-sys-color-on-primary-container: var(--color-md-on-primary-container);
+  --md-sys-color-secondary: var(--color-md-secondary);
+  --md-sys-color-on-secondary: var(--color-md-on-secondary);
+  --md-sys-color-secondary-container: var(--color-md-secondary-container);
+  --md-sys-color-on-secondary-container: var(--color-md-on-secondary-container);
+  --md-sys-color-tertiary: var(--color-md-tertiary);
+  --md-sys-color-on-tertiary: var(--color-md-on-tertiary);
+  --md-sys-color-tertiary-container: var(--color-md-tertiary-container);
+  --md-sys-color-on-tertiary-container: var(--color-md-on-tertiary-container);
+  --md-sys-color-error: var(--color-md-error);
+  --md-sys-color-on-error: var(--color-md-on-error);
+  --md-sys-color-error-container: var(--color-md-error-container);
+  --md-sys-color-on-error-container: var(--color-md-on-error-container);
+  --md-sys-color-background: var(--color-md-background);
+  --md-sys-color-on-background: var(--color-md-on-background);
+  --md-sys-color-surface: var(--color-md-surface);
+  --md-sys-color-on-surface: var(--color-md-on-surface);
+  --md-sys-color-surface-dim: var(--color-md-surface-dim);
+  --md-sys-color-surface-bright: var(--color-md-surface-bright);
+  --md-sys-color-surface-container-lowest: var(--color-md-surface-container-lowest);
+  --md-sys-color-surface-container-low: var(--color-md-surface-container-low);
+  --md-sys-color-surface-container: var(--color-md-surface-container);
+  --md-sys-color-surface-container-high: var(--color-md-surface-container-high);
+  --md-sys-color-surface-highest: var(--color-md-surface-container-highest);
+  --md-sys-color-surface-container-highest: var(--color-md-surface-container-highest);
+  --md-sys-color-surface-variant: var(--color-md-surface-variant);
+  --md-sys-color-on-surface-variant: var(--color-md-on-surface-variant);
+  --md-sys-color-outline: var(--color-md-outline);
+  --md-sys-color-outline-variant: var(--color-md-outline-variant);
+  --md-sys-color-shadow: var(--color-md-shadow);
+  --md-sys-color-scrim: var(--color-md-scrim);
+  --md-sys-color-inverse-surface: var(--color-md-inverse-surface);
+  --md-sys-color-inverse-on-surface: var(--color-md-inverse-on-surface);
+  --md-sys-color-inverse-primary: var(--color-md-inverse-primary);
 }
 
-/* Custom Mixed Colors (light) */
-@theme {
-  --color-mixed-background: color-mix(in srgb, var(--color-background) 95%, white 5%);
-}
-
-/* Custom Mixed Colors (dark) */
+/* Ensure `[data-theme="dark"]` activates dark fallback roles even before JS mirrors `.dark` */
 :root[data-theme="dark"] {
-  --color-mixed-background: color-mix(in srgb, var(--color-background) 50%, black 50%);
-}
-
-/*
- * Desktop table of contents. Unlayered so it overrides starlight-theme-md3 (md3.layout).
- * - Space between entries is larger than the line gap inside a wrapped entry,
- *   so a long title that wraps still reads as one item.
- * - Top-level headings are emphasized over nested ones.
- * - The current entry is bold.
- */
-starlight-toc nav ul,
-starlight-toc nav li {
-  display: grid;
-  gap: 0.375rem;
-}
-
-starlight-toc nav a {
-  --toc-link-weight: 500;
-  padding-block: 0.25rem;
-  color: var(--md-sys-color-on-surface);
-  font-weight: var(--toc-link-weight);
-  line-height: 1.35;
-}
-
-starlight-toc nav ul ul a {
-  --toc-link-weight: 400;
-  color: var(--md3-comp-toc-link-label-color);
-}
-
-starlight-toc nav a:hover {
-  color: var(--md3-comp-toc-link-hover-label-color);
-}
-
-starlight-toc nav a[aria-current="true"],
-starlight-toc nav a.md3-toc-navigation-target {
-  color: var(--md3-comp-toc-link-active-label-color);
-  font-weight: 700;
-}
-
-starlight-toc
-  nav[data-md3-toc-navigation-lock="true"]
-  a[aria-current="true"]:not(.md3-toc-navigation-target) {
-  color: var(--md-sys-color-on-surface);
-  font-weight: var(--toc-link-weight);
-}
-
-starlight-toc
-  nav[data-md3-toc-navigation-lock="true"]
-  ul
-  ul
-  a[aria-current="true"]:not(.md3-toc-navigation-target) {
-  color: var(--md3-comp-toc-link-label-color);
-}
-
-@utility text-shadow-* {
-  /* prettier-ignore */
-  text-shadow: --value(--custom-text-shadow-*);
-}
-
-@utility bg-transparent-fallback-* {
-  background-color: transparent;
-
-  --fallback-bg: --value(--color-*);
+  --color-tc: #8e9099;
+  --color-ok: #7bdc95;
+  --color-warn: #ffb870;
+  --color-md-primary: #b6c7ed;
+  --color-md-on-primary: #304060;
+  --color-md-primary-container: #425274;
+  --color-md-on-primary-container: #d9e3ff;
+  --color-md-secondary: #bec6dc;
+  --color-md-on-secondary: #384052;
+  --color-md-secondary-container: #333b4d;
+  --color-md-on-secondary-container: #b7bfd5;
+  --color-md-tertiary: #efdfff;
+  --color-md-on-tertiary: #5c4c75;
+  --color-md-tertiary-container: #e4ceff;
+  --color-md-on-tertiary-container: #53436c;
+  --color-md-error: #fa746f;
+  --color-md-on-error: #490006;
+  --color-md-error-container: #871f21;
+  --color-md-on-error-container: #ff9993;
+  --color-md-background: #0d0e12;
+  --color-md-on-background: #e3e5f0;
+  --color-md-surface: #0d0e12;
+  --color-md-on-surface: #e3e5f0;
+  --color-md-surface-dim: #0d0e12;
+  --color-md-surface-bright: #292c34;
+  --color-md-surface-container-lowest: #000000;
+  --color-md-surface-container-low: #111318;
+  --color-md-surface-container: #171a1f;
+  --color-md-surface-container-high: #1d2026;
+  --color-md-surface-container-highest: #23262d;
+  --color-md-surface-variant: #23262d;
+  --color-md-on-surface-variant: #a8abb5;
+  --color-md-surface-tint: #b6c7ed;
+  --color-md-outline: #72757e;
+  --color-md-outline-variant: #454850;
+  --color-md-inverse-surface: #faf9fe;
+  --color-md-inverse-on-surface: #545559;
+  --color-md-inverse-primary: #4f5f81;
+  --color-md-red-container: #852221;
+  --color-md-on-red-container: #ffdad7;
+  --color-md-orange-container: #713700;
+  --color-md-on-orange-container: #ffdcc6;
+  --color-md-yellow-container: #594400;
+  --color-md-on-yellow-container: #ffdf91;
+  --color-md-green-container: #005226;
+  --color-md-on-green-container: #94f8ab;
+  --color-md-cyan-container: #004e5f;
+  --color-md-on-cyan-container: #b3ebff;
+  --color-md-blue-container: #003da9;
+  --color-md-on-blue-container: #dbe1ff;
+  --color-md-purple-container: #5d289c;
+  --color-md-on-purple-container: #eedcff;
+  --color-md-pink-container: #851855;
+  --color-md-on-pink-container: #ffd8e6;
 }
 
 @layer components {
@@ -182,102 +131,5 @@ starlight-toc
 
   :root[data-theme="dark"] svg.logo-colorized #bg {
     fill: var(--color-on-surface);
-  }
-}
-
-@keyframes progress-spin {
-  12.5% {
-    transform: rotate(135deg);
-  }
-
-  25% {
-    transform: rotate(270deg);
-  }
-
-  37.5% {
-    transform: rotate(405deg);
-  }
-
-  50% {
-    transform: rotate(540deg);
-  }
-
-  62.5% {
-    transform: rotate(675deg);
-  }
-
-  75% {
-    transform: rotate(810deg);
-  }
-
-  87.5% {
-    transform: rotate(945deg);
-  }
-
-  100% {
-    transform: rotate(1080deg);
-  }
-}
-
-@keyframes progress-spin-left {
-  0% {
-    transform: rotate(265deg);
-  }
-
-  50% {
-    transform: rotate(130deg);
-  }
-
-  100% {
-    transform: rotate(265deg);
-  }
-}
-
-@keyframes progress-spin-right {
-  0% {
-    transform: rotate(-265deg);
-  }
-
-  50% {
-    transform: rotate(-130deg);
-  }
-
-  100% {
-    transform: rotate(-265deg);
-  }
-}
-
-/* Material You Linear Progress Indeterminate Animation */
-@keyframes linear-progress-primary {
-  0% {
-    right: 100%;
-    left: -35%;
-  }
-
-  60% {
-    right: -90%;
-    left: 100%;
-  }
-
-  100% {
-    right: -90%;
-    left: 100%;
-  }
-}
-
-@keyframes linear-progress-secondary {
-  0% {
-    right: 100%;
-    left: -200%;
-  }
-
-  60% {
-    right: -8%;
-    left: 107%;
-  }
-
-  100% {
-    right: -8%;
-    left: 107%;
   }
 }

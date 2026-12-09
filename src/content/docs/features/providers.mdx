@@ -1,0 +1,40 @@
+---
+title: "Proxy and Rule Providers"
+description: "Update external proxy sets and rule sets independently, run health checks, monitor provider quotas, and pin resources to the dashboard."
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge } from "@astrojs/starlight/components";
+
+Many modern Clash configurations split large node pools and rapidly changing routing lists out of the main YAML into modular **Proxy Providers** (`proxy-providers`) and **Rule Providers** (`rule-providers`). Clash Nyanpasu dedicates the **Providers** page (under main navigation or **More → Providers**) to inspecting and refreshing these external resources without re-downloading your entire profile.
+
+<Badge text="Core-dependent" variant="caution" /> Provider support varies by core engine. **Mihomo** supports the full range of HTTP, File, and Inline proxy/rule providers; if **Providers** appears empty after switching to **Clash Rust** or **Meow**, verify core support in [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime).
+
+## Proxy Providers (`代理提供者`)
+
+Each card under **Proxy Providers** displays an external node set loaded by your active configuration:
+
+- **Provider Metadata & Node Count**: Shows the provider name, vehicle type (`HTTP` or `File`), total proxy count, and last updated timestamp.
+- **Service Status & Quota**: When the upstream provider returns `Subscription-Userinfo` headers, Nyanpasu renders an inline **Service status & quota** card showing uploaded/downloaded bytes, remaining quota, and expiration date.
+- **Health Check**: Click **Health Check** on a provider card to probe node availability across all proxies supplied by that provider, updating live alive/latency states used by `url-test` and `fallback` groups.
+- **One-Click Update**: Click **Update** to pull the latest node list from the remote provider URL and reload it into the running core immediately.
+
+## Rule Providers (`规则提供者`)
+
+Under **Rule Providers**, Nyanpasu lists external domain, IP-CIDR, or classical rule sets (such as Loyalsoldier or MetaCubeX GeoSite/GeoIP rule sets):
+
+- **Behavior & Format**: Displays whether the rule set matches `domain`, `ipcidr`, or `classical` entries, along with the total loaded rule count and last refresh time.
+- **Independent Refresh**: Click **Update** on an individual rule set (or refresh all) whenever an upstream rule repository adds newly discovered domains—no profile restart or manual YAML editing required.
+
+<Aside type="tip" title="Add rule sets cleanly with Profile Transformations">
+  If your subscription comes with outdated built-in rules, avoid editing the remote file directly. Attach the ready-to-use [Loyalsoldier Rule Sets](../chains/loyalsoldier-rules) transform example in YAML, JavaScript, or Lua, then manage updates right from **Providers**.
+</Aside>
+
+## Pin providers to the Dashboard
+
+To keep critical resources in view at a glance:
+
+1. Open **Dashboard**, right-click (or click the edit action), and select **Edit Widgets → Add Widgets**.
+2. Under **Subscriptions & resources**, add the **Proxy and rule providers** widget.
+3. Open the widget's settings gear to filter by **Proxy**, **Rule**, or **Both**, and optionally pin specific providers so you can check counts and trigger **Update** with a single click from the home screen.

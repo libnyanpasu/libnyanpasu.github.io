@@ -1,0 +1,59 @@
+---
+title: "Proxy Groups, Latency Tests, and Connection Drop Policies"
+description: "Organize proxy groups into folders, pin nodes inside automatic groups, read latency history, and close stale connections automatically on switch."
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge } from "@astrojs/starlight/components";
+
+The **Proxies** page is your daily control center for inspecting policy groups, testing node responsiveness, and steering outbound traffic.
+
+## Understand group behaviors and node pinning
+
+Profiles define several types of proxy groups, each with distinct selection rules:
+
+| Group type | Default behavior | Can you pick a node manually? |
+| :--- | :--- | :--- |
+| `select` | Routes traffic to whichever node or nested group you click. | **Yes** — standard manual choice. |
+| `url-test` | Periodically tests member nodes and picks the lowest-latency node within tolerance. | **Yes (Pinning)** — clicking a node marks the group **Pinned** until you click **Restore Auto**. |
+| `fallback` | Uses the first alive node in list order, switching only when the current node fails health checks. | **Yes (Pinning)** — supports temporary manual pinning via **Pinned** / **Restore Auto**. |
+| `load-balance` | Distributes requests across alive member nodes by hash or round-robin strategy. | Automatic distribution by the core. |
+
+<Aside type="tip" title="Temporarily locking an automatic group">
+  When an automatic `url-test` group keeps oscillating between two close nodes during a video call or SSH session, simply click the node you prefer. Nyanpasu displays a **Pinned** badge on the group header; click **Restore Auto** whenever you want automatic selection back.
+</Aside>
+
+## Search, sort, and organize proxy groups
+
+Large subscriptions often expose dozens of service groups (AI, Streaming, Gaming, Region groups) and hundreds of nodes:
+
+- **Group Folders**: Group related policy groups into custom folders in the **Proxies** sidebar, and drag-and-drop groups to keep your most-used selectors at the top.
+- **Node Toolbar**: Inside any group, use **Search proxies** to filter by region or protocol keyword, toggle **Hide unavailable** to collapse timed-out nodes, and switch **Sort** between **Default order**, **Name**, and **Latency**.
+- **Locate Current Node**: Click the target button in the group header to jump straight to the currently active proxy card in a long node list.
+- **Quick Tray Switching**: You can also switch nodes directly from the system tray (configure **Tray Proxy Groups Display** under **Settings → Nyanpasu → Tray & Windows** as **Top-level**, **Collapsed** submenu, or **Hidden**).
+
+## Latency testing, Unified Delay, and Latency History
+
+Clicking the lightning **Latency Test** button on a single node or group header sends an HTTP check through the core to your configured test URL:
+
+- **Latency History**: Hover or inspect a node's delay badge to view its recent test history (newest first, including failed attempts) rather than relying on a single noisy sample.
+- **Custom Test URL & Concurrency**: Under **Settings → Clash → Core Settings**, customize the latency test URL (for example `https://www.gstatic.com/generate_204`) and timeout threshold.
+- **Unified Delay (`统一延迟`)**: Managed under **Settings → Clash → Core Settings** (`Follow profile` / `Always on` / `Always off`). Enabling **Unified Delay** removes one-time TCP/TLS handshake overhead from measurement by sending two probes over the established tunnel, giving a fairer comparison across protocols like Hysteria2, VLESS, and Trojan.
+
+<Aside type="note" title="Low latency does not guarantee high bandwidth">
+  A delay test only measures how fast a tiny HTTP `204` response returns. Congestion, QoS throttling, or UDP blocking on a node will not show up in millisecond numbers—verify real throughput in **Connections** or **Traffic**.
+</Aside>
+
+## Close active connections automatically on switch <Badge text="Essential Tip" variant="tip" />
+
+A classic Clash surprise: you switch from a US node to a Japan node, refresh your browser, and the website still sees your US IP! Why? Modern browsers, apps, and HTTP/2 or QUIC pools reuse **existing persistent TCP/UDP connections** that remain bound to the old outbound node until closed.
+
+Instead of manually clicking **Close All Connections** every time, configure automatic connection dropping under **Settings → Clash → Core Settings**:
+
+1. **Close active connections on proxy switch**:
+   - **Off**: Existing connections continue through their original node; only newly opened sockets use the new node.
+   - **Current group only** <Badge text="Recommended" variant="success" />: Closes only active connections routed through the specific proxy group you just changed (or unpinned), leaving downloads or calls in other groups uninterrupted. *(Note: On the Meow core, `Current group only` does not close connections established via nested sub-groups.)*
+   - **All connections**: Drops all active core connections whenever you pick a different proxy.
+2. **Close active connections on profile switch**: Drops all existing connections when activating a different profile.
+3. **Close active connections on routing mode switch**: Drops all existing connections when toggling between **Rule**, **Global**, and **Direct**.

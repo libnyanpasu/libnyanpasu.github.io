@@ -1,101 +1,89 @@
 ---
-title: "Profiles and subscriptions"
+title: "Profiles, Subscriptions, and Compositions"
+description: "Import remote, local, or linked profiles, combine multiple subscriptions with Composition profiles, organize folders, and inspect sync history."
 sidebar:
   order: 1
 ---
 
-import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-A profile supplies the Clash-compatible configuration that Clash Nyanpasu prepares for the selected core. The app natively supports multiple cores, and each core can differ in the fields and extensions it accepts.
+In Clash Nyanpasu 2.0, **Profiles** separates configuration inputs (**Single** file profiles and multi-source **Composition** profiles) from reusable transformations (**YAML Merge**, **JavaScript**, and **Lua**).
 
 ## Choose a profile source <Badge text="3 source types" variant="note" />
 
-Clash Nyanpasu 2.0 separates _what a profile is_ (a configuration or a transform) from _where it comes from_ (remote, local, or linked file). Both single configurations and transforms can use any of the three sources below:
-
 <Tabs>
-<TabItem label="Remote">
+<TabItem label="Remote subscription">
 
-Use a remote profile when your provider gives you a subscription URL. Clash Nyanpasu downloads and stores the profile, and can refresh it manually or on a schedule. The provider may also return usage and expiry information.
+Use **Remote** when your service provider supplies an HTTP(S) subscription URL.
 
-The import form has optional user-agent, connection, and update-interval settings. Leave the interval empty to use a provider-suggested value when available; otherwise the app uses its 120-minute default.
-
-</TabItem>
-<TabItem label="Local">
-
-Use a local profile when you have a `.yaml` or `.yml` configuration file. Importing it copies the file content into the app-managed profile. Changes you later make to the original file are not synced automatically.
+- **Smart URL Probing**: When you paste a link into **Import from URL** or the top quick-import bar, Nyanpasu downloads and analyzes it automatically—detecting whether it is a full Clash profile, a YAML Merge overlay, or a script, and reading server-reported quota, title, and suggested update interval.
+- **One-off vs. Managed Import**: You can keep the remote URL for scheduled updates, or import the downloaded content once as a static local profile.
+- **Update Interval**: Leaving the interval blank uses the server-suggested interval when provided, or Nyanpasu's `120`-minute default.
 
 </TabItem>
-<TabItem label="Linked file">
+<TabItem label="Local file">
 
-Use a linked file when another app or editor (such as VS Code or a Git checkout) owns the source file and you want Nyanpasu to follow it. Choose **Mirror** to keep an app-side copy synchronized with the source, or **Symlink** to reference the source path directly.
+Use **Local** when you manage your own `.yaml` or `.yml` file (or start from Nyanpasu's default blank template). Importing a local file copies its content into Nyanpasu's managed config directory; subsequent edits to the original file outside Nyanpasu do not affect the imported copy.
 
-:::caution[Linked-file requirements]
-Keep the source at a stable, readable absolute path. On Windows, creating a symlink requires Developer Mode or administrator rights. If the source is moved or becomes unreadable, the profile cannot be loaded.
-:::
+</TabItem>
+<TabItem label="Linked external file">
+
+Use **Linked file** when an external Git repository, dotfile manager, or editor owns the YAML file on disk and you want Nyanpasu to track it:
+
+- **Mirror**: Keeps an app-managed copy that syncs automatically whenever the external file changes while Nyanpasu is running.
+- **Symlink**: Points directly to the source path on disk. On Windows, creating symlinks requires **Developer Mode** or administrator privileges.
+
+Keep linked files at a stable, readable absolute path so the profile remains loadable across restarts.
 
 </TabItem>
 </Tabs>
 
-:::caution[Subscription privacy]
-A subscription URL may contain account credentials. Do not include the full URL in screenshots, public issues, shared examples, or logs. If it is exposed, ask your provider how to rotate it.
-:::
+<Aside type="caution" title="Protect your subscription URLs">
+  Subscription links typically embed personal tokens or account credentials. Never post full URLs—or unredacted `nyanpasu-cli profile show` output—in screenshots, GitHub issues, or shared logs.
+</Aside>
 
-If you do not have a profile or subscription yet, contact your provider; Clash Nyanpasu does not provide proxy subscriptions.
+## Combine multiple subscriptions with Composition profiles <Badge text="2.0 Feature" variant="success" />
 
-## Import a single profile
-
-<Steps>
-
-1. Open **Profiles** and choose **Profile** in its sidebar.
-2. Select **New config**, then choose **Single**.
-3. Choose **Remote**, **Local**, or **Linked file** and provide the URL or file path described above.
-4. Set a name and optional update interval, then choose **Submit**.
-5. Select the new profile and use **Activate Profile** if it is not already active.
-
-</Steps>
-
-For the complete first-run flow, see [Make your first connection](../../getting-started/first-connection).
-
-## Combine multiple profiles (Composition) <Badge text="Multi-source" variant="tip" />
-
-When you want to merge nodes from a primary subscription, a backup subscription, and self-hosted node files into one active workspace without hand-editing YAML or relying on core-specific `proxy-providers`, create a **Composition** profile:
+If you subscribe to two or more providers (or maintain a self-hosted node file alongside a commercial subscription), **Composition** lets you combine them into one active profile without writing custom JavaScript or `proxy-providers` YAML by hand.
 
 <Steps>
 
-1. Import each subscription or local node list as a **Single** profile first. If different providers use colliding node names (such as `HK 01`), attach a scoped [multi-subscription prefix transform](../chains/multi-sub-prefix) to each contributor profile.
-2. Choose **New config**, then select **Composition**.
-3. Optionally pick a **Base profile** to supply the skeleton proxy groups, DNS settings, and routing rules. If you omit the base profile, Nyanpasu starts from a clean seed so your transforms can build groups and rules from scratch.
-4. Add one or more contributor profiles and drag them into the desired order. Nyanpasu runs each contributor's own scoped transforms first, then appends its `proxies` list in order.
-5. Attach transforms to the composition profile itself (for example, [node cleanup and automatic regional groups](../chains/node-filter-and-groups)), save, and activate it.
+1. Import each remote subscription or local node list into **Profiles** first.
+2. Click **New Config** and choose **Composition** (requires selecting at least **2** member profiles).
+3. Pick your **Base** profile (whose proxy groups, rules, and general settings form the skeleton) and add one or more **Contributor** profiles in order.
+4. Attach optional profile-scoped transforms to the Composition, save, and click **Activate Profile**.
 
 </Steps>
 
-:::note[Composition vs. proxy-providers]
-A **Composition** profile merges nodes at build time inside Clash Nyanpasu, works across every supported core, and lets you inspect the merged node list directly in **Inspect**. Mihomo's `proxy-providers` fetch and health-check remote node lists inside the core at runtime. See [Profile Transforms: Concepts and Selection](../proxy-chain#combining-subscriptions-composition-vs-proxy-providers) for a full comparison.
-:::
+When building a Composition, Nyanpasu runs each member profile's own scoped transforms first, appends contributor proxies in list order into the base configuration, then runs the Composition's own transforms followed by **Global Transforms**. You can trace every merged step visually in **Profiles → Inspect** (see [Profile Transformations](../proxy-chain)).
 
-## Update a subscription <Badge text="Remote profiles" variant="tip" />
+<Aside type="note" title="Referencing contributed proxies in groups">
+  Contributing proxies adds them to the combined `proxies` list. If your base profile's proxy groups use `include-all: true` (with **Expand “include-all” fields** enabled under **Settings → Clash → Runtime Config**) or regex `filter`, contributed nodes appear in those groups automatically; otherwise add a short YAML Merge transform to reference them.
+</Aside>
 
-<Steps>
+## Organize with folders
 
-1. Open the remote profile's details and choose **Update** to fetch its current URL.
-2. Choose **Update Opts** to enable or disable **Auto Update** and set the interval in minutes.
-3. Check the profile's **Updated** time after a refresh. A configured interval is only a schedule; it does not confirm that a refresh succeeded.
+When you manage many subscriptions and scripts, group them into folders:
 
-</Steps>
+1. In the **Profiles** sidebar or a profile card's context menu, choose **Move to folder → New folder…** and enter a name.
+2. Drag and drop profile cards to reorder them or move them across folders.
+3. Deleting a folder moves its profiles safely back to the root list without deleting any configuration files.
 
-Leaving the update interval empty uses the 120-minute default in the update-options editor. Changing the subscription URL and saving it triggers an immediate fetch from the new URL. Updating a profile does not renew or extend the provider's subscription.
+## Subscription refresh options and Sync History
 
-If an update fails, check that the URL is current, the provider allows requests from this app, and the configured user agent or connection options match the provider's instructions. Do not share the URL when asking for help; the [troubleshooting guide](../../troubleshooting/symptom-guide) explains what information is safe to provide.
+Open any remote profile card's detail view to fine-tune how updates are fetched and diagnose failures:
 
-## Profiles and transformations
+- **User-Agent (`UA`)**: Defaults to `clash-nyanpasu/v<version>`. If a provider returns an empty node list or `HTTP 403`, set User-Agent to `clash-meta` or the client identifier recommended by your provider.
+- **Proxy-assisted updates**:
+  - **Update profile via system proxy**: Routes the subscription HTTP request through the OS system proxy currently configured on your machine.
+  - **Update profile via Clash proxy**: Routes the subscription refresh through Nyanpasu's currently running Clash core (ideal when the subscription domain itself is blocked on direct connections).
+- **Sync History**: Records recent queued, running, succeeded, failed, or skipped refresh runs with timestamps and HTTP status errors, making it easy to verify whether background auto-updates actually succeeded.
 
-The profile is the input; a transformation changes that input while the app builds the runtime configuration. Keeping your own transformations separate from a provider's remote profile prevents subscription refreshes from wiping out your custom rules and makes updates easier to audit:
+## Built-in Monaco editor and external file openers
 
-- Choose the right engine and scope: [Profile Transforms: Concepts and Selection](../proxy-chain)
-- Look up YAML Overlay, JavaScript, and Lua syntax: [Transform Engines and Script Migration](../transform-engines)
-- Understand field precedence and inspect builds: [Pipeline Precedence and Debugging](../pipeline-and-debugging)
+Clicking **Edit** on a profile or transform opens Nyanpasu's built-in **Monaco Editor**:
 
-After switching cores, check the profile and transformation fields against the newly selected core. A field accepted by one core may be unsupported or behave differently in another; see [Choose and manage a core](../../networking/cores-and-runtime).
-
-If the core starts but traffic does not use the expected profile, confirm which profile is active, then review the selected proxy group and [proxy mode](../../networking/system-proxy-tun).
+- **YAML & Overlay Intellisense**: Schema validation, hover documentation, and code snippets for Clash fields and `prepend__` / `append__` / `override__` / `filter__` directives.
+- **JavaScript & Lua Intellisense**: Typed completions for the `config` object/table, `OrderedMap` helpers, `console` logging, and built-in Boa / Lua 5.4 globals.
+- **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain) so scheduled refreshes never wipe out your edits.
+- **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.

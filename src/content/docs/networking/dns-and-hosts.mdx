@@ -3,6 +3,8 @@ title: "DNS, Fake-IP, and Hosts Takeover"
 description: "Manage Clash DNS visually or follow your profile, understand Fake-IP vs. Redir-Host, prevent DNS leaks with Respect Rules, and flush DNS caches."
 sidebar:
   order: 3
+  label: "DNS & Hosts"
+  subtitle: "Resolvers, Fake-IP, and overrides"
 ---
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
@@ -52,7 +54,7 @@ Click the YAML preview action in **DNS & Hosts** to inspect the exact `dns:` and
 </TabItem>
 <TabItem label="Scripted multi-profile DNS">
 
-If you only want a custom DNS configuration on _one_ specific profile rather than globally across the whole app, leave **Use Nyanpasu DNS settings** off and attach the built-in [DNS Configuration](../../features/chains/dns) transform example to that profile instead.
+If you only want a custom DNS configuration on _one_ specific profile rather than globally across the whole app, leave **Use Nyanpasu DNS settings** off and attach the built-in [DNS Configuration](../../transform-examples/dns) transform example to that profile instead.
 
 </TabItem>
 </Tabs>

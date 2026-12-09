@@ -1,0 +1,51 @@
+---
+import { Badge as UiBadge, type BadgeVariant } from "@nyanpasu/ui";
+
+interface Props {
+  text: string;
+  variant?: string;
+  size?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  text,
+  variant = "default",
+  size = "small",
+  class: customClass,
+  ...attrs
+} = Astro.props as Props;
+
+const variantMap: Record<string, BadgeVariant> = {
+  default: "neutral",
+  note: "secondary",
+  tip: "tertiary",
+  success: "primary",
+  danger: "error",
+  caution: "neutral",
+};
+
+const variantClass: Record<string, string> = {
+  caution: "bg-orange-container text-on-orange-container",
+  success: "bg-green-container text-on-green-container",
+};
+
+const uiSize = size === "small" ? "sm" : "md";
+const className = [
+  "align-middle",
+  variantClass[variant],
+  customClass,
+]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<UiBadge
+  variant={variantMap[variant] ?? "neutral"}
+  size={uiSize}
+  className={className}
+  {...attrs}
+>
+  {text}
+</UiBadge>

@@ -12,3 +12,7 @@ These are the current rules for human contributors and coding agents. Read them 
 ## Maintaining these rules
 
 Update the relevant guide when changing a shared rule, and update `AGENTS.md` in the same change only if it restates that rule. `CLAUDE.md` imports `AGENTS.md`, so the same instructions apply to Claude.
+
+English and Chinese documents are kept in sync as `X.md` and `X.zh-cn.md` pairs. When changing one, update the other in the same change.
+
+[中文](README.zh-cn.md)

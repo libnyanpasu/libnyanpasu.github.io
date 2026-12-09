@@ -5,7 +5,7 @@
 
 :root {
   --sl-nav-height: 3.5rem;
-  --sl-sidebar-width: 19.5rem;
+  --sl-sidebar-width: 19rem;
   --sl-content-width: 52rem;
 
   /* Map Starlight core tokens to SURFACE_LADDER (light polarity) */
@@ -51,13 +51,18 @@
 header.header {
   padding: 0 !important;
   background-color: var(--color-secondary-container) !important;
-  border-bottom: none !important;
-  box-shadow: none !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 60%, transparent) !important;
+  box-shadow: 0 10px 28px -26px rgb(0 0 0 / 55%) !important;
 }
 
 .sidebar-pane {
   background-color: var(--sl-color-bg-sidebar) !important;
   border-inline-end: none !important;
+}
+
+.sidebar-content:has([data-slot="docs-navigation-list"]) {
+  padding: 0 !important;
+  gap: 0 !important;
 }
 
 .right-sidebar {
@@ -66,89 +71,6 @@ header.header {
 
 .main-frame {
   background-color: var(--sl-color-bg);
-}
-
-/* Grouped NavigationList Geometry (mirrors frontend/ui/src/navigation-list.tsx) */
-.m3e-nav-group-items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.m3e-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.55rem 0.9rem;
-  color: var(--color-on-surface);
-  text-decoration: none;
-  background-color: var(--m3e-card-bg);
-  border-radius: var(--radius-extra-large);
-  transition:
-    border-radius 300ms cubic-bezier(0.38, 1.21, 0.22, 1),
-    background-color 200ms cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 180ms ease;
-}
-
-.m3e-nav-group-items > .m3e-nav-item:first-child:not(:only-child) {
-  border-bottom-right-radius: var(--radius-extra-small);
-  border-bottom-left-radius: var(--radius-extra-small);
-}
-
-.m3e-nav-group-items > .m3e-nav-item:last-child:not(:only-child) {
-  border-top-left-radius: var(--radius-extra-small);
-  border-top-right-radius: var(--radius-extra-small);
-}
-
-.m3e-nav-group-items > .m3e-nav-item:not(:first-child):not(:last-child) {
-  border-radius: var(--radius-extra-small);
-}
-
-.m3e-nav-item:hover {
-  color: var(--color-on-surface);
-  box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--color-on-surface) 8%, transparent);
-}
-
-.m3e-nav-item[data-active="true"] {
-  font-weight: 600;
-  color: var(--color-on-secondary-container);
-  background-color: var(--color-secondary-container);
-  border-radius: var(--radius-extra-large) !important;
-}
-
-/* 6-lobe MaterialShape Cookie active morph */
-.m3e-cookie-badge {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  transition:
-    transform 360ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
-    border-radius 320ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
-    background-color 200ms ease,
-    color 200ms ease;
-}
-
-.m3e-nav-item[data-active="true"] .m3e-cookie-badge,
-.m3e-brand-cookie {
-  color: var(--color-on-primary) !important;
-  background-color: var(--color-primary) !important;
-  clip-path: polygon(
-    97% 50%, 95.3% 56.2%, 91.2% 61.1%, 86.4% 65.1%, 83.2% 69.2%, 82.8% 74.8%,
-    84.2% 81.2%, 84.1% 86.9%, 80.5% 90.5%, 74.8% 91.1%, 68.4% 89.2%, 63.1% 87.9%,
-    58.3% 89.1%, 54.2% 93.1%, 50% 97%, 45.8% 93.1%, 41.7% 89.1%, 36.9% 87.9%,
-    31.6% 89.2%, 25.2% 91.1%, 19.5% 90.5%, 15.9% 86.9%, 15.8% 81.2%, 17.2% 74.8%,
-    16.8% 69.2%, 13.6% 65.1%, 8.8% 61.1%, 4.7% 56.2%, 3% 50%, 4.7% 43.8%,
-    8.8% 38.9%, 13.6% 34.9%, 16.8% 30.8%, 17.2% 25.2%, 15.8% 18.8%, 15.9% 13.1%,
-    19.5% 9.5%, 25.2% 8.9%, 31.6% 10.8%, 36.9% 12.1%, 41.7% 10.9%, 45.8% 6.9%,
-    50% 3%, 54.2% 6.9%, 58.3% 10.9%, 63.1% 12.1%, 68.4% 10.8%, 74.8% 8.9%,
-    80.5% 9.5%, 84.1% 13.1%, 84.2% 18.8%, 82.8% 25.2%, 83.2% 30.8%, 86.4% 34.9%,
-    91.2% 38.9%, 95.3% 43.8%
-  );
 }
 
 /* MDX <Aside> -> @nyanpasu/ui Tonal Alert */
@@ -190,7 +112,9 @@ header.header {
   border: none;
   border-radius: var(--radius-extra-large);
   box-shadow: none;
-  transition: box-shadow 180ms ease, transform 240ms cubic-bezier(0.38, 1.21, 0.22, 1);
+  transition:
+    box-shadow 180ms ease,
+    transform 240ms cubic-bezier(0.38, 1.21, 0.22, 1);
 }
 
 .sl-markdown-content .sl-link-card:hover {
@@ -198,40 +122,130 @@ header.header {
   box-shadow: inset 0 0 0 120px color-mix(in srgb, var(--color-on-surface) 7%, transparent);
 }
 
-/* MDX <Tabs> -> M3E Pill Switcher inside Nested Well */
-.sl-markdown-content starlight-tabs {
+/* MDX <Tabs> -> @nyanpasu/ui AnimatedTabs inside a nested tonal well. */
+.sl-markdown-content [data-slot="nyanpasu-tabs"] {
+  margin-block: 1rem;
   padding: 0.5rem;
   background-color: var(--m3e-well-bg);
   border-radius: var(--radius-large-increased);
 }
 
-.sl-markdown-content starlight-tabs [role="tablist"] {
-  gap: 0.35rem;
-  padding: 0.25rem;
-  border-bottom: none;
+.sl-markdown-content [data-slot="nyanpasu-tabs-bar"] {
+  overflow: visible;
 }
 
-.sl-markdown-content starlight-tabs [role="tab"] {
-  padding: 0.4rem 1rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-on-surface-variant);
-  border: none;
-  border-radius: 9999px;
+.sl-markdown-content [data-slot="animated-tabs-container"] {
+  height: auto;
+  min-height: 2.75rem;
 }
 
-.sl-markdown-content starlight-tabs [role="tab"][aria-selected="true"] {
-  font-weight: 600;
-  color: var(--color-on-primary-container);
-  background-color: var(--color-primary-container);
+.sl-markdown-content [data-slot="animated-tabs-item"] {
+  appearance: none;
+  background-color: transparent;
+  border: 0;
+  margin: 0;
+  align-items: center;
+  height: 2.75rem;
+}
+
+.sl-markdown-content [data-slot="nyanpasu-tabs-panels"] {
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem;
+}
+
+.sl-markdown-content [data-slot="nyanpasu-tabs-panels"] > [role="tabpanel"] {
+  margin-top: 0;
 }
 
 /* Code surfaces -> SURFACE_LADDER['code-ground'] */
-.sl-markdown-content pre,
-.sl-markdown-content .expressive-code pre {
-  background-color: var(--color-surface-container-lowest) !important;
-  border: 1px solid color-mix(in srgb, var(--color-outline-variant) 32%, transparent) !important;
+.expressive-code {
+  --ec-brdRad: var(--radius-large);
+  --ec-brdWd: 1px;
+  --ec-brdCol: transparent;
+  --ec-codeBg: var(--color-surface-container-high);
+  --ec-codePadBlk: 1rem;
+  --ec-codePadInl: 1rem;
+  --ec-frm-trmBg: var(--color-surface-container-high);
+  --ec-frm-trmTtbBg: var(--color-surface-container-highest);
+  --ec-frm-trmTtbFg: var(--color-on-surface-variant);
+  --ec-frm-trmTtbBrdBtmCol: color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
+  --ec-frm-trmTtbDotsFg: color-mix(in srgb, var(--color-on-surface-variant) 42%, transparent);
+  --ec-frm-edBg: var(--color-surface-container-high);
+  --ec-frm-edActTabBg: var(--color-surface-container-highest);
+  --ec-frm-edActTabFg: var(--color-on-surface);
+  --ec-frm-edActTabBrdCol: transparent;
+  --ec-frm-edTabBarBg: var(--color-surface-container-highest);
+  --ec-frm-edTabBarBrdCol: transparent;
+  --ec-frm-edTabBarBrdBtmCol: color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
+  --ec-frm-shdCol: transparent;
+  --ec-frm-frameBoxShdCssVal: none;
+  --ec-frm-inlBtnFg: var(--color-on-surface-variant);
+  --ec-frm-inlBtnBg: var(--color-on-surface);
+  --ec-frm-inlBtnBgIdleOpa: 0;
+  --ec-frm-inlBtnBgHoverOrFocusOpa: 0.08;
+  --ec-frm-inlBtnBgActOpa: 0.12;
+  --ec-frm-inlBtnBrd: transparent;
+  --ec-frm-inlBtnBrdOpa: 0;
+}
+
+.expressive-code .frame {
+  overflow: clip;
+  background-color: var(--color-surface-container-high);
   border-radius: var(--radius-large) !important;
+}
+
+.expressive-code .frame .header {
+  min-height: 2.5rem;
+  padding-block: 0;
+  background-color: var(--color-surface-container-highest) !important;
+  border: 0 !important;
+  border-radius: var(--radius-large) var(--radius-large) 0 0 !important;
+}
+
+.expressive-code .frame pre,
+.sl-markdown-content .expressive-code pre {
+  margin: 0 !important;
+  background-color: var(--color-surface-container-high) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.expressive-code .copy button {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-on-surface-variant);
+  background: transparent;
+  border-radius: 9999px;
+  opacity: 0.7;
+}
+
+.expressive-code .copy button div,
+.expressive-code .copy button::before {
+  border-radius: 9999px;
+}
+
+.expressive-code .copy button::before {
+  border: 0;
+}
+
+.expressive-code .copy button::after {
+  margin: 0;
+  -webkit-mask-size: 1.125rem;
+  mask-size: 1.125rem;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.expressive-code .copy button:hover,
+.expressive-code .copy button:focus:focus-visible,
+.expressive-code .copy button:active {
+  opacity: 1;
+}
+
+.sl-markdown-content > pre {
+  background-color: var(--color-surface-container-high);
+  border: 0;
+  border-radius: var(--radius-large);
 }
 
 .sl-markdown-content :not(pre) > code {
@@ -242,15 +256,33 @@ header.header {
   border-radius: var(--radius-small);
 }
 
-/* Tables inside clean M3E card surface */
+/* Tables inside clean M3E card surface. Keep Starlight's block/scroll layout. */
 .sl-markdown-content table {
-  overflow: hidden;
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   background-color: var(--m3e-card-bg);
   border-collapse: collapse;
+  border-spacing: 0;
   border-radius: var(--radius-large-increased);
 }
 
+.sl-markdown-content table :is(th, td) {
+  padding: 0.65rem 1rem;
+  vertical-align: top;
+}
+
+.sl-markdown-content table :is(th, td):first-child {
+  padding-inline-start: 1.25rem;
+}
+
+.sl-markdown-content table :is(th, td):last-child {
+  padding-inline-end: 1.25rem;
+}
+
 .sl-markdown-content th {
+  white-space: nowrap;
   color: var(--color-primary);
   background-color: transparent;
   border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 45%, transparent);
@@ -258,6 +290,34 @@ header.header {
 
 .sl-markdown-content td {
   border-bottom: 1px solid color-mix(in srgb, var(--color-outline-variant) 24%, transparent);
+}
+
+/* MDX <Badge> fallback if the component override is not in play */
+.sl-markdown-content .sl-badge {
+  padding: 0.125rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--color-on-secondary-container);
+  background-color: var(--color-secondary-container);
+  border: none;
+  border-radius: 9999px;
+  vertical-align: middle;
+}
+
+.sl-markdown-content .sl-badge.tip {
+  color: var(--color-on-tertiary-container);
+  background-color: var(--color-tertiary-container);
+}
+
+.sl-markdown-content .sl-badge.success {
+  color: var(--color-on-primary-container);
+  background-color: var(--color-primary-container);
+}
+
+.sl-markdown-content .sl-badge.caution {
+  color: var(--color-on-error-container);
+  background-color: var(--color-error-container);
 }
 
 /* Right Table of Contents M3E Active Pill */
@@ -277,7 +337,9 @@ starlight-toc nav a {
   color: var(--color-on-surface-variant);
   text-decoration: none;
   border-radius: 9999px;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 starlight-toc nav a:hover {

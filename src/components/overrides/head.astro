@@ -1,10 +1,21 @@
 ---
 import Default from "@astrojs/starlight/components/Head.astro";
-import PageMotion from "../page-motion.astro";
+import { ClientRouter } from "astro:transitions";
 ---
 
-<PageMotion />
+<ClientRouter />
 <Default {...Astro.props} />
+<style is:global>
+  /* Client-side navigation keeps the SPA feel, but page switches must not animate. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(root) {
+    animation: none;
+  }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -15,6 +26,66 @@ import PageMotion from "../page-motion.astro";
 
 <script is:inline>
   (() => {
+    const sidebarScrollKey = "nyanpasu-docs-sidebar-scroll";
+    let boundSidebar = null;
+
+    const getSidebar = () => document.getElementById("starlight__sidebar");
+
+    const saveSidebarScroll = () => {
+      const sidebar = getSidebar();
+      if (!sidebar) return;
+      try {
+        sessionStorage.setItem(sidebarScrollKey, String(sidebar.scrollTop));
+      } catch {}
+    };
+
+    const restoreSidebarScroll = () => {
+      const sidebar = getSidebar();
+      if (!sidebar) return;
+
+      let stored = 0;
+      try {
+        stored = Number(sessionStorage.getItem(sidebarScrollKey) ?? "0");
+      } catch {}
+      if (!Number.isFinite(stored)) return;
+
+      const maxScroll = Math.max(0, sidebar.scrollHeight - sidebar.clientHeight);
+      sidebar.scrollTop = Math.min(Math.max(0, stored), maxScroll);
+    };
+
+    const bindSidebarScroll = () => {
+      const sidebar = getSidebar();
+      if (!sidebar || sidebar === boundSidebar) return;
+      boundSidebar?.removeEventListener("scroll", saveSidebarScroll);
+      boundSidebar = sidebar;
+      boundSidebar.addEventListener("scroll", saveSidebarScroll, {
+        passive: true,
+      });
+    };
+
+    const scheduleSidebarRestore = () => {
+      bindSidebarScroll();
+      requestAnimationFrame(() => {
+        restoreSidebarScroll();
+        requestAnimationFrame(restoreSidebarScroll);
+      });
+      window.setTimeout(restoreSidebarScroll, 120);
+    };
+
+    document.addEventListener("DOMContentLoaded", scheduleSidebarRestore);
+    document.addEventListener("astro:after-swap", scheduleSidebarRestore);
+    document.addEventListener("astro:page-load", scheduleSidebarRestore);
+    document.addEventListener("astro:before-swap", saveSidebarScroll);
+    window.addEventListener("pagehide", saveSidebarScroll);
+    window.addEventListener("beforeunload", saveSidebarScroll);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveSidebarScroll();
+    });
+
+    if (document.readyState !== "loading") {
+      scheduleSidebarRestore();
+    }
+
     // 1. Legacy .html URL redirect
     const { pathname: p } = window.location;
     if (p.endsWith(".html")) {

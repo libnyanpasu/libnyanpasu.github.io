@@ -1,146 +1,83 @@
 ---
 import MobileMenuFooter from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import SidebarNav from "./sidebar-nav";
+import type { SidebarNavEntry, SidebarNavItem } from "./sidebar-nav";
 
 const { sidebar } = Astro.locals.starlightRoute;
-
-const ICON_HUES = [
-  "bg-blue-container text-on-blue-container",
-  "bg-purple-container text-on-purple-container",
-  "bg-green-container text-on-green-container",
-  "bg-orange-container text-on-orange-container",
-  "bg-cyan-container text-on-cyan-container",
-  "bg-pink-container text-on-pink-container",
-  "bg-yellow-container text-on-yellow-container",
-  "bg-red-container text-on-red-container",
-] as const;
-
-const GLYPHS = ["✦", "⇄", "⚡", "❖", "◐", "⚙", "◈", "✓"] as const;
-
-function hashIndex(text: string, mod: number): number {
-  let h = 0;
-  for (let i = 0; i < text.length; i++) {
-    h = (h * 31 + text.charCodeAt(i)) >>> 0;
-  }
-  return h % mod;
-}
+const locale = Astro.locals.starlightRoute.locale ?? "root";
+const isZh = locale === "zh-cn";
+const pathname = Astro.url.pathname;
+const barePathname = pathname.replace(/^\/zh-cn(?=\/|$)/, "");
+const isTransformExamples = barePathname.startsWith("/transform-examples/");
 
 type SidebarEntry = (typeof sidebar)[number];
+type SidebarLinkEntry = Extract<SidebarEntry, { type: "link" }>;
+type SidebarGroupEntry = Extract<SidebarEntry, { type: "group" }>;
 
-function hasCurrentChild(entry: SidebarEntry): boolean {
-  if (entry.type === "link") return entry.isCurrent;
-  return entry.entries.some(hasCurrentChild);
+function isLinkEntry(entry: SidebarEntry): entry is SidebarLinkEntry {
+  return entry.type === "link";
 }
+
+function toItem(entry: SidebarLinkEntry): SidebarNavItem {
+  return {
+    label: entry.label,
+    href: entry.href,
+    current: entry.isCurrent,
+    attrs: entry.attrs ?? {},
+  };
+}
+
+function collectSubgroups(
+  entry: SidebarGroupEntry,
+  entries: SidebarNavEntry[],
+) {
+  for (const child of entry.entries) {
+    if (child.type !== "group") continue;
+    const items = child.entries.filter(isLinkEntry).map(toItem);
+    if (items.length > 0) {
+      entries.push({ type: "group", label: child.label, items });
+    }
+    collectSubgroups(child, entries);
+  }
+}
+
+const globalEntries: SidebarNavEntry[] = [];
+for (const entry of sidebar) {
+  if (isLinkEntry(entry)) {
+    globalEntries.push({ type: "link", item: toItem(entry) });
+    continue;
+  }
+
+  const items = entry.entries.filter(isLinkEntry).map(toItem);
+  if (items.length > 0) {
+    globalEntries.push({ type: "group", label: entry.label, items });
+  }
+  collectSubgroups(entry, globalEntries);
+}
+
+// The Transform Examples section renders its own focused sidebar: only the
+// examples group, without the rest of the documentation tree.
+const normalizeHref = (href: string) =>
+  href.replace(/^\/zh-cn(?=\/|$)/, "").replace(/\/+$/, "");
+
+const transformEntries = globalEntries.filter(
+  (entry): entry is Extract<SidebarNavEntry, { type: "group" }> =>
+    entry.type === "group" &&
+    entry.items.some((item) =>
+      normalizeHref(item.href).startsWith("/transform-examples/"),
+    ),
+);
 ---
 
-<nav
-  data-slot="navigation-list"
-  class="flex flex-col gap-4 p-2.5 pb-20"
-  aria-label="Documentation Navigation"
->
-  {
-    sidebar.map((entry, topIdx) => {
-      if (entry.type === "link") {
-        const hue = ICON_HUES[topIdx % ICON_HUES.length];
-        const glyph = GLYPHS[topIdx % GLYPHS.length];
-        return (
-          <div class="m3e-nav-group-items">
-            <a
-              href={entry.href}
-              aria-current={entry.isCurrent ? "page" : undefined}
-              data-active={String(entry.isCurrent)}
-              data-slot="navigation-list-item"
-              class="m3e-nav-item"
-              {...entry.attrs}
-            >
-              <span class:list={["m3e-cookie-badge text-xs font-bold", hue]} aria-hidden="true">
-                {glyph}
-              </span>
-              <span class="truncate text-sm leading-5 font-medium">{entry.label}</span>
-            </a>
-          </div>
-        );
-      }
-
-      const directLinks = entry.entries.filter((e) => e.type === "link");
-      const subGroups = entry.entries.filter((e) => e.type === "group");
-      const groupHue = ICON_HUES[hashIndex(entry.label, ICON_HUES.length)];
-
-      return (
-        <section data-slot="navigation-list-group" class="flex flex-col gap-1">
-          <h2 class="text-primary m-0 px-3.5 py-1.5 text-xs font-semibold tracking-wide">
-            {entry.label}
-          </h2>
-
-          {directLinks.length > 0 && (
-            <div class="m3e-nav-group-items">
-              {directLinks.map((item) => {
-                if (item.type !== "link") return null;
-                const itemHue = ICON_HUES[hashIndex(item.href, ICON_HUES.length)];
-                const glyph = GLYPHS[hashIndex(item.label, GLYPHS.length)];
-                return (
-                  <a
-                    href={item.href}
-                    aria-current={item.isCurrent ? "page" : undefined}
-                    data-active={String(item.isCurrent)}
-                    data-slot="navigation-list-item"
-                    class="m3e-nav-item"
-                    {...item.attrs}
-                  >
-                    <span
-                      class:list={["m3e-cookie-badge text-xs font-bold", itemHue]}
-                      aria-hidden="true"
-                    >
-                      {glyph}
-                    </span>
-                    <span class="truncate text-sm leading-5">{item.label}</span>
-                  </a>
-                );
-              })}
-            </div>
-          )}
-
-          {subGroups.map((sub) => {
-            if (sub.type !== "group") return null;
-            const open = !sub.collapsed || hasCurrentChild(sub);
-            return (
-              <details
-                open={open}
-                class="bg-surface-container-low dark:bg-surface-container mt-1 rounded-2xl p-1.5"
-              >
-                <summary class="text-on-surface-variant hover:text-on-surface cursor-pointer px-3 py-1.5 text-xs font-semibold select-none">
-                  {sub.label}
-                </summary>
-                <div class="m3e-nav-group-items mt-1">
-                  {sub.entries.map((leaf) => {
-                    if (leaf.type !== "link") return null;
-                    return (
-                      <a
-                        href={leaf.href}
-                        aria-current={leaf.isCurrent ? "page" : undefined}
-                        data-active={String(leaf.isCurrent)}
-                        data-slot="navigation-list-item"
-                        class="m3e-nav-item min-h-11 py-1.5"
-                        {...leaf.attrs}
-                      >
-                        <span
-                          class:list={["m3e-cookie-badge size-6 text-[11px] font-bold", groupHue]}
-                          aria-hidden="true"
-                        >
-                          ⚡
-                        </span>
-                        <span class="truncate text-xs leading-4">{leaf.label}</span>
-                      </a>
-                    );
-                  })}
-                </div>
-              </details>
-            );
-          })}
-        </section>
-      );
-    })
-  }
-</nav>
+<SidebarNav
+  client:load
+  transition:persist
+  entries={globalEntries}
+  transformEntries={transformEntries}
+  isTransformExamples={isTransformExamples}
+  locale={locale}
+  label={isZh ? "文档导航" : "Documentation Navigation"}
+/>
 
 <div class="lg:hidden">
   <MobileMenuFooter />

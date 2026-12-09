@@ -1,0 +1,5 @@
+label: "Transform Examples"
+order: 3.5
+subtitle: "DNS, routing, chaining, and rule overlays"
+icon: "conversion-path"
+color: "cyan"

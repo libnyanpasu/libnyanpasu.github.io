@@ -2,16 +2,26 @@
 import { icons } from "@iconify-json/logos";
 import { icons as flatColorIcons } from "@iconify-json/flat-color-icons";
 import { icons as lucideIcons } from "@iconify-json/lucide";
+import { icons as materialSymbolsIcons } from "@iconify-json/material-symbols";
 import { getIconData, iconToSVG, replaceIDs } from "@iconify/utils";
 
 interface Props {
-  name: `logos:${string}` | `flat-color-icons:${string}` | `lucide:${string}`;
+  name:
+    | `logos:${string}`
+    | `flat-color-icons:${string}`
+    | `lucide:${string}`
+    | `material-symbols:${string}`;
   class?: string;
 }
 
 const { name, class: className } = Astro.props;
 const [prefix, iconName] = name.split(":");
-const collections = { logos: icons, "flat-color-icons": flatColorIcons, lucide: lucideIcons };
+const collections = {
+  logos: icons,
+  "flat-color-icons": flatColorIcons,
+  lucide: lucideIcons,
+  "material-symbols": materialSymbolsIcons,
+};
 const data = getIconData(collections[prefix as keyof typeof collections], iconName);
 if (!data) throw new Error(`Unknown Iconify icon: ${name}`);
 const svg = iconToSVG(data, { height: "1em", width: "1em" });

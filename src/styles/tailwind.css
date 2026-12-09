@@ -117,6 +117,13 @@
 }
 
 @layer components {
+  button:has(> [data-slot="segmented-button-item-state-layer"]) {
+    appearance: none;
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+  }
+
   svg.logo-colorized #element {
     fill: var(--color-primary);
   }

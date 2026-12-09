@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import type { AstroUserConfig } from "astro";
+import { fileURLToPath } from "node:url";
 import starlight from "@astrojs/starlight";
 import react from "@astrojs/react";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
@@ -14,6 +15,23 @@ export default defineConfig({
   site: "https://libnyanpasu.github.io",
   output: "static",
   redirects: {
+    "/features/chains/custom-routing": "/transform-examples/custom-routing/",
+    "/zh-cn/features/chains/custom-routing": "/zh-cn/transform-examples/custom-routing/",
+    "/features/chains/dialer-proxy-chain": "/transform-examples/dialer-proxy-chain/",
+    "/zh-cn/features/chains/dialer-proxy-chain": "/zh-cn/transform-examples/dialer-proxy-chain/",
+    "/features/chains/dns": "/transform-examples/dns/",
+    "/zh-cn/features/chains/dns": "/zh-cn/transform-examples/dns/",
+    "/features/chains/loyalsoldier-rules": "/transform-examples/loyalsoldier-rules/",
+    "/zh-cn/features/chains/loyalsoldier-rules": "/zh-cn/transform-examples/loyalsoldier-rules/",
+    "/features/chains/mihomo-tailscale": "/transform-examples/mihomo-tailscale/",
+    "/zh-cn/features/chains/mihomo-tailscale": "/zh-cn/transform-examples/mihomo-tailscale/",
+    "/features/chains/multi-sub-prefix": "/transform-examples/multi-sub-prefix/",
+    "/zh-cn/features/chains/multi-sub-prefix": "/zh-cn/transform-examples/multi-sub-prefix/",
+    "/features/chains/node-filter-and-groups": "/transform-examples/node-filter-and-groups/",
+    "/zh-cn/features/chains/node-filter-and-groups":
+      "/zh-cn/transform-examples/node-filter-and-groups/",
+    "/features/chains/proxy-group-icons": "/transform-examples/proxy-group-icons/",
+    "/zh-cn/features/chains/proxy-group-icons": "/zh-cn/transform-examples/proxy-group-icons/",
     "/tutorial/install": "/getting-started/install/",
     "/zh-cn/tutorial/install": "/zh-cn/getting-started/install/",
     "/tutorial/first-connection": "/getting-started/first-connection/",
@@ -24,14 +42,14 @@ export default defineConfig({
     "/zh-cn/tutorial/system-proxy-tun": "/zh-cn/networking/system-proxy-tun/",
     "/tutorial/proxy-chain": "/features/proxy-chain/",
     "/zh-cn/tutorial/proxy-chain": "/zh-cn/features/proxy-chain/",
-    "/tutorial/chains/dns": "/features/chains/dns/",
-    "/zh-cn/tutorial/chains/dns": "/zh-cn/features/chains/dns/",
-    "/tutorial/chains/loyalsoldier-rules": "/features/chains/loyalsoldier-rules/",
-    "/zh-cn/tutorial/chains/loyalsoldier-rules": "/zh-cn/features/chains/loyalsoldier-rules/",
-    "/tutorial/chains/mihomo-tailscale": "/features/chains/mihomo-tailscale/",
-    "/zh-cn/tutorial/chains/mihomo-tailscale": "/zh-cn/features/chains/mihomo-tailscale/",
-    "/tutorial/chains/proxy-group-icons": "/features/chains/proxy-group-icons/",
-    "/zh-cn/tutorial/chains/proxy-group-icons": "/zh-cn/features/chains/proxy-group-icons/",
+    "/tutorial/chains/dns": "/transform-examples/dns/",
+    "/zh-cn/tutorial/chains/dns": "/zh-cn/transform-examples/dns/",
+    "/tutorial/chains/loyalsoldier-rules": "/transform-examples/loyalsoldier-rules/",
+    "/zh-cn/tutorial/chains/loyalsoldier-rules": "/zh-cn/transform-examples/loyalsoldier-rules/",
+    "/tutorial/chains/mihomo-tailscale": "/transform-examples/mihomo-tailscale/",
+    "/zh-cn/tutorial/chains/mihomo-tailscale": "/zh-cn/transform-examples/mihomo-tailscale/",
+    "/tutorial/chains/proxy-group-icons": "/transform-examples/proxy-group-icons/",
+    "/zh-cn/tutorial/chains/proxy-group-icons": "/zh-cn/transform-examples/proxy-group-icons/",
     "/tutorial/dashboard-and-traffic": "/features/connections-rules-traffic/",
     "/zh-cn/tutorial/dashboard-and-traffic": "/zh-cn/features/connections-rules-traffic/",
     "/tutorial/troubleshooting": "/troubleshooting/symptom-guide/",
@@ -44,15 +62,15 @@ export default defineConfig({
     "/zh-cn/tutorial/pipeline-and-debugging": "/zh-cn/features/pipeline-and-debugging/",
     "/tutorial/transform-engines": "/features/transform-engines/",
     "/zh-cn/tutorial/transform-engines": "/zh-cn/features/transform-engines/",
-    "/tutorial/chains/custom-routing": "/features/chains/custom-routing/",
-    "/zh-cn/tutorial/chains/custom-routing": "/zh-cn/features/chains/custom-routing/",
-    "/tutorial/chains/dialer-proxy-chain": "/features/chains/dialer-proxy-chain/",
-    "/zh-cn/tutorial/chains/dialer-proxy-chain": "/zh-cn/features/chains/dialer-proxy-chain/",
-    "/tutorial/chains/multi-sub-prefix": "/features/chains/multi-sub-prefix/",
-    "/zh-cn/tutorial/chains/multi-sub-prefix": "/zh-cn/features/chains/multi-sub-prefix/",
-    "/tutorial/chains/node-filter-and-groups": "/features/chains/node-filter-and-groups/",
+    "/tutorial/chains/custom-routing": "/transform-examples/custom-routing/",
+    "/zh-cn/tutorial/chains/custom-routing": "/zh-cn/transform-examples/custom-routing/",
+    "/tutorial/chains/dialer-proxy-chain": "/transform-examples/dialer-proxy-chain/",
+    "/zh-cn/tutorial/chains/dialer-proxy-chain": "/zh-cn/transform-examples/dialer-proxy-chain/",
+    "/tutorial/chains/multi-sub-prefix": "/transform-examples/multi-sub-prefix/",
+    "/zh-cn/tutorial/chains/multi-sub-prefix": "/zh-cn/transform-examples/multi-sub-prefix/",
+    "/tutorial/chains/node-filter-and-groups": "/transform-examples/node-filter-and-groups/",
     "/zh-cn/tutorial/chains/node-filter-and-groups":
-      "/zh-cn/features/chains/node-filter-and-groups/",
+      "/zh-cn/transform-examples/node-filter-and-groups/",
     "/others/faq": "/troubleshooting/faq/",
     "/zh-cn/others/faq": "/zh-cn/troubleshooting/faq/",
     "/others/field": "/networking/field-reference/",
@@ -115,10 +133,25 @@ export default defineConfig({
     shikiConfig: { theme: "github-dark" },
   },
   vite: {
+    ssr: {
+      noExternal: ["@material/material-color-utilities"],
+    },
     resolve: {
-      alias: {
-        "@/*": "./src/*",
-      },
+      alias: [
+        { find: "@/*", replacement: "./src/*" },
+        {
+          find: /^@astrojs\/starlight\/components$/,
+          replacement: fileURLToPath(
+            new URL("./src/components/overrides/starlight-components.ts", import.meta.url),
+          ),
+        },
+        {
+          find: /^\.\/user-components\/Badge\.astro$/,
+          replacement: fileURLToPath(
+            new URL("./src/components/overrides/badge.astro", import.meta.url),
+          ),
+        },
+      ],
       dedupe: ["react", "react-dom"],
     },
     plugins: [

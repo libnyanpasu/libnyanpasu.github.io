@@ -1,8 +1,7 @@
 ---
 import DefaultToc from "@astrojs/starlight/components/TableOfContents.astro";
 
-const { toc, locale } = Astro.locals.starlightRoute;
-const isZh = locale === "zh-cn";
+const { toc } = Astro.locals.starlightRoute;
 ---
 
 {
@@ -11,14 +10,6 @@ const isZh = locale === "zh-cn";
       data-slot="m3e-toc-card"
       class="bg-surface-container-lowest dark:bg-surface-container rounded-extra-large p-4"
     >
-      <div class="mb-2 flex items-center justify-between gap-2">
-        <span class="text-primary text-xs font-semibold tracking-wider uppercase">
-          {isZh ? "本页目录" : "On this page"}
-        </span>
-        <span class="bg-surface-container-highest text-on-surface-variant rounded-full px-2 py-0.5 font-mono text-[10px]">
-          TOC
-        </span>
-      </div>
       <DefaultToc />
     </div>
   )

@@ -9,7 +9,6 @@ import catalogJson from "@/data/downloads.generated.json";
 import HomeHeader from "../home/home-header";
 import HomeHeaderControls from "../home/home-header-controls.astro";
 import DownloadPanel from "./download-panel";
-import PageMotion from "../page-motion.astro";
 import "@/styles/tailwind.css";
 import "../home/home-page/base.css";
 import "./download-page.css";
@@ -45,7 +44,6 @@ const navItems = [
 <!doctype html>
 <html lang={locale}>
   <head>
-    <PageMotion />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={m.download_meta_description(undefined, opts)} />

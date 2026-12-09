@@ -32,6 +32,38 @@ interface SidebarMetadata {
   label?: string;
   order?: number;
   collapsed?: boolean;
+  subtitle?: string;
+  icon?: string;
+  color?: string;
+  promote?: boolean;
+}
+
+interface PageMeta {
+  order?: number;
+  label?: string;
+  subtitle?: string;
+  icon?: string;
+  color?: string;
+}
+
+function unquote(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim();
+  const quoted = trimmed.match(/^["'](.*)["']$/);
+  return (quoted?.[1] ?? trimmed) || undefined;
+}
+
+function readSidebarBlock(source: string): Record<string, string> {
+  const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+  const block = frontmatter?.match(/^sidebar:\s*\r?\n((?:[ \t]+.*(?:\r?\n|$))*)/m)?.[1];
+  if (!block) return {};
+
+  const values: Record<string, string> = {};
+  for (const line of block.split(/\r?\n/)) {
+    const match = line.match(/^\s+([A-Za-z][\w-]*):\s*(.+?)\s*$/);
+    if (match) values[match[1]] = match[2];
+  }
+  return values;
 }
 
 function readDirMetadata(relDir: string): SidebarMetadata {
@@ -45,15 +77,47 @@ function readDirMetadata(relDir: string): SidebarMetadata {
     label: source.match(/^label:\s*["']?(.+?)["']?\s*$/m)?.[1],
     order: order === undefined ? undefined : Number(order),
     collapsed: /^collapsed:\s*true\s*$/m.test(source),
+    subtitle: unquote(source.match(/^subtitle:\s*(.+?)\s*$/m)?.[1]),
+    icon: unquote(source.match(/^icon:\s*(.+?)\s*$/m)?.[1]),
+    color: unquote(source.match(/^color:\s*(.+?)\s*$/m)?.[1]),
+    promote: !/^promote:\s*false\s*$/m.test(source),
   };
 }
 
-function readPageOrder(pagePath: string): number | undefined {
+function readPageMeta(pagePath: string): PageMeta {
+  if (!existsSync(pagePath)) return {};
   const source = readFileSync(pagePath, "utf-8");
-  const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/m)?.[1];
-  const sidebar = frontmatter?.match(/^sidebar:\s*\r?\n((?:[ \t]+.*(?:\r?\n|$))*)/m)?.[1];
-  const order = sidebar?.match(/^\s+order:\s*(-?\d+(?:\.\d+)?)\s*$/m)?.[1];
-  return order === undefined ? undefined : Number(order);
+  const sidebar = readSidebarBlock(source);
+  const order = sidebar.order;
+
+  return {
+    order: order === undefined ? undefined : Number(order),
+    label: unquote(sidebar.label),
+    subtitle: unquote(sidebar.subtitle),
+    icon: unquote(sidebar.icon),
+    color: unquote(sidebar.color),
+  };
+}
+
+interface GroupGateMeta {
+  en: SidebarMetadata;
+  zh: SidebarMetadata;
+}
+
+const groupGateMeta = new WeakMap<object, GroupGateMeta>();
+
+function pageAttrs(en: PageMeta, zh: PageMeta): Record<string, string> | undefined {
+  const attrs: Record<string, string> = {};
+  if (en.subtitle) attrs["data-nyan-subtitle"] = en.subtitle;
+  if (zh.subtitle) attrs["data-nyan-subtitle-zh"] = zh.subtitle;
+
+  const icon = en.icon ?? zh.icon;
+  if (icon) attrs["data-nyan-icon"] = icon;
+
+  const color = en.color ?? zh.color;
+  if (color) attrs["data-nyan-color"] = color;
+
+  return Object.keys(attrs).length > 0 ? attrs : undefined;
 }
 
 function humanizeDirectoryName(name: string): string {
@@ -64,6 +128,132 @@ function humanizeDirectoryName(name: string): string {
 interface ReadmeMeta {
   title?: string;
   order?: number;
+}
+
+interface ChainSidebarMeta {
+  label: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+}
+
+const CHAIN_SIDEBAR: Record<string, { en: ChainSidebarMeta; zh: ChainSidebarMeta }> = {
+  "custom-routing": {
+    en: {
+      label: "Custom Routing",
+      subtitle: "Apps, AI groups, and anti-PCDN split routing",
+      icon: "route",
+      color: "blue",
+    },
+    zh: {
+      label: "自定义分流",
+      subtitle: "桌面进程、AI 专组与防 PCDN",
+      icon: "route",
+      color: "blue",
+    },
+  },
+  "dialer-proxy-chain": {
+    en: {
+      label: "Proxy Chaining",
+      subtitle: "Airport transit with a residential landing IP",
+      icon: "link",
+      color: "purple",
+    },
+    zh: {
+      label: "链式代理",
+      subtitle: "机场前置与静态住宅落地",
+      icon: "link",
+      color: "purple",
+    },
+  },
+  dns: {
+    en: {
+      label: "DNS",
+      subtitle: "Fake-IP, DoH, and leak protection",
+      icon: "dns",
+      color: "cyan",
+    },
+    zh: {
+      label: "DNS",
+      subtitle: "Fake-IP、DoH 与防泄漏",
+      icon: "dns",
+      color: "cyan",
+    },
+  },
+  "loyalsoldier-rules": {
+    en: {
+      label: "Rule Sets",
+      subtitle: "Loyalsoldier remote rule overlays",
+      icon: "policy",
+      color: "green",
+    },
+    zh: {
+      label: "规则集",
+      subtitle: "Loyalsoldier 远程规则覆写",
+      icon: "policy",
+      color: "green",
+    },
+  },
+  "mihomo-tailscale": {
+    en: {
+      label: "Tailscale",
+      subtitle: "Native mesh networking with Mihomo",
+      icon: "vpn",
+      color: "orange",
+    },
+    zh: {
+      label: "Tailscale",
+      subtitle: "Mihomo 原生组网与内网路由",
+      icon: "vpn",
+      color: "orange",
+    },
+  },
+  "multi-sub-prefix": {
+    en: {
+      label: "Subscription Prefix",
+      subtitle: "Merge subscriptions and deduplicate names",
+      icon: "merge",
+      color: "pink",
+    },
+    zh: {
+      label: "订阅前缀",
+      subtitle: "多订阅加前缀与重名去重",
+      icon: "merge",
+      color: "pink",
+    },
+  },
+  "node-filter-and-groups": {
+    en: {
+      label: "Node Filters",
+      subtitle: "Clean nodes and build automatic groups",
+      icon: "filter",
+      color: "yellow",
+    },
+    zh: {
+      label: "节点过滤",
+      subtitle: "节点清洗与自动地区分组",
+      icon: "filter",
+      color: "yellow",
+    },
+  },
+  "proxy-group-icons": {
+    en: {
+      label: "Group Icons",
+      subtitle: "Regex-matched icon sets for proxy groups",
+      icon: "palette",
+      color: "red",
+    },
+    zh: {
+      label: "策略组图标",
+      subtitle: "正则匹配策略组图标",
+      icon: "palette",
+      color: "red",
+    },
+  },
+};
+
+function yamlString(value: string): string {
+  return `"${value.replace(/"/g, '\\"')}"`;
 }
 
 /**
@@ -96,8 +286,8 @@ function readReadmeMeta(readmePath: string): ReadmeMeta {
  * Synchronize auto-generated .mdx pages for each chain example in `chains/`.
  */
 function syncChainExamplePages() {
-  const enDir = join(DOCS_ROOT, "features", "chains");
-  const zhDir = join(DOCS_ROOT, "zh-cn", "features", "chains");
+  const enDir = join(DOCS_ROOT, "transform-examples");
+  const zhDir = join(DOCS_ROOT, "zh-cn", "transform-examples");
 
   mkdirSync(enDir, { recursive: true });
   mkdirSync(zhDir, { recursive: true });
@@ -120,14 +310,26 @@ function syncChainExamplePages() {
     const enMeta = readReadmeMeta(join(CHAINS_ROOT, name, "readme.md"));
     const zhMeta = readReadmeMeta(join(CHAINS_ROOT, name, "readme.zh-cn.md"));
     const order = enMeta.order ?? zhMeta.order;
-    const orderLines = order !== undefined ? ["sidebar:", `  order: ${order}`] : [];
+    const sidebarMeta = CHAIN_SIDEBAR[name];
+
+    const sidebarLines = (meta: ChainSidebarMeta | undefined) => {
+      const lines = ["sidebar:"];
+      if (order !== undefined) lines.push(`  order: ${order}`);
+      if (meta) {
+        lines.push(`  label: ${yamlString(meta.label)}`);
+        lines.push(`  subtitle: ${yamlString(meta.subtitle)}`);
+        lines.push(`  icon: ${meta.icon}`);
+        lines.push(`  color: ${meta.color}`);
+      }
+      return lines;
+    };
 
     // English
     const enTitle = enMeta.title ?? name;
     const enContent = [
       "---",
-      `title: "${enTitle.replace(/"/g, '\\"')}"`,
-      ...orderLines,
+      `title: ${yamlString(enTitle)}`,
+      ...sidebarLines(sidebarMeta?.en),
       "---",
       "",
       'import ChainExamplePage from "@/components/docs/chain-example-page.astro";',
@@ -142,7 +344,7 @@ function syncChainExamplePages() {
     const zhContent = [
       "---",
       `title: "${zhTitle.replace(/"/g, '\\"')}"`,
-      ...orderLines,
+      ...sidebarLines(sidebarMeta?.zh ?? sidebarMeta?.en),
       "---",
       "",
       'import ChainExamplePage from "@/components/docs/chain-example-page.astro";',
@@ -170,6 +372,89 @@ function syncChainExamplePages() {
 // Generate .mdx stubs before the sidebar is built
 syncChainExamplePages();
 
+type SidebarGroupItem = Extract<StarlightSidebarItem, { items: unknown[] }>;
+
+function isGroupItem(item: StarlightSidebarItem): item is SidebarGroupItem {
+  return typeof item === "object" && item !== null && "items" in item;
+}
+
+function isSlugItem(
+  item: StarlightSidebarItem,
+): item is Extract<StarlightSidebarItem, { slug: string }> {
+  return typeof item === "object" && item !== null && "slug" in item;
+}
+
+function firstSlug(items: StarlightSidebarItem[]): string | undefined {
+  for (const item of items) {
+    if (isSlugItem(item)) return item.slug;
+    if (isGroupItem(item)) {
+      const nested = firstSlug(item.items);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
+
+function countLinks(items: StarlightSidebarItem[]): number {
+  return items.reduce((total, item) => total + (isGroupItem(item) ? countLinks(item.items) : 1), 0);
+}
+
+function makeGateway(group: SidebarGroupItem): StarlightSidebarItem | undefined {
+  const slug = firstSlug(group.items);
+  if (!slug) return undefined;
+
+  const meta = groupGateMeta.get(group);
+  const count = countLinks(group.items);
+  const attrs: Record<string, string> = {
+    "data-nyan-subtitle": meta?.en.subtitle ?? `${count} examples in this section`,
+    "data-nyan-subtitle-zh": meta?.zh.subtitle ?? meta?.en.subtitle ?? `本组共 ${count} 个示例`,
+    "data-nyan-icon": meta?.en.icon ?? meta?.zh.icon ?? "conversion-path",
+    "data-nyan-color": meta?.en.color ?? meta?.zh.color ?? "cyan",
+  };
+
+  return {
+    slug,
+    label: group.label,
+    translations: group.translations,
+    attrs,
+  };
+}
+
+/**
+ * The gallery-style sidebar cannot nest collapsible groups. Folders that
+ * contain subfolders are promoted to their own top-level section, and the
+ * parent section keeps one entry pointing at the promoted section's first page.
+ */
+function hoistNestedGroups(items: StarlightSidebarItem[]): StarlightSidebarItem[] {
+  const promoted: StarlightSidebarItem[] = [];
+
+  const visit = (list: StarlightSidebarItem[]): StarlightSidebarItem[] =>
+    list.map((item) => {
+      if (!isGroupItem(item)) return item;
+
+      const direct: StarlightSidebarItem[] = [];
+      for (const child of item.items) {
+        if (isGroupItem(child)) {
+          const gateway = makeGateway(child);
+          const childMeta = groupGateMeta.get(child);
+          const shouldPromote = childMeta?.en.promote !== false && childMeta?.zh.promote !== false;
+
+          if (shouldPromote) {
+            promoted.push({ ...child, items: visit(child.items) });
+          }
+          if (gateway) direct.push(gateway);
+        } else {
+          direct.push(child);
+        }
+      }
+
+      return { ...item, items: direct };
+    });
+
+  const topLevel = visit(items);
+  return [...promoted, ...topLevel];
+}
+
 /** Build the complete sidebar recursively from the docs directory. */
 function buildDirItems(dir: string): StarlightSidebarItem[] {
   const absPath = join(DOCS_ROOT, dir);
@@ -186,17 +471,19 @@ function buildDirItems(dir: string): StarlightSidebarItem[] {
 
         const metadata = readDirMetadata(relDir);
         const localizedMetadata = readDirMetadata(`zh-cn/${relDir}`);
+        const groupItem: SidebarGroupItem = {
+          label: metadata.label ?? humanizeDirectoryName(entry.name),
+          ...(localizedMetadata.label
+            ? { translations: { "zh-CN": localizedMetadata.label } }
+            : {}),
+          collapsed: metadata.collapsed || localizedMetadata.collapsed,
+          items,
+        };
+        groupGateMeta.set(groupItem, { en: metadata, zh: localizedMetadata });
 
         return [
           {
-            item: {
-              label: metadata.label ?? humanizeDirectoryName(entry.name),
-              ...(localizedMetadata.label
-                ? { translations: { "zh-CN": localizedMetadata.label } }
-                : {}),
-              collapsed: metadata.collapsed || localizedMetadata.collapsed,
-              items,
-            },
+            item: groupItem,
             order: metadata.order ?? DEFAULT_ORDER,
             key: relDir,
           },
@@ -206,11 +493,17 @@ function buildDirItems(dir: string): StarlightSidebarItem[] {
       if (!DOC_EXTS.has(extname(entry.name))) return [];
 
       const name = entry.name.replace(/\.mdx?$/, "");
+      if (dir === "" && name === "index") return [];
       const slug = dir ? `${dir}/${name}` : name;
+      const meta = readPageMeta(fullPath);
+      const zhPath = join(DOCS_ROOT, "zh-cn", dir, entry.name);
+      const attrs = pageAttrs(meta, readPageMeta(zhPath));
+      const item: StarlightSidebarItem = { slug, ...(attrs ? { attrs } : {}) };
+
       return [
         {
-          item: { slug },
-          order: readPageOrder(fullPath) ?? DEFAULT_ORDER,
+          item,
+          order: meta.order ?? DEFAULT_ORDER,
           key: slug,
         },
       ];
@@ -221,4 +514,4 @@ function buildDirItems(dir: string): StarlightSidebarItem[] {
     .map(({ item }) => item);
 }
 
-export const sidebar: StarlightSidebarItem[] = buildDirItems("");
+export const sidebar: StarlightSidebarItem[] = hoistNestedGroups(buildDirItems(""));

@@ -4,7 +4,7 @@ sidebar:
   order: 1
 ---
 
-import { Badge, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
 <Badge text="Windows · x64 / ARM64" />
 <Badge text="macOS · Intel / Apple 芯片" />
@@ -305,3 +305,12 @@ yay -Syu clash-nyanpasu-git
 AUR 配方由社区单独维护，可能使用系统内核包，与官方发布包的内核捆绑方式不同。当前 <code>clash-nyanpasu-bin</code> 配方将 Mihomo 列为依赖，并将 Clash Rust 列为可选依赖。请查看所选包的依赖列表，并参阅[内核选择与兼容性](../../networking/cores-and-runtime)了解应用支持的内核。
 
 :::
+
+
+## 应用内更新、发布频道与下载镜像源
+
+在支持应用内更新的桌面安装包（Windows 标准安装程序、macOS DMG 与 Linux AppImage）中，可前往 **设置 → 关于 → 更新** 管理版本升级：
+
+- **发布频道**：可在 **稳定版**（推荐日常使用）、**测试版**（候选发布版本）与 **每夜版**（滚动构建测试版；每夜构建版固定在该通道）之间选择。
+- **更新包下载源**：支持勾选并拖拽调整 **Nyanpasu 镜像**、**GitHub Releases**、**GHFast 镜像** 与 **SourceForge 镜像** 的优先级（至少保留一个）。当首选源下载超时或验签失败时，应用会按列表顺序自动回退到下一个镜像源。
+- **升级前自动备份**：执行版本升级或数据结构迁移前，Nyanpasu 会自动创建升级前快照（在 **设置 → Nyanpasu → 存储** 中默认保留最近 3 份升级前备份）。

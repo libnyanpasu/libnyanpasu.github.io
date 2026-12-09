@@ -4,7 +4,7 @@ sidebar:
   order: 1
 ---
 
-import { Badge, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
 <Badge text="Windows · x64 / ARM64" />
 <Badge text="macOS · Intel / Apple silicon" />
@@ -306,3 +306,12 @@ yay -Syu clash-nyanpasu-git
 AUR recipes are maintained separately from the official release bundles and can use system core packages. The current <code>clash-nyanpasu-bin</code> recipe lists Mihomo as a dependency and Clash Rust as optional. Check the dependency list for the package you choose, then see [Core selection and compatibility](../../networking/cores-and-runtime) for the app's core options.
 
 :::
+
+
+## In-app updates, channels, and download mirrors
+
+On supported desktop installations (standard Windows installer, macOS DMG, and Linux AppImage), open **Settings → About → Updates** to manage application updates:
+
+- **Release Channel**: Switch between **Stable** (recommended for daily use), **Beta** (release candidates), and **Nightly** (rolling test builds; Nightly installations stay on the Nightly channel).
+- **Update Package Download Sources**: Choose and drag to reorder **Nyanpasu Mirror**, **GitHub Releases**, **GHFast Mirror**, and **SourceForge Mirror**. Keep at least one source enabled; if a download or signature check fails, Nyanpasu automatically tries the next enabled mirror in your priority list.
+- **Automatic Pre-upgrade Backups**: Before applying an upgrade or data migration, Nyanpasu saves a pre-upgrade snapshot automatically (retaining the latest 3 pre-upgrade backups under **Settings → Nyanpasu → Storage**).

@@ -1,0 +1,46 @@
+---
+title: "Multi-Source Logs and Event Logbook"
+description: "Filter Core, Application, and Service logs by level, time window, and target, inspect Meow event logbooks, and tune log rotation and compression."
+sidebar:
+  order: 5
+---
+
+import { Aside, Badge } from "@astrojs/starlight/components";
+
+Unlike single-stream Clash clients that only display recent core console lines in memory, Clash Nyanpasu 2.0 provides unified, persistent log indexing across all three runtime components under **Logs**:
+
+| Log source | What it records | When to check it |
+| :--- | :--- | :--- |
+| **Core (`内核`)** | Outbound dialing errors (`EOF`, TLS handshake timeouts), DNS cache hits/queries, Sniffer host extraction, rule matches, and provider pull errors. | Websites fail to load, nodes time out, or rules behave unexpectedly. |
+| **App (`应用程序`)** | Desktop UI lifecycle, subscription sync runs, profile transform compilation, settings commits, and local RPC/HTTP server events. | A subscription fails to import, hotkeys fail to register, or a setting warns of degradation. |
+| **Service (`服务`)** | Elevated `nyanpasu-service` daemon lifecycle, core process spawning under `SYSTEM`/`root`, and Linux transparent proxy nftables/iproute setup. | **Service Mode** falls back to local execution, TUN lacks privileges, or transparent proxy fails to apply. |
+
+<Aside type="note" title="Service log availability">
+  Querying **Service** logs requires an up-to-date installed system service. If the page prompts that the current service version does not support log queries, update the service under **Settings → System → Service & Startup**.
+</Aside>
+
+## Search, filter, and inspect raw JSON
+
+The **Logs** toolbar and sidebar give you structured query controls over live and historical log files:
+
+- **Log Level Rail**: Filter instantly by `All Levels`, `Trace`, `Debug`, `Info`, `Warning`, `Error`, or `Fatal`.
+- **Time Window & Exact Target**: Narrow large log files using **Start time** and **End time** (in local time), literal message substring search, or exact internal **Target** module matching.
+- **File Rotation Selector**: Switch between **Current file (follows rotation)** and archived historical log files, or click **Load older records** when searching back in time.
+- **Pause & Resume Live Follow**: Scrolling up pauses auto-scroll so lines do not jump away while you read; click **Resume live follow** to jump back to real-time tailing.
+- **View JSON**: Long log lines show a clean preview in the list—click **View JSON** (or **Copy**) on any entry to inspect its full untruncated payload and structured metadata fields.
+
+## Meow Event Logbook (`事件簿`)
+
+<Badge text="Meow Core Only" variant="note" /> When the active engine is **Meow** or **Meow Alpha**, **Logs** unlocks a dedicated **Logbook** view tailored to Meow's structured event stream, allowing you to filter directly by event category without wading through raw text lines.
+
+## Configure log levels, rotation, and compression
+
+Open **Settings → Nyanpasu → Logs & History** to balance diagnostic detail against disk usage:
+
+- **Application Log Level**: Choose `trace`, `debug`, `info`, `warn`, `error`, or `silent`, along with **Max log files** and **Max single log file size**.
+- **Core Log Level**: Set the verbosity reported by the proxy core (`silent`, `error`, `warning`, `info`, `debug`). Keep daily usage on `info` or `warning`; switch to `debug` temporarily when diagnosing DNS or TLS issues.
+- **Core Log Storage & Compression**:
+  - Adjust **Core log shard size** (rotation threshold) and **Core log max storage** cap.
+  - Enable **Core log compression**: choose **Off**, **Built-in dictionary** (fast Zstandard dictionary tuned for Clash/Mihomo log patterns), or **Trained from logs** (builds a custom compression dictionary from your own log shards to shrink storage footprint dramatically).
+
+When reporting a bug on GitHub, use **Help → Collect Logs** from the top menu bar and scrub any private domains, IPs, tokens, or subscription URLs before uploading (see [Symptom-Based Troubleshooting](../../troubleshooting/symptom-guide)).

@@ -1,55 +1,71 @@
 ---
-title: "Dashboard and traffic analysis"
+title: "Dashboard, Connections, Rules, and Traffic Analytics"
+description: "Customize dashboard widgets, audit live and closed connections, trace rule hit rankings, and explore Sankey connection paths and geographic views."
 sidebar:
   order: 4
 ---
 
-import { Aside, Badge } from "@astrojs/starlight/components";
+import { Aside, Steps } from "@astrojs/starlight/components";
 
-The dashboard gives you a configurable runtime overview. Traffic analysis helps answer where traffic came from, which process created it, and how it was routed. <Badge text="Requires collected traffic" variant="note" />
+Clash Nyanpasu 2.0 connects four observability views—**Dashboard**, **Connections**, **Rules**, and **Traffic**—into a unified loop. Whenever an app feels slow, routes to the wrong region, or consumes unexpected bandwidth, you can trace it from high-level charts down to the exact socket and rule in seconds.
 
 ```mermaid
 flowchart LR
-    A[Running core] --> B[Collected connections]
-    B --> C[Time range and scope]
-    C --> D[Process, inbound, host, exit, and route views]
-    D --> E[Inspect a connection or rule]
+    D["Dashboard (At-a-glance widgets)"] --> T["Traffic (Historical rankings, Sankey paths & map)"]
+    T --> R["Rules (Speed, total bytes & hit counts per rule)"]
+    R --> C["Connections (Live/closed sockets, process & chain)"]
+    C -->|Locate Rule| R
 ```
 
-## Arrange dashboard widgets
+## 1. Customizable Dashboard (`概览`)
 
-1. Open **Dashboard** from the main navigation.
-2. Choose **Edit Widgets** from the dashboard action or its context menu.
-3. Open **Add Widgets**, then add the information you want to keep visible.
-4. While editing, drag widgets to rearrange them and resize them where the grid allows.
-5. Finish editing when the dashboard is arranged the way you want.
+The **Dashboard** is a responsive drag-and-drop widget grid tailored to your daily workflow:
 
-Available widgets include traffic totals, active connections, memory, proxy and core shortcuts, subscription usage, recent traffic, and traffic summaries by source, inbound, destination, exit, or rule. Some widgets need a running core and recent traffic before they can show data.
+<Steps>
 
-## Find a traffic source or destination
+1. Open **Dashboard** and choose **Edit Widgets** (from the header action or right-click context menu).
+2. Click **Add Widget** and browse five categories:
+   - **Realtime monitoring**: **Download**, **Upload**, **Connections**, **Memory usage**, and **Active connections** live stream.
+   - **Traffic analytics**: **Recent traffic**, **Process traffic**, **Exit traffic**, **Popular targets**, and **Rule traffic**.
+   - **Quick controls**: **Proxy status** (System Proxy / TUN toggles with vertical or horizontal button layout), **Routing mode** (`Focus card` or `Elastic tiles`), and **Core status** (shows Local vs. Service host, control channel, uptime, and one-click restart).
+   - **Subscriptions & resources**: **Service status & quota** (with animated water-wave progress and expiry/quota warning thresholds), **Profile updates** schedule & run history, and **Proxy and rule providers**.
+   - **Network info**: Public IPv4/IPv6 readout via STUN or opt-in lookup providers.
+3. Drag cards to reorder, pull edges to resize across grid columns, click a card's gear icon to customize time windows or privacy options (such as **Hide names** / **Hide targets** / **Hide addresses** for clean screenshots), then click **Save**.
 
-1. Open **Traffic** from the main navigation.
-2. Start with the overview, then choose **Top processes**, **Top inbounds**, **Top hosts**, **Top exits**, or **Top devices**.
-3. Select an item to focus the report on it. Open **Connection paths** to see how traffic moves between stages, or **Geography** to inspect location summaries.
-4. If you are investigating one connection, continue to **Connections** or **Rules** and compare its destination, selected rule, and proxy route.
+</Steps>
 
-Traffic reports depend on data collected by the running core and on the selected time range, scope, and filters. Reports aggregate traffic into minute- or hour-sized buckets; a sliding time range can include the bucket at its boundary, so it may not represent an exact instant. Profile attribution is recorded when a connection is first observed; a connection that remains open after switching profiles keeps its original attribution. Retention settings can limit the history available to a report.
+## 2. Live and historical Connections (`连接`)
 
-## Filter the report
+Open **Connections** to inspect sockets passing through the running core:
 
-Use **Scope** to show all, active, or closed connections. Choose whether rankings measure **Bytes** or **Connections**, then select a time range: 1 hour, 6 hours, 24 hours, 7 days, 30 days, or all retained data. A range can be unavailable when the configured retention period does not cover it.
+- **Scope Tabs**: Switch between **Active** (live open sockets), **Closed** (historical completed connections stored by traffic history), and **All**.
+- **Outbound Sidebar & Search**: Filter connections by outbound proxy in the left rail, or type in the search bar to match process name, network type (`TCP`/`UDP`), destination host/IP, or proxy chain.
+- **Table vs. Card Views**: Customize visible columns in table view (host, chains, download/upload bytes, live speed, rule, process path, inbound port, source IP, destination IP, duration) or switch to compact card view sorted by live speed or total bytes.
+- **Jump to Rules & Close Sockets**: Open any connection's action menu to **View Details**, **Locate Rule** (jumps directly to the exact line in **Rules** that matched it), **View Rule Usage** in **Traffic**, or **Close Connection** (use the toolbar button to **Close All Connections**).
 
-<Aside type="caution" title="Changing retention deletes older records">
-  In **Settings → Nyanpasu Settings**, shortening **Traffic History Retention** immediately deletes
-  records older than the new limit, and the deletion cannot be undone. Traffic records include
-  visited hostnames.
+<Aside type="tip" title="Missing process names in Connections?">
+  Per-process attribution requires the core's `find-process-mode` (such as `strict` or `always` in Mihomo). Note that traffic arriving from another device on your Wi-Fi via **Allow LAN** originates remotely, so the local OS cannot resolve a process name on your computer for it.
 </Aside>
 
-<Aside type="note" title="Geography is an estimate">
-  Geography uses the address a connection dialed when available and may use local DNS results
-  otherwise. A proxy may resolve the destination differently, and proxy exits are not geolocated.
-  Map routes are schematic connections between regions, not measured network paths; the view draws
-  at most 32 routes.
-</Aside>
+## 3. Active Rules audit (`规则`)
 
-For a live connection check, see [Make your first connection](../../getting-started/first-connection). To change which configuration is active, see [Profiles and subscriptions](../profiles-and-subscriptions).
+The **Rules** page displays every routing rule currently active in the core—and enriches it with live traffic telemetry:
+
+- Search rules by type (`DOMAIN-SUFFIX`, `GEOIP`, `PROCESS-NAME`, `RULE-SET`, `MATCH`), payload, or target outbound group.
+- Filter by outbound group in the sidebar, and sort rules by **Default order**, **Connections**, **Live speed**, or **Total traffic** to immediately spot catch-all `MATCH` fallbacks or heavy bandwidth rules.
+- Click **View these connections** or **View usage** on any rule row to pivot straight into **Connections** or **Traffic**.
+
+## 4. Multi-dimensional Traffic analytics (`流量`)
+
+Open **Traffic** (or **More → Traffic**) to analyze historical usage across time ranges (`Last hour`, `Last 6 hours`, `Last 24 hours`, `Last 7 days`, `Last 30 days`, or `All retained data`), connection scopes (`All`, `Active`, `Closed`), and metrics (`Traffic` bytes vs. `Connections` count):
+
+- **Overview & Rankings**: Compare **Top processes**, **Top devices** (LAN clients), **Top inbounds**, **Top hosts**, **Top exits** (proxy nodes), and **Rules**. Click any row to add it as a global filter chip across all sub-views.
+- **Connection Paths (`连接路径`)**: Visualize multi-stage traffic flow (`Origin → Rule → Policy chain`) as an interactive **Sankey** diagram or **Node cards** graph, adjusting the top-N nodes per layer.
+- **Geography (`地理分布`)**: Summarizes destination countries and regions, explicitly distinguishing **Dialed** IPs (measured by the core) from **Locally resolved** DNS estimates.
+- **Meow Traffic Ledger (`Meow 流量`)**: When running the **Meow** core, a dedicated ledger and session statistics tab displays daily accounting reported directly by Meow.
+
+<Aside type="caution" title="Retention, privacy, and geography caveats">
+  - **Retention & deletion**: Configure **Traffic History Retention** (`1 day`, `7 days`, `30 days`, `90 days`, or `Forever`) under **Settings → Nyanpasu → Logs & History**. Shortening retention permanently deletes older records containing visited hostnames.
+  - **Bucket alignment & profile attribution**: Reports aggregate bytes into minute or hour buckets. Connections remain attributed to the profile active when the connection first opened.
+  - **Map schematic**: Geographic arcs represent destination region estimates (up to 32 routes), not physical undersea cable paths or proxy-server locations.
+</Aside>

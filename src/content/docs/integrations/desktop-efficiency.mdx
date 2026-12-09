@@ -1,0 +1,49 @@
+---
+title: "System Tray, Floating Widget, and Global Shortcuts"
+description: "Customize native or WebView tray menus, per-state tray icons, floating desktop traffic widgets, and global keyboard shortcuts."
+sidebar:
+  order: 1
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Once your profiles and rules are running smoothly, you rarely need to keep the main Clash Nyanpasu window open. Three desktop tools let you monitor speeds and switch modes from anywhere on your screen.
+
+## 1. System Tray customization (`Settings → Nyanpasu → Tray & Windows`)
+
+- **Tray Menu Mode**:
+  - **System Menu**: Uses your operating system's native context menu—instant opening, zero extra memory, and native platform styling.
+  - **WebView Menu**: Opens a compact themed Nyanpasu popup panel with rich proxy-group browsing and live visual indicators.
+- **Left Click & Window Close Behavior**: Choose whether left-clicking the tray icon opens the main window or opens the tray menu (on Linux with **System Menu**, left-click behavior is controlled by your desktop panel), and configure what happens when closing the main window.
+- **Tray Proxy Groups Display**: Show proxy groups at the **Top-level** of the tray menu, nest them under a **Collapsed** submenu, or keep them **Hidden** for a minimal tray.
+- **Status Text**: Optionally display live proxy state text beside the tray icon where supported by your OS bar.
+- **Tray Icon Styles & Custom State Icons**:
+  - Pick from built-in presets: **Minimal cat** (`Cat (automatic)` adapting to light/dark bars, `White cat`, or `Black cat`) or **Mascot** (full illustrated set), complete with live taskbar/menu-bar/panel previews.
+  - Choose **Custom** to drag built-in icons—or upload your own local images—onto each distinct state (**No Proxy**, **System Proxy**, **TUN Mode**, and **Transparent Proxy**) so a single glance at your taskbar tells you which capture layer is active.
+
+<Aside type="note" title="Linux GNOME tray icon extension">
+  Clash Nyanpasu exposes a standard `StatusNotifierItem` tray icon. KDE Plasma, XFCE, Cinnamon, and most Wayland bars display it automatically; vanilla **GNOME Shell** hides tray icons unless you install the **AppIndicator and KStatusNotifierItem Support** GNOME extension.
+</Aside>
+
+## 2. Floating Network Statistic Widget (`Settings → Nyanpasu → Widget`)
+
+Need an always-on-top live speed and status monitor on your desktop?
+
+- Set **Network Statistic Widget** to **Compact** (minimal speed pill) or **Detailed** (richer throughput readout), or **Disabled** to hide it.
+- Configure **Widget Logo**:
+  - Enable **Follow Proxy State** so the floating widget's emblem changes dynamically across **No Proxy**, **System Proxy**, and **TUN Mode** just like your tray icon.
+  - Set **Icon Source** to **Same as tray** or pick a **Separate set** specifically for the desktop widget.
+
+## 3. Global Keyboard Shortcuts (`Settings → Nyanpasu → Keyboard Shortcuts`)
+
+Bind system-wide hotkeys that respond even when Clash Nyanpasu is minimized to the tray:
+
+| Category | Bindable actions |
+| :--- | :--- |
+| **Window** | Toggle application window open or closed |
+| **Routing Mode** | Switch directly to **Rule Mode**, **Global Mode**, or **Direct Mode** |
+| **System Proxy** | **Toggle System Proxy**, **Enable System Proxy**, or **Disable System Proxy** |
+| **TUN Mode** | **Toggle TUN Mode**, **Enable TUN Mode**, or **Disable TUN Mode** |
+| **Transparent Proxy** | **Toggle Transparent Proxy**, **Enable Transparent Proxy**, or **Disable Transparent Proxy** (Linux) |
+
+Click any row, press your desired key combination (avoiding combinations already claimed by your OS or window manager), and confirm no registration warning appears. Note that global shortcuts are only active while Clash Nyanpasu is running in the desktop app.

@@ -1,0 +1,122 @@
+---
+title: "Command-Line (nyanpasu-cli) and AI Agent Skills"
+description: "Inspect and control a running Clash Nyanpasu app from the terminal with nyanpasu-cli, or link built-in AI Agent Skills to Claude Code and Codex."
+sidebar:
+  order: 5
+---
+
+import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+
+Clash Nyanpasu 2.0 ships with **`nyanpasu-cli`** and native **AI Agent Skills** (**Settings → Nyanpasu → Integrations**). Whether you want to switch proxy groups from a shell script, diagnose dropped connections over SSH, or ask an AI coding agent like **Claude Code** or **Codex** why a build failed to reach GitHub, you can query and steer your live Nyanpasu instance safely.
+
+## 1. Enable Local Socket and install `nyanpasu-cli`
+
+`nyanpasu-cli` communicates with one running Clash Nyanpasu app through either a **local user-scoped socket** (default) or **Remote Browser Access HTTPS**:
+
+<Steps>
+
+1. Open **Settings → Nyanpasu → Integrations**.
+2. Turn **On** **Allow command-line connections (`允许命令行连接`)**. Only processes running under your current OS user account can connect to this local socket; AI agents also rely on it.
+3. Verify `nyanpasu-cli` is on your `PATH`:
+   - **Linux DEB/RPM packages & Windows Installer**: Placed on `PATH` automatically (when the PATH option is selected on Windows).
+   - **macOS & Linux AppImage**: Click **Install** under **Command-line tool** in **Integrations** (or copy the displayed shell PATH snippet and reopen your terminal).
+4. Test the connection in your terminal:
+
+   ```bash
+   nyanpasu-cli --json status
+   nyanpasu-cli --json methods
+   ```
+
+</Steps>
+
+## 2. Everyday `nyanpasu-cli` commands
+
+Pass `--json` in scripts and automation for stable machine-readable output (streaming commands emit newline-delimited JSON objects):
+
+<Tabs>
+<TabItem label="Inspect State (Read-only)">
+
+```bash
+# Core status, version, and active routing mode
+nyanpasu-cli --json status
+nyanpasu-cli --json core version
+nyanpasu-cli --json mode get
+
+# Proxy groups, profiles, and capture switches
+nyanpasu-cli --json proxy groups
+nyanpasu-cli --json profile list
+nyanpasu-cli --json sysproxy status
+nyanpasu-cli --json tun status
+
+# Live observability: connections, logs, and traffic
+nyanpasu-cli --json conn list
+nyanpasu-cli --json logs tail --level info --limit 50
+nyanpasu-cli --json traffic
+```
+
+</TabItem>
+<TabItem label="Change State (Mutations)">
+
+```bash
+# Switch a proxy node or run latency tests
+nyanpasu-cli --json proxy select "Proxy" "JP-Tokyo-01"
+nyanpasu-cli --json proxy test "Proxy" --group
+
+# Change routing mode or active profile
+nyanpasu-cli --json mode set rule
+nyanpasu-cli --json profile use <profile-id>
+nyanpasu-cli --json profile update <profile-id>
+
+# Toggle System Proxy or TUN Mode
+nyanpasu-cli --json sysproxy on
+nyanpasu-cli --json tun off
+
+# Drop stale connections or restart the core
+nyanpasu-cli --json conn close --all
+nyanpasu-cli --json core restart
+```
+
+</TabItem>
+<TabItem label="Remote HTTPS Contexts">
+
+To control Nyanpasu over [Remote Browser Access](../remote-access-and-webui), add a named context pinning the server's CA fingerprint and reading the token safely from `NYANPASU_TOKEN` or stdin (never pass tokens as plain CLI flags in shell history!):
+
+```bash
+export NYANPASU_TOKEN="your-access-token"
+nyanpasu-cli context add home-pc https://192.168.1.25:9443 \
+  --fingerprint "<ca-fingerprint-from-ui>" \
+  --token-from-env
+
+nyanpasu-cli --context home-pc --json status
+```
+
+</TabItem>
+</Tabs>
+
+### CLI exit codes reference
+
+| Exit code | Meaning | Recommended action |
+| :--- | :--- | :--- |
+| `0` | Success | Proceed normally. |
+| `1` | Application error returned by Nyanpasu | Inspect the error JSON; do not blindly retry in a loop. |
+| `2` | CLI usage / argument syntax error | Fix command flags or arguments. |
+| `3` | Target unreachable | Start Clash Nyanpasu or turn on **Allow command-line connections** (or HTTP server). |
+| `4` | Unauthenticated or permission scope denied | Token expired/revoked or lacks required scope; check `nyanpasu-cli --json methods`. |
+| `5` | Unsupported method or version mismatch | Update Nyanpasu or `nyanpasu-cli` so both match the same version. |
+| `6` | Committed with runtime degradation | Setting saved, but a side effect (e.g., core restart or OS proxy) reported warnings on `stderr`. |
+
+## 3. Link AI Agent Skills (`Claude Code`, `Codex`, `Agents`) <Badge text="2.0 Feature" variant="success" />
+
+Under **Settings → Nyanpasu → Integrations → AI Agents**, Clash Nyanpasu bundles a pre-authored `nyanpasu-cli` agent skill (`SKILL.md` + command and troubleshooting references) with strict safety guardrails:
+
+- **One-click install from UI**: Click **Install** (or **Repair** if a symlink becomes stale after moving the app) beside detected coding agents on your machine. Symlinked installations stay automatically up to date whenever you upgrade Clash Nyanpasu!
+- **Manual CLI installation**:
+
+  ```bash
+  nyanpasu-cli skill status
+  nyanpasu-cli skill install --agent claude
+  # Also supports: --agent codex | --agent agents
+  ```
+
+- **Built-in agent safety rules**: The bundled skill instructs agents to treat read queries as safe, **always explain and ask your confirmation before running any state-mutating command** (such as switching proxies, restarting the core, or toggling TUN), and **never print raw `profile show` subscription credentials** into chat transcripts.
+- **Meow Core Agent Skill (`meow-cli`)**: When **Meow** or **Meow Alpha** is installed, **Integrations** also provides a one-click prompt to link Meow's native `meow-cli` skill. *(Note: When **Service Mode** is enabled, the core runs under `root` or `SYSTEM`, so user-level `meow-cli` skills cannot attach to it directly—use `nyanpasu-cli` instead.)*

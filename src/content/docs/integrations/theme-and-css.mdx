@@ -1,79 +1,74 @@
 ---
-title: "Custom CSS"
+title: "Material You Themes, Layout Presets, and Custom CSS"
+description: "Personalize Clash Nyanpasu with HCT source colors, seven Material You palette schemes, bundled sidebar CSS presets, and Monaco data-slot Less stylesheets."
 sidebar:
   order: 2
 ---
 
-Custom CSS lets you write CSS or Less directly inside Clash Nyanpasu to customize the application's appearance. The styles are saved locally, applied immediately after saving, and restored automatically after restarting the app.
+import { Aside, Badge } from "@astrojs/starlight/components";
 
-This feature is intended for advanced users who are comfortable with CSS or Less. Clash Nyanpasu does not validate whether your styles may break the layout, so aggressive rules can make parts of the interface misaligned, hidden, or difficult to click.
+Clash Nyanpasu 2.0 is built around **Material Design 3 (Material You)** dynamic color science and exposes first-class layout presets alongside a full Monaco CSS/Less injection engine under **Settings → Nyanpasu → User Interface**.
 
-## Opening The Editor
+## 1. Material You Dynamic Theme Engine
 
-1. Open **Settings -> User Interface**.
-2. Find the **Custom CSS** setting.
-3. Click **Edit**.
-4. Enter or modify CSS or Less in the editor window.
+Every surface, button, indicator, and chart token in Nyanpasu derives harmoniously from a single **Source color**:
 
-The editor uses Monaco's CSS language mode, including basic syntax highlighting, diagnostics, and `data-slot` completion. You can write plain CSS directly, or use Less features such as variables and nesting.
+- **Theme Mode**: Choose **Light**, **Dark**, or **System** (follows your OS light/dark schedule automatically).
+- **Source Color**:
+  - **System accent**: Automatically extracts your operating system's current accent color.
+  - **Presets & HCT Picker**: Pick a curated swatch, enter a **Hex source color**, or dial exact perceptual **Hue**, **Chroma**, and **Tone** sliders while previewing a live mockup before clicking apply.
+- **7 Palette Scheme Styles**: Control how your chosen source color expands across primary, secondary, tertiary, and neutral background surfaces:
+  - **Tonal Spot** *(Default)*: Calm neutral surfaces faithful to your source hue.
+  - **Expressive**: Playful accent hues shifted away from the source color for energetic contrast.
+  - **Vibrant**: Maximum chroma primary accents paired with lively secondary and tertiary tones.
+  - **Fidelity**: Keeps the primary accent as close to your exact source color as possible, even at high chroma.
+  - **Content**: Derives a cohesive palette the way media players sample album artwork.
+  - **Neutral**: Near-grayscale restraint with only a subtle whisper of tint.
+  - **Monochrome**: Pure grayscale tonal steps for maximum editorial clarity.
+- **Typography & File Handling**: Toggle **Use system font** for crisper low-DPI rendering with your OS UI font, and set **File opener** to open profile files in an external code editor when preferred.
 
-## Save, Clear, And Cancel
+## 2. Bundled CSS Layout Presets <Badge text="One-Click Layouts" variant="tip" />
 
-- **Save**: saves the current CSS and applies it immediately.
-- **Clear**: removes saved CSS and restores the default appearance immediately.
-- **Cancel** or closing the window: discards unsaved changes.
+Want to switch the app's navigation bar into a classic left sidebar without writing a single line of CSS? Open **Settings → Nyanpasu → User Interface → Custom CSS** and inspect **Bundled presets**:
 
-Saved CSS persists across sessions. When Clash Nyanpasu starts again, it automatically loads and applies the last saved CSS.
+| Preset name | Effect | Compatibility notes |
+| :--- | :--- | :--- |
+| **Vertical Navbar (`竖向导航栏`)** | Places a vertical sidebar on the left with icon + text rows, pill-shaped active indicator, and rounded content surface. | Enable **either** Vertical Navbar **or** Material You Sidebar, not both at once. |
+| **Material You Sidebar (`Material You 侧边栏`)** | Places a compact Material 3 icon-only navigation rail on the left with rounded indicators and content surface. | Mutually exclusive with **Vertical Navbar**. |
+| **Left-Aligned Title Bar (`靠左标题栏`)** | Aligns the app title, logo, and menu bar to the left of the title bar right after the window traffic-light buttons. | **macOS only**. |
 
-## Recommended Selectors
+Want to tweak a preset's width, font size, or padding? Open the preset's row menu and choose **Duplicate to edit**—Nyanpasu creates an editable copy in your custom CSS list!
 
-Clash Nyanpasu exposes `data-slot` attributes on many UI elements. These attributes are intended as relatively stable styling hooks. Prefer them over internal class names.
+## 3. Writing Custom CSS and Less
 
-Standard CSS:
+In addition to bundled presets, you can maintain multiple named **Custom CSS** stylesheets, toggle each one independently, and drag to reorder them (**Bundled presets** apply first, followed by your enabled **Custom CSS** items from top to bottom).
+
+### Recommended `data-slot` selectors
+
+Clash Nyanpasu attaches stable `data-slot` attributes across UI containers and provides automatic completion inside the built-in Monaco CSS editor (type `[data-slot="` or `app-` to trigger suggestions). Prefer `data-slot` hooks over internal generated framework class names, which can change across releases.
+
+You can write standard attribute selectors or Nyanpasu's shorthand element syntax (compiled automatically to `[data-slot="..."]` before injection):
 
 ```css
-[data-slot="app-root"] {
-  font-size: 14px;
-}
-```
-
-You can also use shorthand syntax. Before the CSS is injected into the page, Clash Nyanpasu compiles it to standard `data-slot` selectors:
-
-```css
+/* Both rules target [data-slot="app-root"] */
 app-root {
-  font-size: 14px;
-}
-
-[data-slot="app-root"] {
-  font-size: 14px;
-}
-```
-
-Pseudo-classes, selector lists, and media queries are supported:
-
-```css
-app-root {
+  font-family: "Inter", system-ui, sans-serif;
   --radius: 6px;
 }
 
 profile-card:hover,
 [data-slot="editor-content"] {
-  opacity: 0.96;
-}
-
-@media (max-width: 768px) {
-  app-root {
-    font-size: 13px;
-  }
+  opacity: 0.97;
 }
 ```
 
-Less syntax is also supported:
+Full **Less** syntax (variables, nesting, mixins, media queries) is also supported out of the box:
 
 ```less
-@card-radius: 6px;
+@card-radius: 8px;
 
-card {
+card,
+profile-card {
   border-radius: @card-radius;
 
   &:hover {
@@ -82,54 +77,8 @@ card {
 }
 ```
 
-## Completion
-
-Known `data-slot` values are suggested when you type patterns such as:
-
-```css
-[data-slot="
-[data-slot=
-app-
-```
-
-After selecting a completion item, continue writing normal CSS or Less declarations.
-
-## Examples
-
-Adjust the application root:
-
-```css
-app-root {
-  font-family: "Inter", system-ui, sans-serif;
-}
-```
-
-Reduce opacity for a specific area:
-
-```css
-editor-content {
-  opacity: 0.98;
-}
-```
-
-Use tighter radius on card-like areas:
-
-```css
-card,
-profile-card {
-  border-radius: 6px;
-}
-```
-
-## Notes
-
-- Custom CSS is applied above theme styles. Switching themes does not clear your CSS.
-- Very large CSS or Less content can still be saved, but it may affect performance.
-- If custom CSS breaks the interface, open **Settings -> User Interface -> Custom CSS -> Edit** and click **Clear**.
-- If the main window becomes difficult to use, clear the `custom-css` key from debug KV storage.
-- Avoid depending on framework-generated class names; they may change after updates.
-
-## References
-
-- For CSS syntax, properties, selectors, and browser behavior, see the [MDN CSS documentation](https://developer.mozilla.org/docs/Web/CSS).
-- For Less variables, nesting, mixins, and other preprocessor features, see the [Less documentation](https://lesscss.org/).
+<Aside type="caution" title="Recovering from broken custom layouts">
+  Clash Nyanpasu does not block aggressive CSS rules (`display: none`, negative margins, off-screen positioning) that might hide navigation controls:
+  - If you can still reach **Settings → Nyanpasu → User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the editor).
+  - If the main window becomes unclickable, use the developer debug KV storage tool to clear the `custom-css` key and restore default styling.
+</Aside>

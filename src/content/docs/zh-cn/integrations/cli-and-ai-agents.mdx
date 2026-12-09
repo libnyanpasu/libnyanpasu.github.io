@@ -1,0 +1,122 @@
+---
+title: "命令行工具（nyanpasu-cli）与 AI 智能体技能"
+description: "通过 nyanpasu-cli 在终端或脚本中安全查询与操控 Clash Nyanpasu，或一键将内置技能链接到 Claude Code 与 Codex 等 AI 智能体实现自然语言排障。"
+sidebar:
+  order: 5
+---
+
+import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+
+Clash Nyanpasu 2.0 在 **设置 → Nyanpasu → 集成** 中原生提供了命令行控制工具 **`nyanpasu-cli`** 以及面向现代编程智能体的 **AI 智能体技能（Agent Skills）**。无论是编写自动化脚本切节点，还是在终端里直接让 **Claude Code**、**Codex** 帮你查内核报错日志、测延迟换线路，都能在严格的权限边界内安全完成。
+
+## 1. 开启本地命令行连接并配置 `PATH`
+
+`nyanpasu-cli` 默认通过**当前系统用户隔离的本地套接字（Local Socket）**与运行中的桌面端通信，也可通过 HTTPS 连接[远程浏览器访问](../remote-access-and-webui)：
+
+<Steps>
+
+1. 打开 **设置 → Nyanpasu → 集成**。
+2. 打开 **允许命令行连接** 开关（开启后仅当前登录的操作系统用户进程可接入，AI 智能体同样依赖此通道）。
+3. 确认 `nyanpasu-cli` 已加入终端 `PATH`：
+   - **Linux DEB/RPM 包与勾选了 PATH 的 Windows 安装包**：默认已自动就绪。
+   - **macOS 与 Linux AppImage**：在 **集成 → 命令行工具** 卡片中点击 **安装**（或按界面提示将目录加入 shell 配置文件后重开终端）。
+4. 在终端测试连接与当前调用方可用权限：
+
+   ```bash
+   nyanpasu-cli --json status
+   nyanpasu-cli --json methods
+   ```
+
+</Steps>
+
+## 2. `nyanpasu-cli` 高频实战命令
+
+编写脚本或自动化调用时建议始终带上 `--json` 参数以获得稳定的结构化输出：
+
+<Tabs>
+<TabItem label="只读状态与监控查询">
+
+```bash
+# 查看内核运行状态、版本与当前路由模式
+nyanpasu-cli --json status
+nyanpasu-cli --json core version
+nyanpasu-cli --json mode get
+
+# 列出代理组、配置文件列表与系统代理 / TUN 状态
+nyanpasu-cli --json proxy groups
+nyanpasu-cli --json profile list
+nyanpasu-cli --json sysproxy status
+nyanpasu-cli --json tun status
+
+# 查看实时连接、最近 50 条内核日志与流量汇总
+nyanpasu-cli --json conn list
+nyanpasu-cli --json logs tail --level info --limit 50
+nyanpasu-cli --json traffic
+```
+
+</TabItem>
+<TabItem label="状态切换与运维操作">
+
+```bash
+# 切换指定代理组节点或对整组发起延迟测试
+nyanpasu-cli --json proxy select "Proxy" "JP-Tokyo-01"
+nyanpasu-cli --json proxy test "Proxy" --group
+
+# 切换路由模式、启用指定配置或刷新远程订阅
+nyanpasu-cli --json mode set rule
+nyanpasu-cli --json profile use <配置ID>
+nyanpasu-cli --json profile update <配置ID>
+
+# 开关系统代理或 TUN 模式
+nyanpasu-cli --json sysproxy on
+nyanpasu-cli --json tun off
+
+# 关闭全部活跃连接或重启代理内核
+nyanpasu-cli --json conn close --all
+nyanpasu-cli --json core restart
+```
+
+</TabItem>
+<TabItem label="连接远程 HTTPS 实例">
+
+配合[远程浏览器访问](../remote-access-and-webui)跨设备管控时，使用环境变量传入令牌并绑定界面展示的 CA 根证书指纹（**切勿**将令牌明文直接写在命令行参数里以免留在 Shell 历史记录中）：
+
+```bash
+export NYANPASU_TOKEN="你的访问令牌"
+nyanpasu-cli context add home-pc https://192.168.1.25:9443 \
+  --fingerprint "<远程访问页显示的证书指纹>" \
+  --token-from-env
+
+nyanpasu-cli --context home-pc --json status
+```
+
+</TabItem>
+</Tabs>
+
+### 命令行退出码（Exit Codes）速查
+
+| 退出码 | 含义说明 | 处理建议 |
+| :--- | :--- | :--- |
+| `0` | 执行成功 | 正常继续后续逻辑。 |
+| `1` | 应用返回业务错误 | 查看输出的错误详情，切勿盲目死循环重试。 |
+| `2` | 命令参数或语法错误 | 核对子命令与参数格式。 |
+| `3` | 目标不可达 | 确认 Clash Nyanpasu 正在运行，且已开启**允许命令行连接**（或远程 HTTP 服务）。 |
+| `4` | 未认证或令牌权限不足 | 令牌已过期/吊销或缺少写权限；运行 `nyanpasu-cli --json methods` 核对当前权限范围。 |
+| `5` | 接口不支持或版本不一致 | 确保客户端本体与 `nyanpasu-cli` 保持同一版本。 |
+| `6` | 配置已保存但伴随降级警告 | 更改已提交，但部分副作用（如重启内核或应用系统代理）未完全成功，请查看 `stderr` 提示。 |
+
+## 3. 一键接入 AI 智能体技能（Claude Code / Codex 等） <Badge text="2.0 新特性" variant="success" />
+
+在 **设置 → Nyanpasu → 集成 → AI 智能体** 区域，Clash Nyanpasu 内置了开箱即用的 `nyanpasu-cli` 智能体技能包：
+
+- **图形界面一键链接**：检测到本机装有受支持的智能体目录时，直接点击 **安装**（应用会创建符号链接/目录联接，以后每次升级 Nyanpasu 时技能文档会自动同步更新；若移动过应用路径可点击**修复**）。
+- **终端命令行安装**：
+
+  ```bash
+  nyanpasu-cli skill status
+  nyanpasu-cli skill install --agent claude
+  # 可选目标：claude | codex | agents
+  ```
+
+- **内置安全护栏**：官方技能规范要求 AI 智能体在只读查日志、看连接时可直接读取，但在执行**任何修改状态的操作（切节点、改模式、开关 TUN、断连接、重启内核）前必须先向你说明影响并征得确认**，同时严禁将 `profile show` 中的敏感订阅链接输出到对话记录中。
+- **Meow 内核专属技能（`meow-cli`）**：若已安装 **Meow** 或 **Meow Alpha** 内核，该页面还会提供一键复制提示词以安装 `meow-cli` 技能。*（注意：开启**服务模式**后，内核以 `root` 或 `SYSTEM` 身份运行，普通用户态的内核技能无法直接寻址，此时请统一通过 `nyanpasu-cli` 技能操作。）*

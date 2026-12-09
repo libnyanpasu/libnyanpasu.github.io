@@ -1,0 +1,68 @@
+---
+title: "Storage Relocation, Local Backups, and Cloud Sync"
+description: "Inspect disk usage by category, relocate config and data folders safely, restore automatic local backups, and sync configurations across devices."
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
+
+Clash Nyanpasu 2.0 separates lightweight configuration files from bulky runtime databases and logs, and gives you built-in tools for moving directories off your system drive, rolling back local backups, and synchronizing settings across computers.
+
+## 1. Storage Usage and Directory Relocation (`Settings → Nyanpasu → Storage`)
+
+### Disk usage breakdown
+
+At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots across six clear segments so you can spot bloated GeoIP binaries, historical traffic databases, or old logs immediately:
+
+- **Profiles & subscriptions** (`配置与订阅`)
+- **Cores & rule data** (`内核与规则数据`)
+- **Databases & history** (`数据库与记录` — traffic analytics & sync state)
+- **Backups** (`备份`)
+- **Logs** (`日志`)
+- **Cache & other** (`缓存与其他`)
+
+### Default locations and safe relocation
+
+| Platform | Default Config directory | Default Data directory (includes `logs/`) |
+| :--- | :--- | :--- |
+| **Windows (Installer)** | `%APPDATA%\Clash Nyanpasu\config` | `%LOCALAPPDATA%\Clash Nyanpasu\data` |
+| **Windows (Portable)** | `<app-folder>\.config\clash-nyanpasu` | `<app-folder>\.data\clash-nyanpasu` |
+| **macOS** | `~/Library/Application Support/Clash Nyanpasu` | `~/Library/Application Support/Clash Nyanpasu` |
+| **Linux** | `$XDG_CONFIG_HOME/clash-nyanpasu` (`~/.config/...`) | `$XDG_DATA_HOME/clash-nyanpasu` (`~/.local/share/...`) |
+
+To move directories to another disk (for example moving `D:\NyanpasuData` off `C:` on a standard installation):
+
+- Use **Change location…** on the Config or Data row, or click **Move config and data together…** to relocate both roots into a single chosen parent folder atomically.
+- If a transaction fails mid-move, Nyanpasu aborts without altering your active path; if any leftover files remain in the old folder, a notice flags them cleanly.
+- *Note*: Portable builds pin directories beside the executable, and paths forced via environment variables cannot be relocated from the UI while that variable is set.
+
+## 2. Local Backups (`设置 → Nyanpasu → 存储 → 备份`)
+
+Before making risky batch edits or upgrading releases, take advantage of built-in local snapshots:
+
+- **One-click manual backup**: Click **Back up now** to snapshot all current profiles, transforms, app settings, and state databases.
+- **Automatic retention policy**: Nyanpasu automatically keeps the **latest 3 Manual backups** and the **latest 3 Pre-upgrade backups** (created automatically before version migrations), pruning older manual snapshots on the next run.
+- **Security boundary**: Local backups deliberately **exclude remote access keys/tokens and raw log files** so sensitive authentication secrets are not duplicated into backup archives. Click **Open backups folder** to copy an archive onto external cold storage.
+
+## 3. Multi-Device Cloud Sync (`Settings → Sync`) <Badge text="Desktop App" variant="note" />
+
+When you use Clash Nyanpasu across a desktop PC and a laptop, **Sync** keeps profiles, transforms, and preferences aligned through your own remote storage provider (such as S3-compatible object storage or WebDAV where available in your build):
+
+<Steps>
+
+1. Open **Settings → Sync** and configure your **Storage provider** credentials (endpoint, bucket/root directory, region, and access credentials), then set a recognizable **Device name**.
+2. Click **Test connection** to verify read/write access before saving.
+3. Set **Sync interval** (in minutes; `0` disables periodic polling) and toggle **Sync after local changes** if you want edits pushed automatically.
+4. Click **Enable sync** (or **Sync now** for an immediate cycle).
+
+</Steps>
+
+### Snapshots and conflict resolution
+
+- **Conflicts (`冲突`)**: If two devices edit the same item while offline, Nyanpasu surfaces open conflicts under **Conflicts** instead of silently clobbering one side—pick which version to keep with one click.
+- **Snapshots (`快照`)**: Browse remote sync points under **Snapshots** and click **Restore** to roll back an unwanted configuration change; the restored state pushes cleanly on the next sync cycle.
+
+<Aside type="caution" title="Unencrypted remote vault notice">
+  The sync repository is stored **unencrypted** on your chosen storage provider—including subscription URLs inside synced profiles. Only use a private bucket or server that you personally control and trust, with least-privilege storage credentials.
+</Aside>

@@ -1,0 +1,58 @@
+---
+title: "Remote Browser Access and External Web UI"
+description: "Serve the full Clash Nyanpasu web interface over HTTPS with role-based tokens and LAN subnet allowlists, or attach external Clash dashboards like Metacubexd and Yacd."
+sidebar:
+  order: 4
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Clash Nyanpasu 2.0 supports **two distinct web control planes**. Choosing the right one depends on whether you want to operate **all of Nyanpasu** remotely or simply attach a third-party **Clash core dashboard**:
+
+| Capability | 1. Nyanpasu Browser Access (`远程访问`) | 2. Clash External Web UI (`控制通道 → Web UI`) |
+| :--- | :--- | :--- |
+| **What it serves** | The full Clash Nyanpasu 2.0 UI and RPC API (profiles, transforms, inspector, traffic history, multi-source logs, settings). | Third-party Clash REST dashboards (Metacubexd, Yacd, Zashboard) talking directly to the core's `external-controller`. |
+| **Transport & TLS** | Built-in HTTPS server with exportable local Certificate Authority and fingerprint pinning. | Plain HTTP (or core `external-controller-tls` if manually configured) against the Clash core port. |
+| **Access control** | Granular **Roles** (`Viewer`, `Operator`, `Admin`), per-resource read/write scopes, subnet allowlists, and revocable browser sessions. | Single shared `Core Secret` bearer token with full core API access. |
+
+## 1. Nyanpasu Remote Browser Access (`Settings → Nyanpasu → Remote Access`)
+
+Turn on **Browser access** to open Clash Nyanpasu in any desktop or mobile web browser, or to accept authenticated remote `nyanpasu-cli` connections over HTTPS.
+
+### Configure network reachability and TLS trust
+
+<Steps>
+
+1. Open **Settings → Nyanpasu → Remote Access** and enable **Browser access** (keep **Serve the web interface** on for browser use, or turn it off to expose only the HTTPS RPC API).
+2. Set **Listening port** (leave blank to pick a free port automatically on first start, which then persists across restarts).
+3. Choose **Reachable from**:
+   - **This computer (`仅本机`)**: Loopback only—safest when using a local browser or local HTTP scripts.
+   - **Local networks (`局域网`)**: Accepts connections only from the specific subnets you check under **Allowed networks** (choose at least one active LAN subnet).
+   - **All networks (`所有网络`)**: Listens on every interface. Avoid this on internet-reachable hosts; prefer **Local networks** with explicit subnet allowlisting.
+4. **Verify & trust HTTPS certificate**: On LAN devices, compare the certificate fingerprint displayed in **Remote Access** before trusting the connection, or click **Export authority** to install Nyanpasu's local root CA into your browser/OS trust store (this keeps short-lived renewed server certificates trusted seamlessly).
+
+</Steps>
+
+### Create least-privilege Access Tokens and manage sessions
+
+Unless **Reachable from** is restricted to **This computer** with sign-in made optional, every remote browser or HTTP caller signs in with an **Access Token**:
+
+- **Role presets & custom permissions**: Create short-lived tokens scoped to **Viewer** (read-only), **Operator** (switch proxies/modes without altering system/remote settings), or custom read/write matrices across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`.
+- **Browser Sessions**: Inspect active signed-in browser sessions under **Remote Access** and revoke any unfamiliar or expired device immediately.
+
+<Aside type="caution" title="Protect tokens and anonymous loopback permissions">
+  Never enable **Not required** authentication on a multi-user workstation—when sign-in is disabled on `This computer`, any local process or user account can invoke the granted anonymous permissions (capped at `Operator`; remote-access administration is never granted anonymously).
+</Aside>
+
+## 2. Clash Core External Web UI (`Settings → Clash → Control Channel`)
+
+If you also enjoy lightweight community Clash panels such as **Metacubexd**, **Zashboard**, or **Yacd**:
+
+<Steps>
+
+1. Open **Settings → Clash → Control Channel**.
+2. Confirm **Disable HTTP controller in IPC mode** is turned **Off**—otherwise the core shuts down its HTTP port whenever IPC is active, leaving external Web UIs unable to connect.
+3. Review **External Controller** (e.g., `127.0.0.1:9090`) and **Core Secret**. *(If you want another LAN device to open the external core controller directly, change the controller listen host from `127.0.0.1` to `0.0.0.0` and set a strong **Core Secret**.)*
+4. Under **Web UI**, click **Add new** and enter the dashboard URL using host/port/secret placeholders as prompted in the live preview, then click open to launch it in your browser with connection parameters pre-filled.
+
+</Steps>

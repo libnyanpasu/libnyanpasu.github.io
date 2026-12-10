@@ -12,3 +12,9 @@ export const SITE_NAME = "Clash Nyanpasu";
 export function socialCardUrl(site: URL | string): URL {
   return new URL(SOCIAL_CARD.path, site);
 }
+
+/** Serializes schema.org data for a `<script type="application/ld+json">` body. */
+export function serializeJsonLd(data: unknown): string {
+  // `<` is escaped so page titles can never close the surrounding <script> element.
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

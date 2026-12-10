@@ -2,7 +2,7 @@
 // Search and social metadata for the standalone pages (home, download) that do not go through
 // Starlight. Docs pages get the equivalent tags from Starlight and `src/route-data.ts`.
 import type { Locale } from "@/paraglide/runtime";
-import { SITE_NAME, SOCIAL_CARD, socialCardUrl } from "@/lib/seo";
+import { SITE_NAME, SOCIAL_CARD, serializeJsonLd, socialCardUrl } from "@/lib/seo";
 
 interface Props {
   locale: Locale;
@@ -50,4 +50,4 @@ const ogAlternateLocale = locale === "zh-cn" ? "en_US" : "zh_CN";
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={SOCIAL_CARD.alt} />
 
-{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+{jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}

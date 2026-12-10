@@ -13,3 +13,8 @@ order: 5
 3. 同步更新该订阅内部 `proxy-groups` 与 `dialer-proxy` 中的节点引用，保证该订阅单独激活启用时也不会出现断链报错。
 
 由于需要在 `proxies` 与 `proxy-groups` 之间建立动态重命名映射表，本示例提供 **JavaScript** 与 **Lua** 两种等价实现，适用于所有受支持内核。
+
+## 免改代码自定义节点前缀
+
+- **可视化配置选项（`defineTransform` JSON Schema）**：使用 JavaScript 版本时，直接点击脚本卡片菜单中的 **配置选项（Configure Options）** 即可修改默认前缀（默认值为 `[Primary] `，独立保存在 `profiles.yaml` 中）。
+- **单脚本服务多订阅（`ctx.storage` 配置作用域）**：若希望用**同一条**转换脚本为组合配置中的多个成员订阅分别打上不同标签，点击 **管理脚本存储** 切换到 **配置作用域（Profile Scope）**，为对应订阅写入键 `"prefix"`（如 `"[备用] "`）。JavaScript 与 Lua 版本均优先读取 `profile` 作用域下的 `"prefix"`，未设置时自动回退到默认前缀。

@@ -1,5 +1,5 @@
-// @ts-ignore Starlight's `.astro` entry points are resolved by Astro, not tsc.
-export { default as Aside } from "../../../node_modules/@astrojs/starlight/dist/user-components/Aside.astro";
+// @ts-ignore Astro components are resolved by Vite, not tsc.
+export { default as Aside } from "./aside.astro";
 // @ts-ignore
 export { default as Badge } from "./badge.astro";
 // @ts-ignore
@@ -9,7 +9,7 @@ export { default as CardGrid } from "../../../node_modules/@astrojs/starlight/di
 // @ts-ignore
 export { default as Icon } from "../../../node_modules/@astrojs/starlight/dist/user-components/Icon.astro";
 // @ts-ignore
-export { default as LinkCard } from "../../../node_modules/@astrojs/starlight/dist/user-components/LinkCard.astro";
+export { default as LinkCard } from "./link-card.astro";
 // @ts-ignore
 export { default as LinkButton } from "../../../node_modules/@astrojs/starlight/dist/user-components/LinkButton.astro";
 // @ts-ignore

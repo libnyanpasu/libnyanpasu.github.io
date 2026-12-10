@@ -1,0 +1,15 @@
+---
+import AsideAlert, { type AsideType } from "./aside-alert";
+
+interface Props {
+  type?: AsideType;
+  title?: string;
+  icon?: string;
+}
+
+const { type = "note", title } = Astro.props;
+const resolvedTitle = title ?? Astro.locals.t(`aside.${type}`);
+const html = await Astro.slots.render("default");
+---
+
+<AsideAlert type={type} title={resolvedTitle} html={html} />

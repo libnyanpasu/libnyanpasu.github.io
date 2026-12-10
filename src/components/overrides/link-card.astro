@@ -1,0 +1,14 @@
+---
+import DocLinkCard from "./doc-link-card";
+
+interface Props {
+  title: string;
+  description?: string;
+  href: string;
+  [key: string]: unknown;
+}
+
+const { title, description, href, ...rest } = Astro.props;
+---
+
+<DocLinkCard href={href} title={title} description={description} rel={rest.rel as string | undefined} arrow />

@@ -73,7 +73,11 @@ header.header {
   background-color: var(--sl-color-bg);
 }
 
-/* MDX <Aside> -> @nyanpasu/ui Tonal Alert */
+/*
+ * Aside: the <Aside> component renders the @nyanpasu/ui Alert
+ * (overrides/aside-alert.tsx). `:::note` directives are emitted as raw Starlight
+ * markup by the Markdown pipeline, so they are mapped onto the same tonal Alert tokens.
+ */
 .sl-markdown-content .starlight-aside {
   padding: 1rem 1.25rem;
   border: none;
@@ -105,21 +109,59 @@ header.header {
   color: inherit;
 }
 
-/* MDX <LinkCard> -> M3E Expressive Card */
-.sl-markdown-content .sl-link-card {
-  padding: 1.15rem 1.35rem;
-  background-color: var(--m3e-card-bg);
-  border: none;
-  border-radius: var(--radius-extra-large);
-  box-shadow: none;
-  transition:
-    box-shadow 180ms ease,
-    transform 240ms cubic-bezier(0.38, 1.21, 0.22, 1);
+.sl-markdown-content .starlight-aside__content a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.sl-markdown-content .sl-link-card:hover {
-  background-color: var(--m3e-card-bg);
-  box-shadow: inset 0 0 0 120px color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+.sl-markdown-content .starlight-aside__content :not(pre) > code {
+  color: inherit;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* MDX <Aside> renders @nyanpasu/ui Alert (see overrides/aside-alert.tsx). */
+.sl-markdown-content .doc-aside [data-slot="alert-content"] > * {
+  margin-block: 0;
+}
+
+.sl-markdown-content .doc-aside-content > :where(*) {
+  margin-block: 0;
+}
+
+.sl-markdown-content .doc-aside-content > :where(* + *) {
+  margin-top: 0.75rem;
+}
+
+.sl-markdown-content .doc-aside-content a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content .doc-aside-content :not(pre) > code {
+  color: inherit;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* MDX <Steps> -> numbered tonal list. */
+.sl-markdown-content .sl-steps {
+  --bullet-size: 1.75rem;
+  --bullet-margin: 0.75rem;
+}
+
+.sl-markdown-content .sl-steps > li {
+  padding-block: 0.25rem 0.75rem;
+}
+
+.sl-markdown-content .sl-steps > li::before {
+  color: var(--color-on-primary-container);
+  background-color: var(--color-primary-container);
+  box-shadow: none;
+}
+
+.sl-markdown-content .sl-steps > li::after {
+  background-color: var(--color-outline-variant);
 }
 
 /* MDX <Tabs> -> @nyanpasu/ui AnimatedTabs inside a nested tonal well. */

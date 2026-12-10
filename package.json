@@ -12,6 +12,7 @@
     "readme:badges": "node --import ./scripts/register-vendor-ts.mjs scripts/readme-badges.ts",
     "test:badges": "node --import ./scripts/register-vendor-ts.mjs --test scripts/readme-badges.test.ts",
     "test:llm": "node --test scripts/llm-markdown.test.ts",
+    "check:site": "node scripts/check-site-output.mjs",
     "test:readme": "node --test scripts/readme-card-*.test.ts",
     "preview": "astro preview",
     "check": "astro sync && paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy url baseLocale && tsc --noEmit",

@@ -1,7 +1,7 @@
 ---
 import Search from "@astrojs/starlight/components/Search.astro";
-import { MaterialShape } from "@nyanpasu/ui";
-import IconifyIcon from "../iconify-icon.astro";
+// The desktop client's own logo, recoloured by the `.logo-colorized` rules in starlight-m3e.css.
+import logoSource from "../../../vendor/clash-nyanpasu/frontend/nyanpasu/src/assets/image/logo.svg?raw";
 import GithubLink from "./github-link";
 import HeaderNav from "./header-nav";
 import LanguageSelect from "./language-select";
@@ -26,6 +26,13 @@ const languageOptions = [
   { value: localizedPathname("root"), label: "English" },
   { value: localizedPathname("zh-cn"), label: "简体中文" },
 ];
+const logoSvg = logoSource
+  .replace(/<!--[\s\S]*?-->/, "")
+  .replace(/<defs>[\s\S]*?<\/defs>/, "")
+  .replace(
+    /<svg[^>]*>/,
+    '<svg viewBox="0 0 420 490" class="logo-colorized size-7 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">',
+  );
 const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value;
 ---
 
@@ -38,9 +45,7 @@ const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value
       href={base || "/"}
       class="focus-visible:ring-primary flex shrink-0 items-center gap-2.5 rounded-full pr-2 no-underline outline-none focus-visible:ring-2"
     >
-      <MaterialShape className="bg-primary text-on-primary size-8 shrink-0">
-        <IconifyIcon name="material-symbols:star-rounded" class="size-4" />
-      </MaterialShape>
+      <Fragment set:html={logoSvg} />
       <span class="text-on-secondary-container hidden truncate text-sm leading-5 font-semibold sm:block">
         Clash Nyanpasu
       </span>

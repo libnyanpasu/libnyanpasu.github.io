@@ -555,3 +555,20 @@ site-search dialog {
 site-search dialog::backdrop {
   background-color: rgb(0 0 0 / 32%);
 }
+
+/* Desktop client logo recolouring (mirrors the client's `svg.logo-colorized` rules). */
+svg.logo-colorized #element {
+  fill: var(--color-primary);
+}
+
+svg.logo-colorized #bg {
+  fill: var(--color-surface);
+}
+
+.dark svg.logo-colorized #element {
+  fill: var(--color-on-primary);
+}
+
+.dark svg.logo-colorized #bg {
+  fill: var(--color-on-surface);
+}

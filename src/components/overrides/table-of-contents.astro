@@ -1,16 +1,14 @@
 ---
 import DefaultToc from "@astrojs/starlight/components/TableOfContents.astro";
+import TocScroll from "./toc-scroll";
 
 const { toc } = Astro.locals.starlightRoute;
 ---
 
 {
   toc && (
-    <div
-      data-slot="m3e-toc-card"
-      class="bg-surface-container-lowest dark:bg-surface-container rounded-extra-large p-4"
-    >
+    <TocScroll client:load>
       <DefaultToc />
-    </div>
+    </TocScroll>
   )
 }

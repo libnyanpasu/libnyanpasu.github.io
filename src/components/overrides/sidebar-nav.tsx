@@ -38,6 +38,8 @@ import {
   NavigationListItem,
   NavigationListItemIcon,
   NavigationListItemText,
+  ScrollArea,
+  useScrollAreaViewport,
   type NavigationListItemColor,
 } from "@nyanpasu/ui";
 import { useEffect, useState, type ComponentType } from "react";
@@ -191,16 +193,94 @@ function resolveSubtitle(item: SidebarNavItem, isZh: boolean): string {
   return (isZh ? (zh ?? en) : (en ?? zh)) ?? "";
 }
 
+const SCROLL_KEY = "nyanpasu-docs-sidebar-scroll";
+const REVEAL_PADDING = 16;
+
+/**
+ * Owns the sidebar scroll position. The island is persisted across Astro view
+ * transitions, but re-inserting it into the swapped document resets the viewport
+ * to 0, and Astro re-focuses the clicked link (which scrolls it to the centre).
+ * So: blur before the swap, restore the saved offset right after it, and only ever
+ * scroll the minimum needed to keep the active item visible.
+ */
+function SidebarScrollKeeper({ pathname }: { pathname: string | null }) {
+  const { viewportRef } = useScrollAreaViewport();
+
+  useEffect(() => {
+    let saved = 0;
+    try {
+      saved = Number(sessionStorage.getItem(SCROLL_KEY) ?? "0") || 0;
+    } catch {}
+
+    const restore = () => {
+      const viewport = viewportRef.current;
+      if (viewport) viewport.scrollTop = saved;
+    };
+
+    const save = () => {
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      saved = viewport.scrollTop;
+      try {
+        sessionStorage.setItem(SCROLL_KEY, String(saved));
+      } catch {}
+    };
+
+    const onBeforeSwap = () => {
+      save();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && viewportRef.current?.contains(active)) active.blur();
+    };
+
+    const onAfterSwap = () => {
+      restore();
+      requestAnimationFrame(restore);
+    };
+
+    restore();
+    document.addEventListener("astro:before-swap", onBeforeSwap);
+    document.addEventListener("astro:after-swap", onAfterSwap);
+    window.addEventListener("pagehide", save);
+    return () => {
+      document.removeEventListener("astro:before-swap", onBeforeSwap);
+      document.removeEventListener("astro:after-swap", onAfterSwap);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [viewportRef]);
+
+  // Keep the active item in view with the smallest possible scroll, never centring it.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const viewport = viewportRef.current;
+      const active = viewport?.querySelector<HTMLElement>('[data-active="true"]');
+      if (!viewport || !active) return;
+
+      const view = viewport.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.top < view.top + REVEAL_PADDING) {
+        viewport.scrollTop -= view.top + REVEAL_PADDING - item.top;
+      } else if (item.bottom > view.bottom - REVEAL_PADDING) {
+        viewport.scrollTop += item.bottom - (view.bottom - REVEAL_PADDING);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, viewportRef]);
+
+  return null;
+}
+
 function NavLink({
   item,
   isZh,
   mounted,
   current,
+  onNavigate,
 }: {
   item: SidebarNavItem;
   isZh: boolean;
   mounted: boolean;
   current: boolean;
+  onNavigate: (href: string) => void;
 }) {
   const color = resolveColor(item);
   const Icon = ICON_MAP[resolveIconKey(item)];
@@ -212,7 +292,14 @@ function NavLink({
         href={item.href}
         aria-current={current ? "page" : undefined}
         className="no-underline"
+        data-astro-prefetch="viewport"
         {...item.attrs}
+        onClick={(event) => {
+          // Move the highlight on press, not after the next page has loaded.
+          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            onNavigate(item.href);
+          }
+        }}
       >
         {mounted ? (
           <NavigationListItemIcon color={color}>
@@ -261,6 +348,8 @@ export default function SidebarNav({
     };
   }, []);
 
+  const navigateTo = (href: string) => setPathname(new URL(href, window.location.origin).pathname);
+
   const isCurrent = (item: SidebarNavItem) =>
     pathname ? matchesPath(item.href, pathname) : item.current;
 
@@ -271,34 +360,43 @@ export default function SidebarNav({
     onTransformExamples && transformEntries.length > 0 ? transformEntries : entries;
 
   return (
-    <NavigationList aria-label={label} className="gap-4 p-3 pb-24" data-slot="docs-navigation-list">
-      {visibleEntries.map((entry, entryIndex) => {
-        if (entry.type === "link") {
-          return (
-            <NavLink
-              key={`link-${entry.item.href}`}
-              item={entry.item}
-              isZh={isZh}
-              mounted={mounted}
-              current={isCurrent(entry.item)}
-            />
-          );
-        }
-
-        return (
-          <NavigationListGroup key={`${entry.label}-${entryIndex}`} label={entry.label}>
-            {entry.items.map((item) => (
+    <ScrollArea className="min-h-0 flex-1" data-slot="docs-sidebar-scroll">
+      <SidebarScrollKeeper pathname={pathname} />
+      <NavigationList
+        aria-label={label}
+        className="gap-4 p-3 pb-24"
+        data-slot="docs-navigation-list"
+      >
+        {visibleEntries.map((entry, entryIndex) => {
+          if (entry.type === "link") {
+            return (
               <NavLink
-                key={item.href}
-                item={item}
+                key={`link-${entry.item.href}`}
+                item={entry.item}
                 isZh={isZh}
                 mounted={mounted}
-                current={isCurrent(item)}
+                current={isCurrent(entry.item)}
+                onNavigate={navigateTo}
               />
-            ))}
-          </NavigationListGroup>
-        );
-      })}
-    </NavigationList>
+            );
+          }
+
+          return (
+            <NavigationListGroup key={`${entry.label}-${entryIndex}`} label={entry.label}>
+              {entry.items.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  isZh={isZh}
+                  mounted={mounted}
+                  current={isCurrent(item)}
+                  onNavigate={navigateTo}
+                />
+              ))}
+            </NavigationListGroup>
+          );
+        })}
+      </NavigationList>
+    </ScrollArea>
   );
 }

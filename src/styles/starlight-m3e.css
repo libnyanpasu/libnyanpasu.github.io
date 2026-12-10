@@ -55,17 +55,26 @@ header.header {
   box-shadow: 0 10px 28px -26px rgb(0 0 0 / 55%) !important;
 }
 
+/* Scrolling inside the side panes is owned by @nyanpasu/ui ScrollArea, never the pane itself. */
 .sidebar-pane {
+  overflow: hidden !important;
+  /* Starlight reserves a stable gutter; with ScrollArea it would show as an empty scrollbar strip. */
+  scrollbar-gutter: auto !important;
+  scrollbar-width: none;
   background-color: var(--sl-color-bg-sidebar) !important;
   border-inline-end: none !important;
 }
 
-.sidebar-content:has([data-slot="docs-navigation-list"]) {
+.sidebar-content:has([data-slot="docs-sidebar-scroll"]) {
+  height: 100%;
   padding: 0 !important;
   gap: 0 !important;
 }
 
 .right-sidebar {
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
+  scrollbar-width: none;
   border-inline-start: none !important;
 }
 

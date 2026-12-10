@@ -67,12 +67,15 @@ const transformEntries = globalEntries.filter(
       normalizeHref(item.href).startsWith("/transform-examples/"),
     ),
 );
+
+// The Docs tab must not list the transform examples; each top tab owns its own scope.
+const docsEntries = globalEntries.filter((entry) => !transformEntries.includes(entry));
 ---
 
 <SidebarNav
   client:load
   transition:persist
-  entries={globalEntries}
+  entries={docsEntries}
   transformEntries={transformEntries}
   isTransformExamples={isTransformExamples}
   locale={locale}

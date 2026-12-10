@@ -49,21 +49,28 @@ Before making risky batch edits or upgrading releases, take advantage of built-i
 
 ## 3. Multi-Device Cloud Sync (`Settings → Sync`) <Badge text="Desktop App" variant="note" />
 
-When you use Clash Nyanpasu across a desktop PC and a laptop, **Sync** keeps profiles, transforms, and preferences aligned through your own remote storage provider (such as S3-compatible object storage or WebDAV where available in your build):
+When you use Clash Nyanpasu across a desktop PC and a laptop, **Configuration sync** keeps profiles, transforms, and preferences aligned through a vault on storage you control: WebDAV, S3-compatible object storage, or a folder such as a cloud drive or network share (whichever your build offers).
 
 <Steps>
 
-1. Open **Settings → Sync** and configure your **Storage provider** credentials (endpoint, bucket/root directory, region, and access credentials), then set a recognizable **Device name**.
-2. Click **Test connection** to verify read/write access before saving.
-3. Set **Sync interval** (in minutes; `0` disables periodic polling) and toggle **Sync after local changes** if you want edits pushed automatically.
-4. Click **Enable sync** (or **Sync now** for an immediate cycle).
+1. Open **Settings → Configuration sync**. While sync is off, the page shows the setup steps below the status card.
+2. Choose where the vault lives (**WebDAV**, **S3-compatible storage**, or **Folder**), fill in the connection fields (endpoint, bucket, region, root directory, and credentials), and pick how sync reaches the storage under **Network**: **Direct**, **System proxy**, or **Through the core**.
+3. Click **Test connection**. Nyanpasu reports whether the location is empty, in which case this device creates the vault, or already holds a vault, and which device wrote to it last.
+4. Under **This device**, set a recognizable **Device name** and choose what happens **When both sides changed**: **Ask me**, **This device**, or **Vault**.
+5. Click **Enable sync** to save the settings and run the first sync.
 
 </Steps>
 
+Once sync is on, the status card at the top shows what sync is doing, when it last synced, and what the last sync sent, received, and merged; **Sync now** starts a sync immediately. Below it:
+
+- **Sync** sets how often the device syncs on its own (**Sync automatically**: off, or every 15 to 180 minutes), whether it syncs after local changes, and the conflict policy.
+- **Devices** lists every device that has synced with the vault, when it last did, and which one is **This device**.
+- **Storage** shows the connection; click it to edit the connection, or click **Stop syncing** to turn sync off. Stopping leaves the vault and this device's configuration as they are.
+
 ### Snapshots and conflict resolution
 
-- **Conflicts (`冲突`)**: If two devices edit the same item while offline, Nyanpasu surfaces open conflicts under **Conflicts** instead of silently clobbering one side—pick which version to keep with one click.
-- **Snapshots (`快照`)**: Browse remote sync points under **Snapshots** and click **Restore** to roll back an unwanted configuration change; the restored state pushes cleanly on the next sync cycle.
+- **Conflicts**: With the **Ask me** policy, an item that changed both on this device and in the vault waits for your choice, and the status card shows **Resolve conflicts**. The conflicts page lists each item with this device's value and the vault's. Pick a side for each, or use **Use this device for all** or **Use the vault for all**, then click **Apply**; all the choices take effect in one sync.
+- **Snapshots**: Before sync replaces a local item, Nyanpasu keeps a snapshot of it on this device. Click **Restore** on a snapshot to put those items back; the next sync sends them to your other devices.
 
 <Aside type="caution" title="Unencrypted remote vault notice">
   The sync repository is stored **unencrypted** on your chosen storage provider—including

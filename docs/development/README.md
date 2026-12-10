@@ -8,6 +8,7 @@ These are the current rules for human contributors and coding agents. Read them 
 | ------------------------------------------------------- | ---------------------------------------------------- |
 | Chain examples under `chains/` and their tutorial pages | [Chain examples](chains.md)                          |
 | Commits and verification for content changes            | [Chain examples](chains.md#verification-and-commits) |
+| Links, redirects, page descriptions, crawler files      | [Search and AI-agent output](seo.md)                 |
 
 ## Maintaining these rules
 

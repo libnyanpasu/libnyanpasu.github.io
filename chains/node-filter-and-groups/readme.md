@@ -6,7 +6,7 @@ order: 4
 Cleans up noisy subscription node lists and builds low-multiplier regional auto-selection groups automatically:
 
 1. **Drops dummy notice nodes** (such as remaining traffic, expiry date, or provider website entries) from `proxies` and removes stale references from existing `proxy-groups`.
-2. **Excludes high-multiplier nodes** (above `1.5x` by default, matching labels like `2x`, `5X`, `×3`, or `2倍率`) from automated `url-test`, `fallback`, and `load-balance` groups—including setting `exclude-filter` on groups that use `include-all` (see [Pipeline Precedence and Debugging](/tutorial/pipeline-and-debugging#include-all-expansion-timing-and-node-filtering-traps)).
+2. **Excludes high-multiplier nodes** (above `1.5x` by default, matching labels like `2x`, `5X`, `×3`, or `2倍率`) from automated `url-test`, `fallback`, and `load-balance` groups—including setting `exclude-filter` on groups that use `include-all` (see [Pipeline Precedence and Debugging](/features/pipeline-and-debugging/#include-all-expansion-timing-and-node-filtering-traps-)).
 3. **Generates regional `url-test` groups** (`Auto-HK`, `Auto-TW`, `Auto-JP`, `Auto-SG`, `Auto-US`) for regions that have at least one low-multiplier node, bundles them into `Auto-Fallback`, and adds them to your `Proxies` selector group when present.
 
-Because this transform scans `proxies` to dynamically construct `proxy-groups` and synchronize references, it is provided in **JavaScript** and **Lua**. Note that `exclude-filter` on `include-all` groups requires a core that supports it (such as Mihomo); see [Cores and configuration compatibility](/tutorial/cores-and-compatibility).
+Because this transform scans `proxies` to dynamically construct `proxy-groups` and synchronize references, it is provided in **JavaScript** and **Lua**. Note that `exclude-filter` on `include-all` groups requires a core that supports it (such as Mihomo); see [Cores and configuration compatibility](/networking/cores-and-runtime/).

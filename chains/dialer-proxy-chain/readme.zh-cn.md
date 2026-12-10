@@ -11,4 +11,4 @@ order: 3
 - `Residential-IP`：供分流规则引用的出口策略组（需要时可随时切回普通 `Proxies` 或 `DIRECT`）。
 - `Chain-Transit`：负责中转流量的前置入口组（默认复用订阅主分组 `Proxies`，你也可以把延迟最低的港/日/美专线分组放进来）。
 
-需要所选内核支持 `dialer-proxy`（Mihomo 或 Mihomo Alpha），应用前请参阅[内核选择与配置兼容性](/zh-cn/tutorial/cores-and-compatibility)。
+需要所选内核支持 `dialer-proxy`（Mihomo 或 Mihomo Alpha），应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。

@@ -7,7 +7,7 @@ Adds the [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)
 
 By default, proxied rule sets route through `Proxies` and direct rule sets route through `DIRECT`. IP and `GEOIP` rules include `no-resolve` so domain requests do not trigger premature local DNS resolution. If your subscription names its main proxy group differently (for example, `Proxy` or `节点选择`), replace `Proxies` accordingly.
 
-`rule-providers` support varies by core; see [Cores and configuration compatibility](/tutorial/cores-and-compatibility) before applying.
+`rule-providers` support varies by core; see [Cores and configuration compatibility](/networking/cores-and-runtime/) before applying.
 
 ## Optional: Mihomo Binary `.mrs` Rule Sets
 

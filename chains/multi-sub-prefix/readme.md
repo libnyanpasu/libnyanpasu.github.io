@@ -3,7 +3,7 @@ title: "Multi-Subscription Prefix & Deduplication"
 order: 5
 ---
 
-Designed as a **scoped transform** for individual contributor subscriptions inside a Clash Nyanpasu 2.0 [Composition profile](/tutorial/profiles-and-subscriptions#combine-multiple-profiles-composition).
+Designed as a **scoped transform** for individual contributor subscriptions inside a Clash Nyanpasu 2.0 [Composition profile](/features/profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
 
 When merging multiple subscriptions that both name their nodes `HK 01` or `US 01`, duplicate names collide in the core. Attach a copy of this transform to each contributor profile (changing `PREFIX` to `"[Primary] "` or `"[Backup] "`):
 

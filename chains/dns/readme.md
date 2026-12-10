@@ -5,11 +5,11 @@ order: 6
 
 Replaces the `dns` section cleanly using `dns:` followed by `override__dns` so the block is created even if your subscription has no `dns` section yet, without leaving stale subkeys behind. The `script.*` files below implement the **Simple** tier; copy **Full** or **Secure** into your transform if you need `fake-ip` and anti-leak policies.
 
-Before applying a custom DNS transform, check two app settings (see [Pipeline Precedence and Debugging](/tutorial/pipeline-and-debugging)):
+Before applying a custom DNS transform, check two app settings (see [Pipeline Precedence and Debugging](/features/pipeline-and-debugging/)):
 
 - Turn off Clash Nyanpasu's built-in **DNS Settings** override so post-processing does not replace your `dns` table.
 - If **Clash Field Filter** is enabled under **Clash Settings**, make sure `dns` (and `hosts` if used) is allowed.
-- Optional fields such as `respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, and `cache-algorithm` depend on the selected core; see [Cores and configuration compatibility](/tutorial/cores-and-compatibility).
+- Optional fields such as `respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, and `cache-algorithm` depend on the selected core; see [Cores and configuration compatibility](/networking/cores-and-runtime/).
 
 ## Simple
 

@@ -208,26 +208,53 @@ header.header {
   margin-top: 0;
 }
 
-/* Code surfaces -> SURFACE_LADDER['code-ground'] */
+/*
+ * Code blocks (Expressive Code) -> @nyanpasu/ui CodeBlock surface.
+ * Tonal body, optional CodeBlockHeader-style title bar, and a CopyButton-style
+ * circular copy action. Window-control dots and editor tab chrome are removed.
+ * The body is the darkest/lightest tonal step so it reads as its own colour block on
+ * both the page and the nested Tabs well.
+ */
+:root {
+  /* Seed-driven theme colour: a tint of primary-container, with a solid primary-container header. */
+  --m3e-code-bg: color-mix(
+    in srgb,
+    var(--color-primary-container) 22%,
+    var(--color-surface-container-lowest)
+  );
+}
+
 .expressive-code {
   --ec-brdRad: var(--radius-large);
-  --ec-brdWd: 1px;
+  --ec-brdWd: 0px;
   --ec-brdCol: transparent;
-  --ec-codeBg: var(--color-surface-container-high);
+  --ec-codeBg: var(--m3e-code-bg);
+  --ec-codeFg: var(--color-on-surface);
   --ec-codePadBlk: 1rem;
   --ec-codePadInl: 1rem;
-  --ec-frm-trmBg: var(--color-surface-container-high);
-  --ec-frm-trmTtbBg: var(--color-surface-container-highest);
-  --ec-frm-trmTtbFg: var(--color-on-surface-variant);
-  --ec-frm-trmTtbBrdBtmCol: color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
-  --ec-frm-trmTtbDotsFg: color-mix(in srgb, var(--color-on-surface-variant) 42%, transparent);
-  --ec-frm-edBg: var(--color-surface-container-high);
-  --ec-frm-edActTabBg: var(--color-surface-container-highest);
-  --ec-frm-edActTabFg: var(--color-on-surface);
+  --ec-uiFontFml: var(--font-sans);
+  --ec-uiFontSize: 0.75rem;
+  --ec-uiFontWg: 500;
+  --ec-uiPadBlk: 0.375rem;
+  --ec-uiPadInl: 1rem;
+  --ec-sbThumbCol: color-mix(in srgb, var(--color-on-surface-variant) 40%, transparent);
+  --ec-sbThumbHoverCol: color-mix(in srgb, var(--color-on-surface-variant) 60%, transparent);
+  --ec-focusBrd: var(--color-primary);
+  --ec-frm-trmBg: var(--m3e-code-bg);
+  --ec-frm-trmTtbBg: var(--color-primary-container);
+  --ec-frm-trmTtbFg: var(--color-on-primary-container);
+  --ec-frm-trmTtbBrdBtmCol: transparent;
+  --ec-frm-trmTtbDotsFg: transparent;
+  --ec-frm-edBg: var(--m3e-code-bg);
+  --ec-frm-edActTabBg: transparent;
+  --ec-frm-edActTabFg: var(--color-on-primary-container);
   --ec-frm-edActTabBrdCol: transparent;
-  --ec-frm-edTabBarBg: var(--color-surface-container-highest);
+  --ec-frm-edActTabIndHt: 0px;
+  --ec-frm-edActTabIndTopCol: transparent;
+  --ec-frm-edActTabIndBtmCol: transparent;
+  --ec-frm-edTabBarBg: var(--color-primary-container);
   --ec-frm-edTabBarBrdCol: transparent;
-  --ec-frm-edTabBarBrdBtmCol: color-mix(in srgb, var(--color-outline-variant) 40%, transparent);
+  --ec-frm-edTabBarBrdBtmCol: transparent;
   --ec-frm-shdCol: transparent;
   --ec-frm-frameBoxShdCssVal: none;
   --ec-frm-inlBtnFg: var(--color-on-surface-variant);
@@ -237,33 +264,79 @@ header.header {
   --ec-frm-inlBtnBgActOpa: 0.12;
   --ec-frm-inlBtnBrd: transparent;
   --ec-frm-inlBtnBrdOpa: 0;
+  --ec-frm-tooltipSuccessBg: var(--color-inverse-surface);
+  --ec-frm-tooltipSuccessFg: var(--color-inverse-on-surface);
+  --ec-frm-copyIcon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M9%2018q-.825%200-1.412-.587T7%2016V4q0-.825.588-1.412T9%202h9q.825%200%201.413.588T20%204v12q0%20.825-.587%201.413T18%2018zm-4%204q-.825%200-1.412-.587T3%2020V7q0-.425.288-.712T4%206t.713.288T5%207v13h10q.425%200%20.713.288T16%2021t-.288.713T15%2022z%22%2F%3E%3C%2Fsvg%3E");
 }
 
 .expressive-code .frame {
   overflow: clip;
-  background-color: var(--color-surface-container-high);
+  background-color: var(--m3e-code-bg);
   border-radius: var(--radius-large) !important;
 }
 
+/* Title bar: mirrors CodeBlockHeader (min-h-10, px-4) on a solid theme colour block. */
 .expressive-code .frame .header {
   min-height: 2.5rem;
-  padding-block: 0;
-  background-color: var(--color-surface-container-highest) !important;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.375rem 3rem 0.375rem 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-on-primary-container);
+  background: var(--color-primary-container) !important;
   border: 0 !important;
-  border-radius: var(--radius-large) var(--radius-large) 0 0 !important;
+  border-radius: 0 !important;
+}
+
+.expressive-code .frame .header::before,
+.expressive-code .frame .header::after {
+  display: none !important;
+}
+
+.expressive-code .frame.has-title:not(.is-terminal) .title {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Terminal blocks without a title are plain code surfaces: no empty bar. */
+.expressive-code .frame.is-terminal:not(.has-title) .header {
+  display: none;
 }
 
 .expressive-code .frame pre,
 .sl-markdown-content .expressive-code pre {
   margin: 0 !important;
-  background-color: var(--color-surface-container-high) !important;
+  background-color: var(--m3e-code-bg) !important;
   border: 0 !important;
   border-radius: 0 !important;
 }
 
+/* Copy action: CopyButton geometry (size-8, rounded-full) pinned to the top end. */
+.expressive-code .frame {
+  --button-spacing: 0.5rem;
+}
+
+.expressive-code .frame.has-title {
+  --button-spacing: 0.25rem;
+  --ec-frm-inlBtnFg: var(--color-on-primary-container);
+  --ec-frm-inlBtnBg: var(--color-on-primary-container);
+}
+
+.expressive-code .copy {
+  inset-block-start: var(--button-spacing);
+  inset-inline-end: 0.5rem;
+}
+
 .expressive-code .copy button {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2rem;
+  height: 2rem;
   color: var(--color-on-surface-variant);
   background: transparent;
   border-radius: 9999px;
@@ -293,8 +366,27 @@ header.header {
   opacity: 1;
 }
 
+.expressive-code .copy .feedback {
+  font-family: var(--font-sans);
+  border-radius: var(--radius-small);
+}
+
+@media (hover: hover) {
+  /* Keep the action visible like the shared CopyButton, not hover-only. */
+  .expressive-code .copy button {
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.7;
+  }
+
+  .expressive-code .copy button:hover,
+  .expressive-code .copy button:focus:focus-visible {
+    opacity: 1;
+  }
+}
+
 .sl-markdown-content > pre {
-  background-color: var(--color-surface-container-high);
+  background-color: var(--m3e-code-bg);
   border: 0;
   border-radius: var(--radius-large);
 }
@@ -317,6 +409,36 @@ header.header {
   border-collapse: collapse;
   border-spacing: 0;
   border-radius: var(--radius-large-increased);
+}
+
+/* Enhanced (ScrollArea) tables/code: the scroll surface owns clipping and the card look. */
+[data-slot="m3e-scroll-host"] {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* Tables wrap like native ones and only scroll once their min-content exceeds the column. */
+[data-m3e-scroll-kind="table"] [data-slot="m3e-scroll-host"] {
+  width: 100%;
+}
+
+[data-m3e-scroll-kind="table"] {
+  background-color: var(--m3e-card-bg);
+  border-radius: var(--radius-large-increased);
+}
+
+[data-m3e-scroll-kind="table"] table {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+
+[data-m3e-scroll-kind="pre"] pre {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
 }
 
 .sl-markdown-content table :is(th, td) {
@@ -411,36 +533,6 @@ site-search button[data-open-modal] {
   background-color: color-mix(in srgb, var(--color-on-secondary-container) 10%, transparent);
   border: none;
   border-radius: 9999px;
-/* Enhanced (ScrollArea) tables/code: the scroll surface owns clipping and the card look. */
-[data-slot="m3e-scroll-host"] {
-  width: max-content;
-  min-width: 100%;
-}
-
-/* Tables wrap like native ones and only scroll once their min-content exceeds the column. */
-[data-m3e-scroll-kind="table"] [data-slot="m3e-scroll-host"] {
-  width: 100%;
-}
-
-[data-m3e-scroll-kind="table"] {
-  background-color: var(--m3e-card-bg);
-  border-radius: var(--radius-large-increased);
-}
-
-[data-m3e-scroll-kind="table"] table {
-  display: table;
-  width: 100%;
-  overflow: visible;
-  background: transparent;
-  border-radius: 0;
-}
-
-[data-m3e-scroll-kind="pre"] pre {
-  width: max-content;
-  min-width: 100%;
-  overflow: visible;
-}
-
 }
 
 site-search button[data-open-modal]:hover {

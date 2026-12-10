@@ -70,3 +70,57 @@ import { ClientRouter } from "astro:transitions";
     } catch {}
   })();
 </script>
+
+<script is:inline>
+  (() => {
+    // Page-load bar for ClientRouter navigations. The element lives on <html>, so the
+    // body swap never removes it.
+    let bar = null;
+    let progress = 0;
+    let trickle = 0;
+    let hideTimer = 0;
+
+    const ensureBar = () => {
+      if (bar && bar.isConnected) return bar;
+      bar = document.createElement("div");
+      bar.id = "m3e-page-progress";
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(bar);
+      return bar;
+    };
+
+    const render = () => {
+      ensureBar().style.transform = `scaleX(${progress})`;
+    };
+
+    const start = () => {
+      clearTimeout(hideTimer);
+      clearInterval(trickle);
+      const el = ensureBar();
+      el.style.transition = "none";
+      progress = 0;
+      render();
+      void el.offsetWidth;
+      el.style.transition = "";
+      el.setAttribute("data-active", "");
+      progress = 0.12;
+      render();
+      trickle = window.setInterval(() => {
+        progress += (0.9 - progress) * 0.12;
+        render();
+      }, 180);
+    };
+
+    const done = () => {
+      if (!bar || !bar.hasAttribute("data-active")) return;
+      clearInterval(trickle);
+      progress = 1;
+      render();
+      hideTimer = window.setTimeout(() => bar.removeAttribute("data-active"), 220);
+    };
+
+    document.addEventListener("astro:before-preparation", start);
+    document.addEventListener("astro:page-load", done);
+  })();
+</script>

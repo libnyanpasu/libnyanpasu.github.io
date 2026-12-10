@@ -572,3 +572,29 @@ svg.logo-colorized #bg {
 .dark svg.logo-colorized #bg {
   fill: var(--color-on-surface);
 }
+
+/* Top page-load bar for client-side navigations (see overrides/head.astro). */
+#m3e-page-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  height: 3px;
+  pointer-events: none;
+  background-color: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    transform 200ms ease-out,
+    opacity 200ms ease-out;
+}
+
+#m3e-page-progress[data-active] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #m3e-page-progress {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 ---
 title: "Custom Routing: Apps, AI & Anti-PCDN"
+description: "Copy-ready transform that prepends AI and ad-block proxy groups plus high-priority rules for apps, AI platforms, PCDN blocking, and LAN subnets."
 order: 1
 ---
 

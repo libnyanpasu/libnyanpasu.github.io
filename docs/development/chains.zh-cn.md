@@ -42,7 +42,7 @@ chains/<name>/
 
 ## Readme
 
-- 以 front matter 开头并设置 `title:`。`readme.md` 使用英文标题，`readme.zh-cn.md` 使用中文标题。
+- 以 front matter 开头并设置 `title:`、`description:`，以及可选的数字 `order:`。描述是一句话，英文约 160 个字符以内、中文约 80 个字符以内，会成为页面的 meta description。`readme.md` 使用英文标题与描述，`readme.zh-cn.md` 使用中文标题与描述。
 - 说明转换改变了什么、需要什么（例如支持某种代理类型的内核），并在相关处链接 [选择与切换内核](../../src/content/docs/zh-cn/tutorial/cores-and-compatibility.mdx)。
 - 两份 readme 必须描述相同的档位和相同的脚本行为。
 

@@ -1,5 +1,6 @@
 ---
 title: "Smart Regex Proxy Group Icons"
+description: "Copy-ready transform that attaches icons to proxy groups by matching names, flag emojis, and region codes, and can hide helper groups."
 order: 8
 ---
 

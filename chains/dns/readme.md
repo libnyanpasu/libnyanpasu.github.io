@@ -1,5 +1,6 @@
 ---
 title: "DNS Leak Protection & Fake-IP Setup"
+description: "Copy-ready DNS transform with Simple, Full, and Secure tiers for leak protection and Fake-IP, in YAML Overlay, JavaScript, and Lua."
 order: 6
 ---
 

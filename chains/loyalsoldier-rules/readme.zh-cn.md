@@ -1,5 +1,6 @@
 ---
 title: "接入 Loyalsoldier 远程规则集"
+description: "可直接复制的转换：引入 Loyalsoldier 的远程 rule-providers，并把对应规则前置到订阅自带规则之前。"
 order: 2
 ---
 

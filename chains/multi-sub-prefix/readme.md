@@ -1,5 +1,6 @@
 ---
 title: "Multi-Subscription Prefix & Deduplication"
+description: "Copy-ready scoped transform that prefixes and deduplicates node names so multiple subscriptions in a Composition profile do not collide."
 order: 5
 ---
 

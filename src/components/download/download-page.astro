@@ -37,7 +37,7 @@ const icons = Object.fromEntries(Object.entries(iconNames).map(([name, iconName]
   return [name, { body: svg.body, viewBox: svg.attributes.viewBox! }];
 }));
 const navItems = [
-  { label: m.nav_home(undefined, opts), href: base || "/" },
+  { label: m.nav_home(undefined, opts), href: `${base}/` },
   { label: m.home_nav_docs(undefined, opts), href: `${base}/introduction/` },
   { label: "GitHub", href: "https://github.com/libnyanpasu/clash-nyanpasu" },
 ];
@@ -61,7 +61,7 @@ const navItems = [
   </head>
   <body class="home-site download-site">
     <a class="home-skip-link" href="#download-content">{m.home_skip_content(undefined, opts)}</a>
-    <HomeHeader logoHref={base || "/"} navItems={navItems} locale={locale} client:load>
+    <HomeHeader logoHref={`${base}/`} navItems={navItems} locale={locale} client:load>
       <HomeHeaderControls locale={locale} />
     </HomeHeader>
     <main class="download-page" id="download-content" tabindex="-1">

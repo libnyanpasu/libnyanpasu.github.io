@@ -103,7 +103,7 @@ export default function MobileDock({ base, locale }: { base: string; locale: "en
           "**:data-[slot=animated-tabs-indicator]:bg-primary-container",
         )}
       >
-        <DockLink active={current === "home"} label={isZh ? "首页" : "Home"} href={base || "/"}>
+        <DockLink active={current === "home"} label={isZh ? "首页" : "Home"} href={`${base}/`}>
           <HomeRounded />
         </DockLink>
         <DockLink

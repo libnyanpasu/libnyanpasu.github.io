@@ -57,7 +57,7 @@ const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value
 
   <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
     <Search />
-    <M3eThemePopover client:idle locale={isZh ? "zh-cn" : "en"} />
+    <M3eThemePopover client:idle transition:persist="m3e-theme-popover" locale={isZh ? "zh-cn" : "en"} />
     <div class="hidden sm:flex items-center">
       <LanguageSelect
         client:load

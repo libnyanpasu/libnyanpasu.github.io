@@ -50,6 +50,14 @@ import { ClientRouter } from "astro:transitions";
     });
     document.addEventListener("astro:after-swap", syncDarkClass);
 
+    // 3a. A client-side navigation swaps <head>, which would drop the injected theme
+    // <style> until the popover island re-hydrates. Carry it into the incoming document
+    // so the theme colours never change between pages.
+    document.addEventListener("astro:before-swap", (event) => {
+      const style = document.getElementById("nyanpasu-docs-dynamic-theme-vars");
+      if (style) event.newDocument.head.appendChild(style.cloneNode(true));
+    });
+
     // 3. Restore cached M3E Dynamic Seed CSS before first paint if user customized it
     try {
       const raw = localStorage.getItem("nyanpasu-docs-m3e-theme-v2");

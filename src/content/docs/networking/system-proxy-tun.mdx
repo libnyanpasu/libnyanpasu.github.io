@@ -60,10 +60,11 @@ Because creating virtual interfaces and modifying system routing tables require 
 </Steps>
 
 <Aside type="caution" title="Watch for Service Mode local-execution fallback">
-  If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls
-  back to running the core locally as an unprivileged child process and displays a warning banner.
-  Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—reinstall
-  or update the service under **Service & Startup** first.
+
+If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls back to running the core locally as an unprivileged child process and displays a warning banner.
+
+Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—reinstall or update the service under **Service & Startup** first.
+
 </Aside>
 
 ### Choose a TUN Stack (`Settings → Clash → Ports & Network`)

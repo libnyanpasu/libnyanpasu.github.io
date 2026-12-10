@@ -41,10 +41,11 @@ flowchart TD
 | `dns`、`tun`、`sniffer`、`listeners` 等扩展顶层键 | **受 Clash 字段过滤约束** | 若开启了 **Clash 字段过滤**，未在该白名单中勾选的可选顶层键会在第 4 步被剔除。使用高级扩展字段时请确认已在字段过滤中放行，或关闭字段过滤                                                                                          |
 
 <Aside type="note" title="开启 TUN 时的 DNS 自动兜底">
-  TUN 模式需要通过内核响应 DNS 查询。当 **TUN 模式** 开启且未启用应用内置 DNS 覆写时，Nyanpasu
-  只会将 `dns.enable` 强制设为 `true`，并在你的配置**未声明**对应子键时按需补齐基础 `fake-ip`
-  默认值（包括 Windows 联网检测域名过滤），不会覆盖你在转换中已经写好的 `nameserver` 或
-  `nameserver-policy`。
+
+TUN 模式需要通过内核响应 DNS 查询。
+
+当 **TUN 模式** 开启且未启用应用内置 DNS 覆写时，Nyanpasu 只会将 `dns.enable` 强制设为 `true`，并在你的配置**未声明**对应子键时按需补齐基础 `fake-ip` 默认值（包括 Windows 联网检测域名过滤），不会覆盖你在转换中已经写好的 `nameserver` 或 `nameserver-policy`。
+
 </Aside>
 
 ## `include-all` 展开时机与节点过滤陷阱 <Badge text="高频易错点" variant="caution" />
@@ -78,7 +79,8 @@ flowchart TD
 </Steps>
 
 <Aside type="caution" title="安全兜底机制与编辑恢复">
-  任何转换脚本抛错、Lua Filter 表达式异常，或生成的配置未通过所选内核的预校验（例如在 Clash Premium 下写入了不受支持的 `tun.stack: mixed`），都会使本次候选配置被拒绝，**内核会继续保持上一份已成功应用的运行时配置不断网**。
+
+任何转换脚本抛错、Lua Filter 表达式异常，或生成的配置未通过所选内核的预校验（例如在 Clash Premium 下写入了不受支持的 `tun.stack: mixed`），都会使本次候选配置被拒绝，**内核会继续保持上一份已成功应用的运行时配置不断网**。
 
 注意：检查器中的快照反映的是单次构建管线的各个阶段，并非文件编辑历史，因此不提供“一键回滚源文件”按钮。若改坏了某条转换，可在专属/全局转换列表中将其移回 **未启用**，或在转换编辑器中修复代码后重新保存。
 

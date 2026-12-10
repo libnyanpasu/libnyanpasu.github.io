@@ -14,13 +14,14 @@ Every time a remote subscription refreshes, the provider's YAML overwrites the d
 Clash Nyanpasu 2.0 solves this with **profile transforms**: the app treats your subscription or local configuration file as a **read-only input**, runs an ordered chain of reusable transforms against it, and hands the resulting runtime configuration to the selected core. Whenever a remote subscription updates, the transform chain replays automatically.
 
 <Aside type="note" title="Terminology: Profile transforms vs. proxy chaining">
-  Clash Nyanpasu 1.x called profile transforms “Chains”, and this page keeps the `proxy-chain` URL
-  slug so older links continue to work: - **Profile transforms (this guide)**: the non-destructive
-  pipeline that merges, overrides, and scripts your configuration inside the app. - **Proxy chaining
-  (`dialer-proxy` multi-hop routing)**: sending network traffic through multiple proxy hops in
-  sequence (for example, `Transit Node → Static Residential IP / Self-Hosted Exit → Target Site`).
-  If you want multi-hop routing, jump straight to [Proxy Chaining with Residential
-  IP](../../transform-examples/dialer-proxy-chain/).
+
+Clash Nyanpasu 1.x called profile transforms “Chains”, and this page keeps the `proxy-chain` URL slug so older links continue to work:
+
+- **Profile transforms (this guide)**: the non-destructive pipeline that merges, overrides, and scripts your configuration inside the app.
+- **Proxy chaining (`dialer-proxy` multi-hop routing)**: sending network traffic through multiple proxy hops in sequence (for example, `Transit Node → Static Residential IP / Self-Hosted Exit → Target Site`).
+
+If you want multi-hop routing, jump straight to [Proxy Chaining with Residential IP](../../transform-examples/dialer-proxy-chain/).
+
 </Aside>
 
 ## Core concepts: separating configs from transforms
@@ -90,11 +91,11 @@ For step-by-step instructions on creating one, see [Profiles and subscriptions: 
 </Steps>
 
 <Aside type="caution" title="Why did my transform run without taking effect?">
-  The two most common causes are appending rules after a subscription's catch-all `MATCH` rule with
-  `append__rules`, or writing fields (`dns`, `tun.stack`, listener ports) that are subsequently
-  filtered by the **Clash Field Filter** or overridden by **Managed Settings**. See [Pipeline
-  Precedence and Debugging](../pipeline-and-debugging/) for the full ownership table and
-  troubleshooting flow.
+
+The two most common causes are appending rules after a subscription's catch-all `MATCH` rule with `append__rules`, or writing fields (`dns`, `tun.stack`, listener ports) that are subsequently filtered by the **Clash Field Filter** or overridden by **Managed Settings**.
+
+See [Pipeline Precedence and Debugging](../pipeline-and-debugging/) for the full ownership table and troubleshooting flow.
+
 </Aside>
 
 ## Next steps

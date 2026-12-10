@@ -33,11 +33,10 @@ To splice items into an existing sequence or target a nested dotted path (such a
 | `filter__path`                   | Filter, mutate, or remove items in an existing sequence using Lua 5.4 expressions        | Logs and skips if path is missing or not a sequence; Lua runtime errors reject the candidate build |
 
 <Aside type="caution" title="Two common YAML Overlay pitfalls">
-  1. **Use `prepend__rules`, not `append__rules`, for custom routing rules**: Clash evaluates rules
-  top to bottom, and almost every subscription ends with a catch-all `MATCH,Proxies` rule. Rules
-  appended after `MATCH` are never reached. 2. **Avoid `override__` when the source profile might
-  omit that block**: for example, `override__dns` is skipped with a warning if the subscription has
-  no `dns` block yet. Use a plain `dns:` key when you want the section created if absent.
+
+1. **Use `prepend__rules`, not `append__rules`, for custom routing rules**: Clash evaluates rules top to bottom, and almost every subscription ends with a catch-all `MATCH,Proxies` rule. Rules appended after `MATCH` are never reached.
+2. **Avoid `override__` when the source profile might omit that block**: for example, `override__dns` is skipped with a warning if the subscription has no `dns` block yet. Use a plain `dns:` key when you want the section created if absent.
+
 </Aside>
 
 <Tabs>
@@ -165,10 +164,9 @@ filter__proxy-groups:
 </Tabs>
 
 <Aside type="caution" title="Filter error handling">
-  A Lua runtime error inside a string predicate, `when`, or `expr` marks the transform as failed and
-  rejects the candidate configuration (keeping the previously applied configuration running). For
-  edge cases, see the [Overlay executor
-  source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs).
+
+A Lua runtime error inside a string predicate, `when`, or `expr` marks the transform as failed and rejects the candidate configuration (keeping the previously applied configuration running). For edge cases, see the [Overlay executor source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs).
+
 </Aside>
 
 ## JavaScript <Badge text="Boa" variant="note" />
@@ -358,12 +356,11 @@ return config
 </Tabs>
 
 <Aside type="caution" title="Read-only purity during configuration builds">
-  During configuration pipeline builds and candidate checks, `storage` always runs in **read-only**
-  mode (`ReadOnly`): `get`, `has`, and `keys` work normally, while calling `set`, `delete`, or
-  `clear` throws a `ReadOnlyInTransform` error without writing to disk. This guarantees that a
-  failed candidate build never leaves dirty persistent side effects behind. Configure entries
-  through **Manage Script Storage** in **Profiles** (or the `profile` HTTP RPC endpoints), which
-  automatically increments the storage revision and triggers runtime reconciliation.
+
+During configuration pipeline builds and candidate checks, `storage` always runs in **read-only** mode (`ReadOnly`): `get`, `has`, and `keys` work normally, while calling `set`, `delete`, or `clear` throws a `ReadOnlyInTransform` error without writing to disk. This guarantees that a failed candidate build never leaves dirty persistent side effects behind.
+
+Configure entries through **Manage Script Storage** in **Profiles** (or the `profile` HTTP RPC endpoints), which automatically increments the storage revision and triggers runtime reconciliation.
+
 </Aside>
 
 ### Quotas, validation, and lifecycle cleanup

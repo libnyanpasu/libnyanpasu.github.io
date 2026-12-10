@@ -44,10 +44,11 @@ Turning on Clash Nyanpasu and activating a profile starts a local proxy core lis
 | **Explicit Port (`Mixed Port`)** | All platforms (and LAN) | Terminal sessions, Git, WSL2, Docker, browser extensions, or phones on the same Wi-Fi configured to connect to `127.0.0.1:<port>` or `<LAN-IP>:<port>`. | Normal user                       |
 
 <Aside type="tip" title="Recommended daily setup">
-  Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode**
-  when you use command-line tools, desktop messengers, or games that ignore OS proxy settings. You
-  can also automate switching per Wi-Fi or Ethernet network with [Network
-  Rules](../../networking/network-rules/).
+
+Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode** when you use command-line tools, desktop messengers, or games that ignore OS proxy settings.
+
+You can also automate switching per Wi-Fi or Ethernet network with [Network Rules](../../networking/network-rules/).
+
 </Aside>
 
 ## 2. Outbound routing mode: how the core forwards traffic
@@ -59,9 +60,9 @@ Once a request arrives inside the core, **Routing Mode** (under **Settings → S
 - **Direct**: Sends **all** captured traffic straight out through your local network interface without any proxy node.
 
 <Aside type="caution" title="Routing Mode does not capture traffic by itself">
-  Selecting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are turned off
-  leaves applications connecting directly through your OS network stack. Always check both layers
-  when diagnosing a connection.
+
+Selecting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are turned off leaves applications connecting directly through your OS network stack. Always check both layers when diagnosing a connection.
+
 </Aside>
 
 ## 3. Runtime configuration pipeline: how your config is built

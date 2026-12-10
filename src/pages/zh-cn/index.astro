@@ -1,7 +1,7 @@
 ---
 import HomePage from "@/components/home/home-page.astro";
 import HomeHeaderControls from "@/components/home/home-header-controls.astro";
-import { m } from "@/paraglide/messages.js";
+import HomeSeo from "@/components/home/home-seo.astro";
 import "@/styles/tailwind.css";
 ---
 
@@ -10,11 +10,7 @@ import "@/styles/tailwind.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content={m.home_meta_description(undefined, { locale: "zh-cn" })}
-    />
-    <title>Clash Nyanpasu</title>
+    <HomeSeo locale="zh-cn" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

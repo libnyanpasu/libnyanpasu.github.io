@@ -1,3 +1,4 @@
+local config = ctx.config
 -- 1. Inject your static residential IP or self-hosted landing server.
 -- Replace server, port, username, and password with your actual credentials.
 local exit_node = {
@@ -65,4 +66,4 @@ if type(config.rules) == 'table' then
   config.rules = next_rules
 end
 
-return config
+return ctx.config

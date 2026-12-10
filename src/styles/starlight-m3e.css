@@ -47,6 +47,11 @@
   --m3e-well-bg: var(--color-surface-container-high);
 }
 
+/* Same text rendering as the desktop client (Inter + CJK stack come from @nyanpasu/theme tokens). */
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
 /* Remove Starlight default header/sidebar borders for pure A17 tonal framing */
 header.header {
   padding: 0 !important;
@@ -233,6 +238,7 @@ header.header {
   --ec-codePadBlk: 1rem;
   --ec-codePadInl: 1rem;
   --ec-uiFontFml: var(--font-sans);
+  --ec-codeFontFml: var(--font-mono);
   --ec-uiFontSize: 0.75rem;
   --ec-uiFontWg: 500;
   --ec-uiPadBlk: 0.375rem;

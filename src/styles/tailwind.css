@@ -24,6 +24,7 @@
 
 :root {
   --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
 
   /* Bridge legacy `--md-sys-color-*` consumers (ClientPreview / Download) to `@nyanpasu/theme` */
   --md-sys-color-primary: var(--color-md-primary);

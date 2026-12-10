@@ -104,7 +104,12 @@ export default defineConfig({
       editLink: {
         baseUrl: "https://github.com/libnyanpasu/libnyanpasu.github.io/edit/main/",
       },
-      customCss: ["./src/styles/tailwind.css", "./src/styles/starlight-m3e.css"],
+      customCss: [
+        "@fontsource-variable/inter",
+        "@nyanpasu/theme/styles/fonts.css",
+        "./src/styles/tailwind.css",
+        "./src/styles/starlight-m3e.css",
+      ],
       defaultLocale: "root",
       locales: {
         root: {

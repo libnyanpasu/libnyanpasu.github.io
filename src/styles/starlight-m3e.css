@@ -411,6 +411,36 @@ site-search button[data-open-modal] {
   background-color: color-mix(in srgb, var(--color-on-secondary-container) 10%, transparent);
   border: none;
   border-radius: 9999px;
+/* Enhanced (ScrollArea) tables/code: the scroll surface owns clipping and the card look. */
+[data-slot="m3e-scroll-host"] {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* Tables wrap like native ones and only scroll once their min-content exceeds the column. */
+[data-m3e-scroll-kind="table"] [data-slot="m3e-scroll-host"] {
+  width: 100%;
+}
+
+[data-m3e-scroll-kind="table"] {
+  background-color: var(--m3e-card-bg);
+  border-radius: var(--radius-large-increased);
+}
+
+[data-m3e-scroll-kind="table"] table {
+  display: table;
+  width: 100%;
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+
+[data-m3e-scroll-kind="pre"] pre {
+  width: max-content;
+  min-width: 100%;
+  overflow: visible;
+}
+
 }
 
 site-search button[data-open-modal]:hover {

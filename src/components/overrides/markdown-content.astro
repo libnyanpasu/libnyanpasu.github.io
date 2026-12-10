@@ -1,0 +1,9 @@
+---
+import DefaultMarkdownContent from "@astrojs/starlight/components/MarkdownContent.astro";
+import ScrollEnhancer from "./scroll-enhancer";
+---
+
+<DefaultMarkdownContent>
+  <slot />
+  <ScrollEnhancer client:load />
+</DefaultMarkdownContent>

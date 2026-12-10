@@ -123,6 +123,7 @@ export default defineConfig({
         Sidebar: "./src/components/overrides/sidebar.astro",
         TableOfContents: "./src/components/overrides/table-of-contents.astro",
         Pagination: "./src/components/overrides/pagination.astro",
+        MarkdownContent: "./src/components/overrides/markdown-content.astro",
       },
       lastUpdated: true,
       credits: true,

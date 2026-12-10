@@ -41,7 +41,7 @@ You can freely mix all three transform types in the same pipeline. Pick the ligh
 | **JavaScript** (Boa engine)     | Regex cleanup of info/high-multiplier nodes, dynamic regional grouping, parsing share URIs with `URL` / Base64 | Rich ecosystem, `nyan:utils` `yaml` tag, ES module imports, scoped `ctx.storage` | Requires basic JS syntax; omits runtime `fetch()` to keep builds deterministic | [Node Cleanup & Auto Groups](../../transform-examples/node-filter-and-groups/), [Multi-Sub Prefix](../../transform-examples/multi-sub-prefix/)                                 |
 | **Lua** (Lua 5.4)               | Fast table mutations and exact positional inserts in order-sensitive mappings                                  | Lightweight execution, `OrderedMap` key order, scoped `storage` (`nyan.storage`) | Smaller pool of community scripts than JavaScript                              | [Tailscale MagicDNS](../../transform-examples/mihomo-tailscale/), [Smart Regex Group Icons](../../transform-examples/proxy-group-icons/)                                       |
 
-For complete directive tables, built-in helper modules, and cross-client script migration notes, see [Transform Engines and Script Migration](../transform-engines).
+For complete directive tables, built-in helper modules, and cross-client script migration notes, see [Transform Engines and Script Migration](../transform-engines/).
 
 ## Choosing where to attach: Scoped vs. Global
 
@@ -93,7 +93,7 @@ For step-by-step instructions on creating one, see [Profiles and subscriptions: 
   The two most common causes are appending rules after a subscription's catch-all `MATCH` rule with
   `append__rules`, or writing fields (`dns`, `tun.stack`, listener ports) that are subsequently
   filtered by the **Clash Field Filter** or overridden by **Managed Settings**. See [Pipeline
-  Precedence and Debugging](../pipeline-and-debugging) for the full ownership table and
+  Precedence and Debugging](../pipeline-and-debugging/) for the full ownership table and
   troubleshooting flow.
 </Aside>
 

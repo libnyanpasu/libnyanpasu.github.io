@@ -35,7 +35,7 @@ Nyanpasu communicates with the running core to read connections, switch proxies,
 - **Control Channel Mode**:
   - **Prefer IPC (HTTP fallback)** <Badge text="Recommended" variant="success" />: Uses a local domain socket / named pipe where the core supports it, avoiding TCP loopback ports and token exposure, and falls back to HTTP automatically when IPC is unavailable.
   - **HTTP only**: Forces communication over the Clash RESTful HTTP API (`external-controller`, e.g., `127.0.0.1:9090`) authenticated with **Core Secret**.
-- **Disable HTTP controller in IPC mode (`IPC 模式下禁用 HTTP 外部控制器`)**: When IPC is active, turning this on shuts down the core's HTTP TCP port completely so no local web page or third-party process can probe the Clash API. Leave this **Off** if you use external dashboards such as Yacd or Metacubexd (see [Remote Browser Access and External Web UI](../../integrations/remote-access-and-webui)).
+- **Disable HTTP controller in IPC mode (`IPC 模式下禁用 HTTP 外部控制器`)**: When IPC is active, turning this on shuts down the core's HTTP TCP port completely so no local web page or third-party process can probe the Clash API. Leave this **Off** if you use external dashboards such as Yacd or Metacubexd (see [Remote Browser Access and External Web UI](../../integrations/remote-access-and-webui/)).
 - **Controller Port Strategy**: Just like proxy ports, `external-controller` supports **Allow Fallback**, **Fixed**, and **Random**.
 
 ## 3. Runtime Field Governance: why did a YAML setting change?
@@ -77,4 +77,4 @@ To protect listener security boundaries and privilege separation, Nyanpasu **alw
 - **Expand “include-all” fields**: Preprocesses Mihomo-style `include-all` proxy-group directives inside Nyanpasu before handing YAML to the core—helpful when testing profiles across non-Mihomo engines.
 - **Enable built-in script support**: Runs Nyanpasu's built-in compatibility transforms (such as Hysteria ALPN normalization).
 
-See the [Clash Field Reference](../field-reference) for per-key documentation links.
+See the [Clash Field Reference](../field-reference/) for per-key documentation links.

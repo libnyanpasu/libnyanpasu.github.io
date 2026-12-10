@@ -11,7 +11,7 @@ import { Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
 Command-line tools (`curl`, `git`, `ssh`, `npm`, `pip`, `cargo`), **WSL2**, and **Docker** normally ignore your operating system's **System Proxy** setting. You have two clean ways to cover them in Clash Nyanpasu:
 
-1. **Zero-config device capture**: Enable **Service Mode** + **TUN Mode** (see [System Proxy, TUN, and Service Mode](../../networking/system-proxy-tun)), which routes local CLI and container traffic transparently at the virtual NIC layer.
+1. **Zero-config device capture**: Enable **Service Mode** + **TUN Mode** (see [System Proxy, TUN, and Service Mode](../../networking/system-proxy-tun/)), which routes local CLI and container traffic transparently at the virtual NIC layer.
 2. **Explicit Mixed Port proxy**: Point specific developer tools at Clash Nyanpasu's **Mixed Port**—ideal when you prefer not to run TUN or only want terminal commands proxied on demand.
 
 ## Step 0: Check your active Mixed Port and use “Copy Env”

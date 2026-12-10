@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge } from "@astrojs/starlight/components";
 
-Start with [your first connection](../../getting-started/first-connection) if you are new. For network problems, follow the [troubleshooting guide](../symptom-guide).
+Start with [your first connection](../../getting-started/first-connection/) if you are new. For network problems, follow the [troubleshooting guide](../symptom-guide/).
 
 ## Application
 
@@ -57,7 +57,7 @@ When you install the system service, the app copies the service binary to a dire
   sudo xattr -dr com.apple.quarantine "<path to the service binary>"
   ```
 
-Then return to **Settings → System Service** and restart the service. For the full Service Mode flow, see [System Proxy and TUN](../../networking/system-proxy-tun).
+Then return to **Settings → System Service** and restart the service. For the full Service Mode flow, see [System Proxy and TUN](../../networking/system-proxy-tun/).
 
 If the problem persists after allowing the app, open a [GitHub issue](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose) with the exact macOS version, app version, and the full warning text.
 
@@ -79,7 +79,7 @@ Open **Settings** and use the folder buttons for the configuration or data direc
 
 Since v1.6.0, configuration and data are stored separately; the log directory is inside the data directory. On Windows, the configuration directory can be customized or migrated. Custom directory settings take precedence over these defaults.
 
-For the Windows portable package, the configuration and data directories are `.config/clash-nyanpasu` and `.data/clash-nyanpasu` beside the executable. See [installation](../../getting-started/install) for package differences.
+For the Windows portable package, the configuration and data directories are `.config/clash-nyanpasu` and `.data/clash-nyanpasu` beside the executable. See [installation](../../getting-started/install/) for package differences.
 
 ### How do I change the application log level?
 
@@ -89,7 +89,7 @@ Older instructions that edit `nyanpasu-config.yaml` refer to the legacy settings
 
 ### How do I enable TUN?
 
-Follow [System Proxy and TUN](../../networking/system-proxy-tun). The required steps depend on your platform and release package. Do not apply old manual permission commands from version 1.x to a 2.0 installation.
+Follow [System Proxy and TUN](../../networking/system-proxy-tun/). The required steps depend on your platform and release package. Do not apply old manual permission commands from version 1.x to a 2.0 installation.
 
 ### Why does my subscription return no usable proxy nodes?
 
@@ -103,12 +103,12 @@ The application/core directory contains bundled resources and core files. Open i
 
 ### Which mode should I use?
 
-Start with [System Proxy and Rule mode](../../networking/system-proxy-tun). Use TUN when you need to include applications that do not follow the operating system's proxy setting, and review its permission requirements first.
+Start with [System Proxy and Rule mode](../../networking/system-proxy-tun/). Use TUN when you need to include applications that do not follow the operating system's proxy setting, and review its permission requirements first.
 
 ### How do I choose or update a core?
 
-Open **Settings → Clash Settings** and use **Core Manager**. For the available engines and compatibility notes, see [Choose and manage a core](../../networking/cores-and-runtime).
+Open **Settings → Clash Settings** and use **Core Manager**. For the available engines and compatibility notes, see [Choose and manage a core](../../networking/cores-and-runtime/).
 
 ### Where do I begin?
 
-See [Profiles and subscriptions](../../features/profiles-and-subscriptions) to import or update a configuration, then [Dashboard and traffic analysis](../../features/connections-rules-traffic) to explore runtime data.
+See [Profiles and subscriptions](../../features/profiles-and-subscriptions/) to import or update a configuration, then [Dashboard and traffic analysis](../../features/connections-rules-traffic/) to explore runtime data.

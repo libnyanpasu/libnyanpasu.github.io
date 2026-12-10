@@ -11,7 +11,7 @@ import { Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
 终端命令行程序（`curl`、`git`、`ssh`、`npm`、`pip`、`cargo`）、**WSL2** 子系统与 **Docker** 守护进程默认**不会读取**操作系统的“系统代理”设置。在 Clash Nyanpasu 中打通开发环境有两种主流方案：
 
-1. **零配置全局接管**：启用 **服务模式 + TUN 模式**（详见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun)），在虚拟网卡层无感接管终端与本地子系统流量。
+1. **零配置全局接管**：启用 **服务模式 + TUN 模式**（详见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)），在虚拟网卡层无感接管终端与本地子系统流量。
 2. **显式连接混合端口**：让开发工具按需连接 Nyanpasu 的**混合端口（Mixed Port）**——无需常驻管理员服务，指哪打哪、互不干扰。
 
 ## 第 0 步：确认生效混合端口与善用“复制环境变量”

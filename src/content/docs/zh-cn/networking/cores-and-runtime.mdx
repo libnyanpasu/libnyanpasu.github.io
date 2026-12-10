@@ -35,7 +35,7 @@ Nyanpasu 需要通过控制通道与后台内核实时通信（读取连接流�
 - **控制通道模式**：
   - **IPC 优先 (不可用时回退 HTTP)** <Badge text="推荐默认" variant="success" />：在支持本地套接字/命名管道的内核上优先通过本地 IPC 通信，免去本地 TCP 端口暴露风险；内核不支持 IPC 时自动回退至 HTTP 控制器。
   - **仅 HTTP**：强制使用传统 Clash RESTful API（`external-controller`，如 `127.0.0.1:9090`）配合 **API 密钥（Secret）** 通信。
-- **IPC 模式下禁用 HTTP 外部控制器**：在 IPC 连接生效时，开启此项会彻底关闭内核的 HTTP 监听端口，防止本机网页脚本或第三方程序探测 Clash API。_（注：如果你需要外接 Yacd、Metacubexd 等外部 Web UI 面板，请保持此开关关闭，详见[远程浏览器访问与外部 Web 面板](../../integrations/remote-access-and-webui)。）_
+- **IPC 模式下禁用 HTTP 外部控制器**：在 IPC 连接生效时，开启此项会彻底关闭内核的 HTTP 监听端口，防止本机网页脚本或第三方程序探测 Clash API。_（注：如果你需要外接 Yacd、Metacubexd 等外部 Web UI 面板，请保持此开关关闭，详见[远程浏览器访问与外部 Web 面板](../../integrations/remote-access-and-webui/)。）_
 - **控制端口策略**：与代理端口一致，外部控制器同样支持 **允许回退**、**固定** 与 **随机** 三种策略。
 
 ## 3. 运行时字段治理：为什么我在 YAML 里改的字段变了？
@@ -77,4 +77,4 @@ flowchart LR
 - **展开「include-all」字段**：在交给内核前由 Nyanpasu 按 Mihomo 语义预先展开代理组中的 `include-all`，提升跨内核兼容性。
 - **启用内置脚本支持**：自动执行内置兼容性修补转换（例如 Hysteria ALPN 字段规范化）。
 
-各顶层 YAML 键的具体含义可查阅下一页[Clash 配置字段参考](../field-reference)。
+各顶层 YAML 键的具体含义可查阅下一页[Clash 配置字段参考](../field-reference/)。

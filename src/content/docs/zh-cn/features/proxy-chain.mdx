@@ -39,7 +39,7 @@ Clash Nyanpasu 2.0 将“它是什么”与“它来自哪里”彻底解耦：
 | **JavaScript**（Boa 引擎）     | 正则清洗假节点与高倍率节点、按地区动态建组、用 `URL` / Base64 解析分享链接、复用社区脚本  | 生态丰富、内置 `nyan:utils` `yaml` 标签、支持导入 ES 模块与 `ctx.storage` 作用域存储 | 需要基础 JS 语法；为保证幂等性不提供运行时 `fetch()`          | [节点清洗与自动分组](../../transform-examples/node-filter-and-groups/)、[多订阅节点加前缀](../../transform-examples/multi-sub-prefix/)                      |
 | **Lua**（Lua 5.4）             | 轻量高速修改配置表、在顺序敏感字段中精确插入键值                                          | 执行极快、内置 `OrderedMap` 保序映射与 `storage`（`nyan.storage`）作用域存储         | 社区现成脚本少于 JavaScript                                   | [Tailscale MagicDNS 保序注入](../../transform-examples/mihomo-tailscale/)、[智能正则图标](../../transform-examples/proxy-group-icons/)                      |
 
-详细的指令表、内置 API 与跨客户端脚本迁移规则请参阅[转换引擎语法与脚本迁移](../transform-engines)。
+详细的指令表、内置 API 与跨客户端脚本迁移规则请参阅[转换引擎语法与脚本迁移](../transform-engines/)。
 
 ## 挂载位置怎么选：专属转换 vs 全局转换
 
@@ -89,7 +89,7 @@ flowchart TD
 
 <Aside type="caution" title="为什么有时写了转换却没在最终配置里生效？">
   常见的两类原因是：追加规则用了 `append__rules` 落在了订阅原有 `MATCH` 兜底规则之后；或者转换修改的
-  `dns`、`tun.stack`、端口等字段被应用的**字段过滤**或**应用接管设置**覆盖。完整优先级规则与排障步骤请阅读[管线优先级与排障指南](../pipeline-and-debugging)。
+  `dns`、`tun.stack`、端口等字段被应用的**字段过滤**或**应用接管设置**覆盖。完整优先级规则与排障步骤请阅读[管线优先级与排障指南](../pipeline-and-debugging/)。
 </Aside>
 
 ## 下一步阅读

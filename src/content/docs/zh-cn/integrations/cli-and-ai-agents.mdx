@@ -13,7 +13,7 @@ Clash Nyanpasu 2.0 在 **设置 → Nyanpasu → 集成** 中原生提供了命�
 
 ## 1. 开启本地命令行连接并配置 `PATH`
 
-`nyanpasu-cli` 默认通过**当前系统用户隔离的本地套接字（Local Socket）**与运行中的桌面端通信，也可通过 HTTPS 连接[远程浏览器访问](../remote-access-and-webui)：
+`nyanpasu-cli` 默认通过**当前系统用户隔离的本地套接字（Local Socket）**与运行中的桌面端通信，也可通过 HTTPS 连接[远程浏览器访问](../remote-access-and-webui/)：
 
 <Steps>
 
@@ -81,7 +81,7 @@ nyanpasu-cli --json core restart
 </TabItem>
 <TabItem label="连接远程 HTTPS 实例">
 
-配合[远程浏览器访问](../remote-access-and-webui)跨设备管控时，使用环境变量传入令牌并绑定界面展示的 CA 根证书指纹（**切勿**将令牌明文直接写在命令行参数里以免留在 Shell 历史记录中）：
+配合[远程浏览器访问](../remote-access-and-webui/)跨设备管控时，使用环境变量传入令牌并绑定界面展示的 CA 根证书指纹（**切勿**将令牌明文直接写在命令行参数里以免留在 Shell 历史记录中）：
 
 ```bash
 export NYANPASU_TOKEN="你的访问令牌"

@@ -1,4 +1,5 @@
-local MAX_MULTIPLIER = 1.5
+local config = ctx.config
+local MAX_MULTIPLIER = ctx.storage.get('max_multiplier', { scope = 'profile' }) or ctx.storage.get('max_multiplier') or 1.5
 local TEST_URL = 'https://www.gstatic.com/generate_204'
 local HIGH_RATE_EXCLUDE_REGEX = '(?i)([2-9]|[1-9][0-9]+)(\\.[0-9]+)?\\s*([x×✕✖]|倍)'
 
@@ -203,4 +204,4 @@ if #created_regions > 0 then
 end
 
 config['proxy-groups'] = groups
-return config
+return ctx.config

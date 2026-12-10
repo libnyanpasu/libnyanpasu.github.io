@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
 
-本页汇总 Clash Nyanpasu 2.0 三种转换引擎（YAML Overlay、JavaScript 与 Lua）的完整语法约定、内置辅助模块，以及从其他 Clash 客户端迁移覆写脚本时的适配要点。如果你还不确定该选用哪种转换类型，请先阅读[配置转换：概念与选型](../proxy-chain/)。
+本页汇总 Clash Nyanpasu 2.0 三种转换引擎（YAML Overlay、JavaScript 与 Lua）的完整语法约定、内置模块、声明式 JSON Schema 脚本配置表单（`defineTransform`）、作用域存储以及从其他 Clash 客户端迁移覆写脚本时的适配要点。如果你还不确定该选用哪种转换类型，请先阅读[配置转换：概念与选型](../proxy-chain/)。
 
 ## YAML Overlay <Badge text="YAML" variant="tip" />
 
@@ -170,49 +170,73 @@ filter__proxy-groups:
 
 ## JavaScript <Badge text="Boa" variant="note" />
 
-JavaScript 引擎基于 Boa 运行时，在独立的内存模块上下文中执行脚本。
+JavaScript 引擎基于 Boa 运行时，在独立的内存 ES 模块上下文中执行脚本。
 
-### 入口约定与异步限制
+### 统一 `ctx` 入口契约与存量兼容
 
-- **标准写法**：使用 ES 模块默认导出函数 `export default function main(config, ctx) { ...; return config; }`（不要书写 TypeScript 类型注解）。第 2 个参数 `ctx` 为可选执行上下文，暴露 [`ctx.storage`](#脚本作用域存储scoped-script-storage)；现有的单参数 `main(config)` 脚本保持 100% 兼容。
-- **传统脚本兼容**：若脚本未写 `export default`，但定义了顶层 `function main(config)`（或 `function main(config, ctx)`），Nyanpasu 会在解析阶段自动为其补上 `export default`，因此大多数社区脚本可直接导入使用。
-- **返回值与异步**：支持 `async function main(config)` 返回 Promise，但必须在约 **2 秒**的等待窗口内完成并返回可序列化为配置映射的对象。返回值经由 `JSON.stringify` 转换，值为 `undefined` 的属性会自动移除。
+- **推荐声明式写法（`defineTransform`）**：从内置模块 `nyan:sdk` 导入 `defineTransform`，既可导出带 JSON Schema 表单的对象写法 `export default defineTransform({ meta?, schema?, uiSchema?, transform(ctx) { ...; return ctx.config; } })`，也可在无需配置表单时直接使用函数简写 `export default defineTransform((ctx) => { ...; return ctx.config; })`。两种形式均采用**单参数 `ctx` 上下文模型**（`{ config, options, storage, meta }`），并在末尾**显式返回**修改后的配置对象（`return ctx.config`）。
+- **全局 `ctx`（`globalThis.ctx`）与存量脚本 100% 兼容**：与 Lua 的全局 `ctx` 表完全对齐，JavaScript 运行时与内置 Monaco 编辑器同样注入了只读全局 `ctx`（含 `ctx.config`、`ctx.storage`、`ctx.options`），因此普通无参函数 `export default () => { ...; return ctx.config; }` 也可直接读写全局 `ctx`。现有的 `export default function (profile)` 与顶层 `function main(config, ctx)` 脚本无需修改即可继续运行（`ctx.config === config`）。
+- **纯 JavaScript 与异步等待窗口**：请书写标准 JavaScript（不要包含 TypeScript `: Type` 类型注解，内置 Monaco 编辑器可通过 `defineTransform` 泛型或 JSDoc 自动获得完整类型推导）。支持 `async` 函数返回 Promise，但必须在约 **2 秒**的等待窗口内解析为配置映射对象（经由 `JSON.stringify` 序列化，值为 `undefined` 的属性会自动剔除）。
+
+<Aside type="caution" title="编写 defineTransform 最容易踩的三个语法坑">
+  1. **请从 `"nyan:sdk"` 导入 `defineTransform`**（注意不是 `defineConfig`）。
+  2. **`export default` 后面不要加 `function`**：`defineTransform(...)` 本身是返回描述符对象的函数调用，正确写法是 `export default defineTransform({ ... })`，**不是** `export default function defineTransform(...)`。
+  3. **`transform(ctx)` 只接收单个 `ctx` 参数且必须显式 `return`**：请通过 `ctx.config` 或解构 `const { config, options, storage } = ctx` 读写配置并在末尾 `return config`；传入双参数 `transform(config, ctx)` 会在编辑器与运行期直接报 `TypeError`。小技巧：在内置 Monaco 编辑器中输入 `nyan-transform`（带 JSON Schema 表单）或 `nyan-transform-fn`（单参数函数简写）按 `Tab` 即可一键生成标准骨架。
+</Aside>
 
 ### 内置模块与可用 Web API
 
-为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内置了非常实用的纯计算 Web API 与专属辅助模块：
+为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内置了纯计算 Web API 与 6 个 `nyan:*` 专属模块：
 
-- **内置模块**：
+- **内置 `nyan:*` 模块**：
+  - `nyan:sdk`：提供 `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })`，支持声明标准 JSON Schema 配置界面并在编辑器中自动推导 `ctx.options` 字面量类型。
   - `nyan:utils`：提供 `yaml` 模板标签，可在 JS 中直接内联书写多行 YAML 并解析为对象。
+  - `nyan:yaml`：内嵌完整 `yaml` 库（`parse`、`stringify` 等）。
+  - `nyan:es-toolkit`：内嵌 `es-toolkit` 集合与对象工具库（`groupBy`、`uniqBy`、`isEqual`、`chunk` 等）。
+  - `nyan:dedent`：自动剥离多行模板字符串的公共缩进。
   - `nyan:js-base64`：提供完整的 `Base64` 编解码工具。
 - **全局 Web API**：`structuredClone()`（深拷贝配置）、`URL`（解析 `vless://`、`trojan://`、`socks5://` 等节点分享链接）、`atob()` / `btoa()`、`TextEncoder` / `TextDecoder`、`console.log` / `info` / `warn` / `error`（隔离记录到对应步骤日志）。
-- **ES 模块导入**：支持通过 `import` 加载应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）或远程 `https://` ES 模块（例如 `https://esm.run/...`，下载后本地缓存最长 30 天；请仅导入可信来源）。
+- **ES 模块导入**：运行期执行时支持通过 `import` 加载应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）或远程 `https://` ES 模块（本地缓存最长 30 天；注意在打开配置弹窗提取 `defineTransform` Schema 时，离线沙箱仅允许加载内置 `nyan:*` 模块以保证秒开与零副作用）。
 
 <Tabs>
-<TabItem label="使用 nyan:utils 内联 YAML">
+<TabItem label="结合 defineTransform 与 nyan:utils">
 
-利用 `yaml` 模板字面量在 JS 脚本中优雅地拼装复杂配置块，无需手写冗长的多层 JSON 引号：
+利用 `defineTransform` 暴露可配置字段，并配合 `yaml` 模板字面量在 JS 中优雅拼装策略组与规则：
 
 ```javascript
+import { defineTransform } from "nyan:sdk";
 import { yaml } from "nyan:utils";
 
-export default function main(config) {
-  const patch = yaml`
-    group:
-      name: AI-Residential
-      type: select
-      proxies:
-        - US-Residential
-        - DIRECT
-    rules:
-      - DOMAIN-SUFFIX,anthropic.com,AI-Residential
-      - DOMAIN-SUFFIX,claude.ai,AI-Residential
-  `;
+export default defineTransform({
+  meta: { name: "AI 专组注入器", version: "1.0.0" },
+  schema: {
+    type: "object",
+    properties: {
+      exitProxy: {
+        type: "string",
+        title: "住宅落地节点名称",
+        default: "US-Residential",
+      },
+    },
+  },
+  transform({ config, options }) {
+    const patch = yaml`
+      group:
+        name: AI-Residential
+        type: select
+        proxies:
+          - ${options.exitProxy}
+          - DIRECT
+      rules:
+        - DOMAIN-SUFFIX,anthropic.com,AI-Residential
+        - DOMAIN-SUFFIX,claude.ai,AI-Residential
+    `;
 
-  config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
-  config.rules = [...patch.rules, ...(config.rules ?? [])];
-  return config;
-}
+    config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
+    config.rules = [...patch.rules, ...(config.rules ?? [])];
+    return config;
+  },
+});
 ```
 
 </TabItem>
@@ -245,35 +269,292 @@ export default function main(config) {
 
 ## Lua <Badge text="Lua 5.4" variant="note" />
 
-Lua 引擎运行在启用 `ALL_SAFE` 标准库预设的 Lua 5.4 环境中：
+Lua 引擎运行在启用 `ALL_SAFE` 标准库预设的 Lua 5.4 环境中，并提供与 JavaScript 对齐的全局 `ctx` 上下文表：
 
-- 当前配置通过全局变量 `config` 传入，脚本末尾必须 `return config`（且返回值必须是键值映射表，返回纯数组序列会报错）。
-- 全局表 `storage`（同时挂载为 `nyan.storage`）提供[脚本作用域存储](#脚本作用域存储scoped-script-storage)，读取出的 JSON 对象会自动转为保序 `OrderedMap` 表。
-- 支持 `console.log`、`console.info`、`console.warn` 与 `console.error` 输出到步骤日志。
+- **统一的全局 `ctx` 表**：`ctx.config` 指向当前 Clash 配置 `OrderedMap`，`ctx.storage` 提供[脚本作用域存储](#脚本作用域存储scoped-script-storage)，`ctx.options` 保存执行上下文传入的已解析选项表。原有的全局 `config`、`storage` 与 `nyan.storage` 依然指向完全相同的底层表引用（`rawequal(ctx.config, config)` 为 `true`），存量 Lua 脚本无需修改即可 100% 兼容。
+- **返回值要求**：脚本末尾必须 `return ctx.config`（或 `return config`），且返回值必须是键值映射表（返回纯数组序列会报错）。
+- **日志输出**：支持 `console.log`、`console.info`、`console.warn` 与 `console.error`（`print` 为 `console.log` 别名）输出到步骤日志。
 - **保序映射 `OrderedMap`**：标准 Lua `table` 的哈希键遍历是无序的，而 Clash 配置中的 `dns.nameserver-policy`、`rule-providers` 等映射往往对键的先后顺序敏感。Nyanpasu 在底层使用 `OrderedMap` 保留源文件的全部键顺序，并提供 `OrderedMap.insert(map, index, key, value)` 按指定位置（从 `1` 开始）插入新键：
 
 ```lua
-config.dns = config.dns or {}
-config.dns['nameserver-policy'] = config.dns['nameserver-policy'] or {}
+ctx.config.dns = ctx.config.dns or {}
+ctx.config.dns['nameserver-policy'] = ctx.config.dns['nameserver-policy'] or {}
 
 -- 将内网域名解析策略精确插入到 nameserver-policy 的第 1 位
 OrderedMap.insert(
-  config.dns['nameserver-policy'],
+  ctx.config.dns['nameserver-policy'],
   1,
   '+.ts.net',
   '100.100.100.100#Tailscale'
 )
 
-return config
+return ctx.config
 ```
 
 更多实现细节可参阅 [Lua 执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs)。
 
+## 声明式脚本选项（`defineTransform`）
+
+在社区流传的覆写脚本中，最常见的痛点是脚本顶部硬编码了一排 `const MAX_MULTIPLIER = 1.5`、落地节点账号密码或分流域名数组——普通用户不仅得进代码改常量，一旦该脚本是通过远程 URL 订阅的，下次自动更新就会把个人参数全部冲掉。
+
+借助 `nyan:sdk` 的 `defineTransform`，JavaScript 转换脚本可以直接声明标准的 **JSON Schema（Draft 2020-12 严格安全子集）** 与可选的 **JSON Forms `uiSchema`**。Clash Nyanpasu 会基于 `@nyanpasu/ui` 原生 M3E 组件自动渲染 **配置选项（Configure Options）** 图形弹窗，在 Rust 领域层完成严格校验并将配置保存在 `profiles.yaml` 中，运行期向 `transform(ctx)` 注入深度冻结的 `ctx.options`（同时在内置 Monaco 编辑器中提供完整的字面量联合类型补全）。
+
+### 四种脚本参数化方式怎么选
+
+| 方案 | 数据保存位置 | 是否随备份与云同步？ | 最佳适用场景 |
+| :--- | :----------- | :------------------- | :----------- |
+| **YAML Overlay** | `.yaml` 转换文件内 | 是 | 固定规则增删、静态 DNS/TUN 模板及无需图形表单的简单 `filter__` 筛选 |
+| **`defineTransform`（`schema` + `ctx.options`）** | `profiles.yaml` | 是（含本地备份与多端云同步） | 为本地或远程 `.js` 脚本自动生成类型安全的开关、下拉框、数值、脱敏密码框与域名标签表单 |
+| **脚本作用域存储（`ctx.storage`）** | `script-storage.redb` | 仅限本机数据目录 | JS 与 Lua 通用的自由 JSON 键值字典，或按单份订阅隔离的 `{ scope: "profile" }` 差异化参数 |
+| **`ctx.options` + `ctx.storage` 分层组合** | `profiles.yaml` + `script-storage.redb` | 默认项可同步；单订阅覆盖本机隔离 | 在 **配置选项** 中设置可视化全局默认参数，同时在组合配置中按需用 `profile` 作用域覆盖个别订阅 |
+
+### 支持的 JSON Schema 与 JSON Forms `uiSchema` 字段原语
+
+根级 `schema` 必须为 `type: "object"`，最多声明 **`64` 个属性**，属性键名需满足 `^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$`（禁止 `additionalProperties: true`）：
+
+| JSON Schema 属性定义 | 渲染的 M3E 控件 | 支持的校验约束与 `uiSchema` 选项 | `ctx.options` 推导类型 |
+| :------------------- | :-------------- | :------------------------------- | :--------------------- |
+| `{ type: "boolean", title?, default? }` | M3E 开关行（Switch） | `description`、`default` | `boolean` |
+| `{ type: "string", title?, default? }` | 单行输入 / 多行文本域 / 密码框 | `minLength`、`maxLength`、`pattern`（预编译正则校验）、`format: "password"` 或 `writeOnly: true`（遮罩输入且日志自动脱敏）、`uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string` |
+| `{ type: "string", oneOf: [{ const, title?, description? }] }`（或 `enum: [...]`） | 下拉单选框（Select） | `1`–`256` 个不重复候选项（同一字段不可混用 `enum` 与 `oneOf`） | 字面量联合类型（如 `"balanced" \| "strict"`） |
+| `{ type: "number" \| "integer", title?, default? }` | 数值输入框 | `minimum`、`maximum`、`multipleOf`（`> 0`） | `number` |
+| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }` | 多选复选卡片组 | `minItems`、`maxItems`，选中结果保持候选项声明顺序 | `readonly ("hk" \| "jp")[]` |
+| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }` | 字符串列表标签编辑器 | `minItems`、`maxItems`（上限 `1024`）、`uniqueItems`、`uiSchema` `options: { placeholder }` | `readonly string[]` |
+
+省略 `uiSchema` 时，Nyanpasu 会严格按照 `schema.properties` 在脚本中的声明顺序自动生成纵向表单（`VerticalLayout`）。当你需要分组标题、双列排布或声明式显隐/禁用联动时，可补充标准 JSON Forms `uiSchema`：
+
+- **布局容器**：`VerticalLayout`、`HorizontalLayout` 与 `Group`（`{ type: "Group", label: "常规设置", description?: "...", elements: [...] }`）。
+- **字段控件**：`{ type: "Control", scope: "#/properties/<字段名>", label?, description?, options?: { placeholder?, multi?, format?: "password" }, rule? }`。
+- **声明式联动规则 `rule`**：`{ effect: "SHOW" | "HIDE" | "ENABLE" | "DISABLE", condition: { scope: "#/properties/<目标字段>", schema: { const: <值> } | { enum: [<候选值>] } } }`。严禁在 `schema` 或 `uiSchema` 中传入 JS 回调函数，确保渲染表单时绝不执行不可信脚本逻辑。
+
+### 离线沙箱提取、安全配额与升级回退保护
+
+- **零副作用沙箱提取**：打开 **配置选项** 弹窗时，后端在启用 `RuntimeLimits`（循环次数、递归深度与栈空间硬上限）的隔离 Boa 上下文中评估模块顶层代码，**仅开放内置 `nyan:*` 模块**、不注入 `storage`、且**绝不调用 `transform(ctx)`**。因此声明式脚本顶层请勿导入 `./local.mjs` 或 `https://` 外部模块。
+- **容量上限与密钥脱敏**：单个脚本保存的选项 JSON 序列化总大小上限为 **`64 KiB`**。凡标记 `format: "password"`、`writeOnly: true` 或 `uiSchema` `options.format: "password"` 的字段，在诊断与运行日志中均会自动替换为 `"[REDACTED]"`。
+- **脚本升级不崩溃**：构建期调用 `resolve_script_options` 合并 `default` 与已保存配置。若远程脚本作者升级了 Schema 导致旧保存值超出新范围、枚举项被删或字段改名，系统会自动忽略失效旧值并安全回退到最新 `default`，绝不会导致配置构建崩溃断网。
+
+### 社区高频实战配方
+
+<Tabs>
+<TabItem label="高倍率过滤与双栈/UDP 批量调优">
+
+一键剔除流量/到期假节点、按自定义倍率上限将高倍率节点移出自动测速组、为双栈宽带批量写入 `ip-version: "ipv4-prefer"` 与 `udp: true`，并清理不兼容的订阅遗留字段：
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+const DUMMY_RE = /剩余流量|套餐到期|过期|官网|重置|traffic|expire|website/i;
+const MULTIPLIER_RE = /(?:^|[^a-zA-Z0-9])(\d+(?:\.\d+)?)\s*(?:[xX](?![a-zA-Z])|[×✕✖]|倍)/;
+
+export default defineTransform({
+  meta: {
+    name: "节点净化与双栈调优",
+    version: "1.0.0",
+    description: "清理信息假节点、限制自动测速组倍率，并批量统一节点 IP 栈与 UDP 开关",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      maxMultiplier: {
+        type: "number",
+        title: "自动测速组最高倍率",
+        default: 1.5,
+        minimum: 0.1,
+        maximum: 10,
+        multipleOf: 0.1,
+      },
+      ipVersion: {
+        type: "string",
+        title: "节点双栈连接偏好",
+        default: "ipv4-prefer",
+        oneOf: [
+          { const: "dual", title: "保持默认双栈 (dual)" },
+          { const: "ipv4-prefer", title: "优先 IPv4（推荐，防双栈识别漂移）" },
+          { const: "ipv4", title: "仅使用 IPv4" },
+        ],
+      },
+      forceUdp: {
+        type: "boolean",
+        title: "批量开启节点 UDP 转发",
+        default: true,
+      },
+    },
+  },
+  transform({ config, options }) {
+    delete config["global-client-fingerprint"];
+
+    const highRate = new Set();
+    config.proxies = (config.proxies ?? [])
+      .filter((proxy) => proxy?.name && !DUMMY_RE.test(proxy.name))
+      .map((proxy) => {
+        const match = MULTIPLIER_RE.exec(proxy.name);
+        if (match && Number(match[1]) > options.maxMultiplier) {
+          highRate.add(proxy.name);
+        }
+        return {
+          ...proxy,
+          "ip-version": options.ipVersion,
+          ...(options.forceUdp ? { udp: true } : {}),
+        };
+      });
+
+    for (const group of config["proxy-groups"] ?? []) {
+      if (["url-test", "fallback", "load-balance"].includes(group.type) && Array.isArray(group.proxies)) {
+        const filtered = group.proxies.filter((name) => !highRate.has(name));
+        if (filtered.length > 0) group.proxies = filtered;
+      }
+    }
+    return config;
+  },
+});
+```
+
+</TabItem>
+<TabItem label="脱敏住宅 Socks5 链接 + 链式落地">
+
+通过带遮罩保护的密码框粘贴单条静态住宅 IP 分享链接（`socks5://user:pass@ip:port#名称`），搭配 JSON Forms `Group` 与 `SHOW` 联动规则，自动通过 `dialer-proxy` 串联到机场前置组（Mihomo 内核）并分流指定 AI 域名列表：
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+export default defineTransform({
+  meta: {
+    name: "静态住宅 IP 链式落地",
+    version: "1.0.0",
+    description: "解析 Socks5 住宅代理链接并通过机场前置策略组链式拨号",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      enabled: {
+        type: "boolean",
+        title: "启用住宅 IP 链式落地",
+        default: true,
+      },
+      socksUri: {
+        type: "string",
+        title: "Socks5 分享链接",
+        format: "password",
+        pattern: "^socks5://.+",
+      },
+      transitGroup: {
+        type: "string",
+        title: "机场前置中转策略组",
+        default: "Proxies",
+      },
+      domains: {
+        type: "array",
+        title: "走住宅落地的目标域名",
+        default: ["openai.com", "chatgpt.com", "anthropic.com", "claude.ai"],
+        maxItems: 64,
+        items: { type: "string", minLength: 3 },
+      },
+    },
+  },
+  uiSchema: {
+    type: "VerticalLayout",
+    elements: [
+      { type: "Control", scope: "#/properties/enabled" },
+      {
+        type: "Group",
+        label: "落地凭据与分流域名",
+        rule: {
+          effect: "SHOW",
+          condition: { scope: "#/properties/enabled", schema: { const: true } },
+        },
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/socksUri",
+            options: {
+              placeholder: "socks5://user:pass@198.51.100.10:1080#US-Residential",
+              format: "password",
+            },
+          },
+          { type: "Control", scope: "#/properties/transitGroup" },
+          {
+            type: "Control",
+            scope: "#/properties/domains",
+            options: { placeholder: "example.com" },
+          },
+        ],
+      },
+    ],
+  },
+  transform({ config, options }) {
+    if (!options.enabled || !options.socksUri) return config;
+
+    const parsed = new URL(options.socksUri);
+    const nodeName = decodeURIComponent(parsed.hash.slice(1)) || "Residential-Exit";
+    const groupName = "Residential-AI";
+
+    const landingNode = {
+      name: nodeName,
+      type: "socks5",
+      server: parsed.hostname,
+      port: Number(parsed.port),
+      ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
+      ...(parsed.password ? { password: decodeURIComponent(parsed.password) } : {}),
+      udp: true,
+      "dialer-proxy": options.transitGroup,
+    };
+
+    config.proxies = [...(config.proxies ?? []), landingNode];
+    config["proxy-groups"] = [
+      ...(config["proxy-groups"] ?? []),
+      { name: groupName, type: "select", proxies: [nodeName, options.transitGroup, "DIRECT"] },
+    ];
+    const domainRules = options.domains.map((d) => `DOMAIN-SUFFIX,${d},${groupName}`);
+    config.rules = [...domainRules, ...(config.rules ?? [])];
+    return config;
+  },
+});
+```
+
+</TabItem>
+<TabItem label="ctx.options + ctx.storage 分层参数">
+
+用 `ctx.options` 提供图形化全局默认前缀，再允许通过 `ctx.storage.get(key, { scope: "profile" })` 按单份订阅覆盖，使**同一份脚本**即可服务组合配置中的多份成员订阅：
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+export default defineTransform({
+  meta: { name: "多订阅分层前缀", version: "1.0.0" },
+  schema: {
+    type: "object",
+    properties: {
+      defaultPrefix: {
+        type: "string",
+        title: "默认节点前缀",
+        default: "[主力] ",
+      },
+    },
+  },
+  transform({ config, options, storage }) {
+    const profilePrefix = storage.get("prefix", { scope: "profile" });
+    const prefix =
+      typeof profilePrefix === "string" && profilePrefix.length > 0
+        ? profilePrefix
+        : options.defaultPrefix;
+
+    config.proxies = (config.proxies ?? []).map((p) => ({
+      ...p,
+      name: p.name.startsWith(prefix) ? p.name : `${prefix}${p.name}`,
+    }));
+    return config;
+  },
+});
+```
+
+</TabItem>
+</Tabs>
+
 ## 脚本作用域存储（Scoped Script Storage）
 
-当你将同一条 JavaScript 或 Lua 脚本复用于多份订阅，或者订阅了远程社区脚本（每次同步都会覆盖脚本源文件）时，把个人阈值、开关或补充规则硬编码在脚本代码里非常容易在刷新后丢失。
+当你将同一条 JavaScript 或 Lua 脚本复用于多份订阅、需要为不同订阅设置差异化参数而不想复制多份脚本文件时，**脚本作用域存储**在独立的 `script-storage.redb` 数据库中为每条 JavaScript 与 Lua 转换提供受严格命名空间隔离与配额保护的持久化 JSON 键值存储。
 
-**脚本作用域存储**在独立的 `script-storage.redb` 数据库中为每条 JavaScript 与 Lua 转换提供受严格命名空间隔离与配额保护的持久化 JSON 键值存储。你可以在 **配置** 页面任意脚本卡片菜单或详情页顶栏点击 **管理脚本存储** 可视化增删改查键值，让脚本在构建时按需读取参数而无需改动脚本源码。
+你可以在 **配置** 页面任意脚本卡片菜单或详情页顶栏点击 **管理脚本存储** 可视化增删改查键值，让脚本在构建时按需读取参数而无需改动脚本源码。
 
 ### 双层隔离作用域
 
@@ -288,7 +569,7 @@ return config
 
 ### 接口速查与双引擎示例
 
-JavaScript 通过入口函数第 2 个参数 `ctx.storage` 访问，Lua 通过全局表 `storage`（或 `nyan.storage`）访问同一套存储契约：
+JavaScript 通过 `ctx.storage`（在 `defineTransform({ transform(ctx) })` 与传统 `main(config, ctx)` 中一致）访问；Lua 通过 `ctx.storage`（同时挂载为全局 `storage` 与 `nyan.storage`）访问同一套存储契约：
 
 | 方法                        | 返回值（JS / Lua）             | 行为说明                                                                                                                |
 | :-------------------------- | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
@@ -305,50 +586,53 @@ JavaScript 通过入口函数第 2 个参数 `ctx.storage` 访问，Lua 通过�
 读取 `"script"` 作用域下的默认倍率上限，并允许通过 `"profile"` 配置作用域为单份订阅单独覆盖参数：
 
 ```javascript
-export default function main(config, ctx) {
-  const defaultCap = ctx.storage.get("max_multiplier") ?? 2;
-  const maxMultiplier = ctx.storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+import { defineTransform } from "nyan:sdk";
 
-  const extraRules = ctx.storage.get("prepend_rules", { scope: "profile" }) ?? [];
+export default defineTransform({
+  transform({ config, storage }) {
+    const defaultCap = storage.get("max_multiplier") ?? 2;
+    const maxMultiplier = storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+    const extraRules = storage.get("prepend_rules", { scope: "profile" }) ?? [];
 
-  const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖倍率]/i;
-  config.proxies = (config.proxies ?? []).filter((proxy) => {
-    const match = ratioPattern.exec(proxy.name ?? "");
-    return !match || Number(match[1]) <= maxMultiplier;
-  });
+    const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖倍率]/i;
+    config.proxies = (config.proxies ?? []).filter((proxy) => {
+      const match = ratioPattern.exec(proxy.name ?? "");
+      return !match || Number(match[1]) <= maxMultiplier;
+    });
 
-  if (Array.isArray(extraRules) && extraRules.length > 0) {
-    config.rules = [...extraRules, ...(config.rules ?? [])];
-  }
-  return config;
-}
+    if (Array.isArray(extraRules) && extraRules.length > 0) {
+      config.rules = [...extraRules, ...(config.rules ?? [])];
+    }
+    return config;
+  },
+});
 ```
 
 </TabItem>
-<TabItem label="Lua (storage / nyan.storage)">
+<TabItem label="Lua (ctx.storage / storage)">
 
-使用全局 `storage` 表（注意使用点号 `storage.get(...)` 调用，而非冒号方法调用）合并脚本默认参数与当前配置专属覆盖值：
+使用 `ctx.storage`（注意使用点号 `ctx.storage.get(...)` 调用，而非冒号方法调用）合并脚本默认参数与当前配置专属覆盖值：
 
 ```lua
-local max_multiplier = storage.get('max_multiplier', { scope = 'profile' })
-  or storage.get('max_multiplier')
+local max_multiplier = ctx.storage.get('max_multiplier', { scope = 'profile' })
+  or ctx.storage.get('max_multiplier')
   or 2
 
-local extra_rules = storage.get('prepend_rules', { scope = 'profile' }) or {}
+local extra_rules = ctx.storage.get('prepend_rules', { scope = 'profile' }) or {}
 
 if type(extra_rules) == 'table' and #extra_rules > 0 then
   local merged = {}
   for _, rule in ipairs(extra_rules) do
     table.insert(merged, rule)
   end
-  for _, rule in ipairs(config.rules or {}) do
+  for _, rule in ipairs(ctx.config.rules or {}) do
     table.insert(merged, rule)
   end
-  config.rules = merged
+  ctx.config.rules = merged
 end
 
 console.info('已应用倍率上限 max_multiplier=' .. tostring(max_multiplier))
-return config
+return ctx.config
 ```
 
 </TabItem>
@@ -372,11 +656,13 @@ return config
 
 ## 从其他客户端迁移覆写脚本
 
-如果你正从 Clash Verge Rev、Mihomo Party 或旧版 Clash for Windows（CFW Parsers）迁移现成脚本，只需留意以下四处差异：
+如果你正从 Clash Verge Rev、Mihomo Party、Sub-Store 或旧版 Clash for Windows（CFW Parsers）迁移现成脚本，只需留意以下差异：
 
-| 迁移维度               | 其他客户端常见写法                                                     | Clash Nyanpasu 2.0 适配方式                                                                                                                                                      |
-| :--------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JS 入口导出**        | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`                                                                                                                                  |
-| **按订阅名分支**       | `function main(config, profileName)` 判断第 2 个参数                   | 第 2 个参数为上下文对象 `ctx`（`{ storage }`）而非订阅名字符串；请将该脚本挂载为对应订阅的**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
-| **拉取远程规则文本**   | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块                                                   |
-| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可                                                                |
+| 迁移维度 | 其他客户端常见写法 | Clash Nyanpasu 2.0 适配方式 |
+| :------- | :----------------- | :-------------------------- |
+| **JS 入口导出** | 顶层 `function main(config) { ... }` | **无需修改**，解析器会自动补齐 `export default`；新编写的可配置脚本推荐升级为 `defineTransform({ schema, transform(ctx) })` |
+| **脚本顶部常量与 `$arguments`** | 在代码开头手改 `const PREFIX = ...` 或使用 Sub-Store `$arguments` 参数 | 在 `defineTransform({ schema })` 中声明 JSON Schema，直接通过 **配置选项** 图形表单维护参数（`ctx.options`），远程脚本自动更新不再冲掉个人配置 |
+| **按订阅名分支** | `function main(config, profileName)` 判断第 2 个参数 | 传统 `main(config, ctx)` 第 2 个参数为 `ctx`（`{ config, storage, options }`）而非订阅名字符串；请挂载为**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
+| **Verge `Merge.yaml` 数组覆盖习惯** | 因 Verge 的 Merge 写 `rules:` 会覆盖整张规则表而被迫写 JS 脚本 | 直接创建轻量 **YAML Overlay** 并使用 `prepend__rules:` 与 `append__proxy-groups:`，无损保留订阅原有规则与策略组 |
+| **拉取远程规则文本** | 在脚本内调用 `fetch()` 动态拉取规则列表 | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块 |
+| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可 |

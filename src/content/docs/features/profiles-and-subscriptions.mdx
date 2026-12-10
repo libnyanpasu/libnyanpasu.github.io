@@ -90,9 +90,17 @@ Open any remote profile card's detail view to fine-tune how updates are fetched 
 Clicking **Edit** on a profile or transform opens Nyanpasu's built-in **Monaco Editor**:
 
 - **YAML & Overlay Intellisense**: Schema validation, hover documentation, and code snippets for Clash fields and `prepend__` / `append__` / `override__` / `filter__` directives.
-- **JavaScript & Lua Intellisense**: Typed completions for the `config` object/table, `ctx.storage` and `storage` (`nyan.storage`) scoped storage helpers, `OrderedMap`, `console` logging, and built-in Boa / Lua 5.4 globals.
+- **JavaScript & Lua Intellisense**: Const-generic `ctx.options` autocomplete inferred directly from your `nyan:sdk` `defineTransform({ schema })` JSON Schema (plus the `nyan-transform` Tab snippet and single-parameter `transform(ctx)` signature checks), unified `ctx` (`ctx.config`, `ctx.options`, `ctx.storage`) completions across JavaScript and Lua, `OrderedMap`, `console` logging, and built-in Boa / Lua 5.4 globals.
 - **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain/) so scheduled refreshes never wipe out your edits.
 - **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.
+
+## Configure declarative script options (`defineTransform`)
+
+For JavaScript transforms authored with `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` from `nyan:sdk`, choose **Configure Options** from the card's action menu (or the transform detail header) to edit script parameters through an automatically generated Material 3 Expressive form:
+
+- **Standard JSON Schema & JSON Forms UI**: Renders type-checked switches, selects, numeric fields, multi-select cards, domain chip lists, and masked `format: "password"` inputs, supporting `Group` / `HorizontalLayout` sections and declarative `SHOW` / `HIDE` / `ENABLE` / `DISABLE` rules.
+- **Upgrade-safe & synced in `profiles.yaml`**: Option values live in `profiles.yaml` outside the `.js` file—so remote script refreshes never wipe out your multiplier caps, domain lists, or residential proxy credentials, and saved options travel automatically with local backups and Cloud Sync.
+- **One-click reset & live rebuilds**: Reset individual fields or click **Reset to Defaults** to fall back to schema defaults. Saving options immediately triggers runtime reconciliation whenever an active profile uses that script (see [Declarative Script Options](../transform-engines#declarative-script-options-definetransform)).
 
 ## Parameterize scripts with Script Storage
 

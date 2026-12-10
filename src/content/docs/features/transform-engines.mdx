@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
 
-This reference covers the exact syntax, built-in modules, and runtime semantics of Clash Nyanpasu 2.0's three transform engines—YAML Overlay, JavaScript, and Lua—along with tips for migrating scripts from other Clash clients. If you are deciding which engine to use, start with [Profile Transforms: Concepts and Selection](../proxy-chain/).
+This reference covers the exact syntax, built-in modules, declarative JSON Schema options UI (`defineTransform`), scoped storage, and runtime semantics of Clash Nyanpasu 2.0's three transform engines—YAML Overlay, JavaScript, and Lua—along with practical patterns for migrating scripts from other Clash clients. If you are deciding which engine to use, start with [Profile Transforms: Concepts and Selection](../proxy-chain/).
 
 ## YAML Overlay <Badge text="YAML" variant="tip" />
 
@@ -173,49 +173,73 @@ filter__proxy-groups:
 
 ## JavaScript <Badge text="Boa" variant="note" />
 
-The JavaScript runner executes scripts in an isolated in-memory module context powered by Boa.
+The JavaScript runner executes scripts in an isolated in-memory ES module context powered by Boa.
 
-### Entry contract and async window
+### Unified `ctx` entry contract and legacy compatibility
 
-- **Recommended form**: export a default function `export default function main(config, ctx) { ...; return config; }` in standard JavaScript (do not include TypeScript type annotations). The second parameter `ctx` is optional and exposes [`ctx.storage`](#scoped-script-storage); existing single-parameter `main(config)` scripts remain 100% compatible.
-- **Legacy `main` compatibility**: if a script has no `export default` declaration but defines a top-level `function main(config)` (or `function main(config, ctx)`), Nyanpasu automatically wraps it with `export default`, allowing most community override scripts to run unmodified.
-- **Return value and Promises**: `async` functions and Promises are awaited for up to roughly **2 seconds** and must resolve to a mapping-compatible object. Returned objects pass through `JSON.stringify`, so properties set to `undefined` are omitted.
+- **Recommended declarative form (`defineTransform`)**: import `defineTransform` from `nyan:sdk` and export either a full descriptor `export default defineTransform({ meta?, schema?, uiSchema?, transform(ctx) { ...; return ctx.config; } })` or—when no `schema` / `meta` UI is needed—the single-argument function shorthand `export default defineTransform((ctx) => { ...; return ctx.config; })`. In both forms, `ctx` is a **single frozen context object** (`{ config, options, storage, meta }`) and the function **must explicitly return** the modified configuration mapping (`return ctx.config`).
+- **Global `ctx` (`globalThis.ctx`) & legacy function compatibility**: aligned with Lua's global `ctx` table, the JavaScript runtime and Monaco editor also expose a read-only global `ctx` (`ctx.config`, `ctx.storage`, `ctx.options`, `ctx.meta`), so concise scripts like `export default () => { ...; return ctx.config; }` work directly without importing `nyan:sdk`. Traditional `export default function main(config, ctx) { ...; return config; }` and top-level `function main(config)` scripts remain 100% supported (`ctx.config === config`).
+- **Plain JavaScript & async window**: write standard JavaScript without TypeScript `: Type` syntax annotations (use JSDoc or `defineTransform` for full Monaco type inference). `async` functions and Promises are awaited for up to roughly **2 seconds** and serialized via `JSON.stringify` (properties set to `undefined` are omitted).
+
+<Aside type="caution" title="Three common defineTransform syntax pitfalls">
+  1. **Import `defineTransform` from `"nyan:sdk"`** (not `defineConfig`).
+  2. **Do not put `function` after `export default`**: `defineTransform(...)` is a function call returning a descriptor, so write `export default defineTransform({ ... })`, **not** `export default function defineTransform(...)`.
+  3. **`transform(ctx)` takes a single `ctx` argument and must `return` the config**: read or destructure `const { config, options, storage } = ctx` and `return config` at the end. Passing two positional parameters `transform(config, ctx)` throws a `TypeError`. Tip: type `nyan-transform` (with JSON Schema) or `nyan-transform-fn` (function shorthand) in the built-in Monaco editor and press `Tab` to insert a ready-to-run skeleton.
+</Aside>
 
 ### Built-in modules and Web APIs
 
-To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but provides pure Web APIs and built-in helper modules:
+To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but provides pure Web APIs and six built-in `nyan:*` modules:
 
-- **Built-in modules**:
+- **Built-in `nyan:*` modules**:
+  - `nyan:sdk`: exports `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` for declarative JSON Schema configuration forms and full Monaco `ctx.options` inference.
   - `nyan:utils`: exports the `yaml` tagged template literal for parsing inline YAML blocks directly into JavaScript objects.
+  - `nyan:yaml`: embeds the `yaml` package (`parse`, `stringify`, AST helpers).
+  - `nyan:es-toolkit`: embeds `es-toolkit` collection and object utilities (`groupBy`, `uniqBy`, `isEqual`, `chunk`, etc.).
+  - `nyan:dedent`: strips common leading indentation from multi-line template strings.
   - `nyan:js-base64`: exports the `Base64` encoder/decoder utility.
 - **Global Web APIs**: `structuredClone()`, `URL` (ideal for parsing `vless://`, `trojan://`, or `socks5://` share links), `atob()` / `btoa()`, `TextEncoder` / `TextDecoder`, and per-step isolated `console.log` / `info` / `warn` / `error`.
-- **ES module imports**: `import` resolves relative modules inside the app's `scripts` directory (such as `./shared.mjs`) as well as remote `https://` ES modules (cached locally for up to 30 days; only import trusted URLs).
+- **ES module imports**: during runtime execution, `import` also resolves relative modules inside the app's `scripts` directory (such as `./shared.mjs`) and remote `https://` ES modules (cached locally for up to 30 days; note that top-level `defineTransform` manifest inspection allows only built-in `nyan:*` modules so UI inspection remains instant and offline).
 
 <Tabs>
 <TabItem label="Inline YAML with nyan:utils">
 
-Use the `yaml` template tag to assemble structured config blocks cleanly without deeply nested JSON punctuation:
+Combine `defineTransform` and `yaml` template literals to inject structured blocks without deeply nested JSON punctuation:
 
 ```javascript
+import { defineTransform } from "nyan:sdk";
 import { yaml } from "nyan:utils";
 
-export default function main(config) {
-  const patch = yaml`
-    group:
-      name: AI-Residential
-      type: select
-      proxies:
-        - US-Residential
-        - DIRECT
-    rules:
-      - DOMAIN-SUFFIX,anthropic.com,AI-Residential
-      - DOMAIN-SUFFIX,claude.ai,AI-Residential
-  `;
+export default defineTransform({
+  meta: { name: "AI Group Injector", version: "1.0.0" },
+  schema: {
+    type: "object",
+    properties: {
+      exitProxy: {
+        type: "string",
+        title: "Residential Exit Node",
+        default: "US-Residential",
+      },
+    },
+  },
+  transform({ config, options }) {
+    const patch = yaml`
+      group:
+        name: AI-Residential
+        type: select
+        proxies:
+          - ${options.exitProxy}
+          - DIRECT
+      rules:
+        - DOMAIN-SUFFIX,anthropic.com,AI-Residential
+        - DOMAIN-SUFFIX,claude.ai,AI-Residential
+    `;
 
-  config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
-  config.rules = [...patch.rules, ...(config.rules ?? [])];
-  return config;
-}
+    config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
+    config.rules = [...patch.rules, ...(config.rules ?? [])];
+    return config;
+  },
+});
 ```
 
 </TabItem>
@@ -248,35 +272,292 @@ See the [JavaScript runner source](https://github.com/libnyanpasu/clash-nyanpasu
 
 ## Lua <Badge text="Lua 5.4" variant="note" />
 
-The Lua runner executes Lua 5.4 with `mlua`'s `ALL_SAFE` standard-library preset:
+The Lua runner executes Lua 5.4 with `mlua`'s `ALL_SAFE` standard-library preset and exposes an aligned global `ctx` table alongside legacy globals:
 
-- The working configuration is exposed as the global `config` table; the script must end with `return config` (returning a mapping table—returning a sequence or scalar fails the step).
-- `storage` (also aliased as `nyan.storage`) provides [Scoped Script Storage](#scoped-script-storage), decoding stored JSON objects into `OrderedMap`-backed tables.
-- `console.log`, `console.info`, `console.warn`, and `console.error` write to the step's log tab.
+- **Unified `ctx` global**: `ctx.config` holds the working Clash configuration `OrderedMap`, `ctx.storage` exposes [Scoped Script Storage](#scoped-script-storage), and `ctx.options` holds any resolved option map passed in the execution context. Existing top-level `config`, `storage`, and `nyan.storage` globals point to the exact same tables (`rawequal(ctx.config, config)` is `true`), so all existing Lua scripts remain 100% compatible.
+- **Return requirement**: the script must end with `return ctx.config` (or `return config`), returning a mapping table—returning a sequence or scalar fails the step.
+- **Logging**: `console.log`, `console.info`, `console.warn`, and `console.error` (`print` aliases `console.log`) write to the step's log tab.
 - **Preserving key order with `OrderedMap`**: ordinary Lua hash tables do not preserve insertion order, whereas fields like `dns.nameserver-policy` and `rule-providers` can depend on key order. Nyanpasu backs YAML mappings with `OrderedMap` so original key order survives, and provides `OrderedMap.insert(map, index, key, value)` for 1-based positional insertion:
 
 ```lua
-config.dns = config.dns or {}
-config.dns['nameserver-policy'] = config.dns['nameserver-policy'] or {}
+ctx.config.dns = ctx.config.dns or {}
+ctx.config.dns['nameserver-policy'] = ctx.config.dns['nameserver-policy'] or {}
 
 -- Insert an internal domain resolver policy at position 1
 OrderedMap.insert(
-  config.dns['nameserver-policy'],
+  ctx.config.dns['nameserver-policy'],
   1,
   '+.ts.net',
   '100.100.100.100#Tailscale'
 )
 
-return config
+return ctx.config
 ```
 
 See the [Lua runner source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs) for implementation details.
 
+## Declarative Script Options (`defineTransform`)
+
+Most community override scripts force users to hand-edit hardcoded constants (`const MAX_MULTIPLIER = 1.5`, residential proxy credentials, or custom domain arrays) at the top of the `.js` file—which gets wiped out every time a remote script refreshes.
+
+With `defineTransform` from `nyan:sdk`, a JavaScript transform declares a standard **JSON Schema (Draft 2020-12 subset)** and an optional **JSON Forms `uiSchema`**. Clash Nyanpasu automatically renders a Material 3 Expressive **Configure Options** dialog on the profile card and detail page, validates user edits in Rust, persists values in `profiles.yaml`, and injects a deeply frozen `ctx.options` object at runtime (with full literal-union autocomplete in the built-in Monaco editor).
+
+### Choosing how to parameterize a transform
+
+| Approach | Where values live | Synced across devices? | Best for |
+| :------- | :---------------- | :--------------------- | :------- |
+| **YAML Overlay** | Inline `.yaml` transform | Yes | Fixed rules, static DNS/TUN blocks, and simple `filter__` predicates that need no form UI |
+| **`defineTransform` (`schema` + `ctx.options`)** | `profiles.yaml` | Yes (backups & Cloud Sync) | Typed graphical forms (switches, selects, numbers, masked secrets, domain chips) shared by the script |
+| **Scoped Script Storage (`ctx.storage`)** | `script-storage.redb` | Local Data directory only | Free-form JSON dictionaries or per-subscription overrides (`{ scope: "profile" }`) in JS and Lua |
+| **Layered `ctx.options` + `ctx.storage`** | `profiles.yaml` + `script-storage.redb` | Defaults synced; local overrides isolated | Setting graphical script-wide defaults in **Configure Options** while overriding specific keys per subscription in a Composition |
+
+### Supported JSON Schema & JSON Forms `uiSchema` primitives
+
+Root `schema` must declare `type: "object"` with up to **`64` properties** whose keys match `^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$` (`additionalProperties: true` is forbidden):
+
+| JSON Schema property shape | M3E UI widget | Supported constraints & `uiSchema` hints | `ctx.options` type |
+| :------------------------- | :------------ | :--------------------------------------- | :----------------- |
+| `{ type: "boolean", title?, default? }` | Switch row | `description`, `default` | `boolean` |
+| `{ type: "string", title?, default? }` | Outlined Input / Textarea / PasswordInput | `minLength`, `maxLength`, `pattern` (pre-compiled regex), `format: "password"` or `writeOnly: true` (masked & redacted in logs), `uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string` |
+| `{ type: "string", oneOf: [{ const, title?, description? }] }` _(or `enum: [...]`)_ | Outlined Select | `1`–`256` unique choices (cannot mix `enum` and `oneOf` on one field) | Literal union (e.g. `"balanced" \| "strict"`) |
+| `{ type: "number" \| "integer", title?, default? }` | Numeric Input | `minimum`, `maximum`, `multipleOf` (`> 0`) | `number` |
+| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }` | Multi-Select Checkbox cards | `minItems`, `maxItems`, preserves declared choice order | `readonly ("hk" \| "jp")[]` |
+| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }` | String List chip editor | `minItems`, `maxItems` (up to `1024`), `uniqueItems`, `uiSchema` `options: { placeholder }` | `readonly string[]` |
+
+When `uiSchema` is omitted, Nyanpasu renders a `VerticalLayout` in the exact property insertion order declared in `schema.properties`. Provide a JSON Forms `uiSchema` tree when you want grouped sections, two-column rows, or conditional visibility/enablement rules:
+
+- **Layouts**: `VerticalLayout`, `HorizontalLayout`, and `Group` (`{ type: "Group", label: "General", description?: "...", elements: [...] }`).
+- **Controls**: `{ type: "Control", scope: "#/properties/<key>", label?, description?, options?: { placeholder?, multi?, format?: "password" }, rule? }`.
+- **Declarative `rule`**: `{ effect: "SHOW" | "HIDE" | "ENABLE" | "DISABLE", condition: { scope: "#/properties/<siblingKey>", schema: { const: <value> } | { enum: [<values>] } } }`. Callbacks or functions inside `schema` or `uiSchema` are rejected so manifest extraction never executes arbitrary UI code.
+
+### Sandboxed manifest extraction, quotas, and upgrade safety
+
+- **Side-effect-free extraction**: opening **Configure Options** evaluates module top-level code in an isolated Boa sandbox with `RuntimeLimits` (loop, recursion, and stack caps), **built-in `nyan:*` modules only**, no `ctx.storage`, and **never invokes `transform(ctx)`**. Keep helper imports from `./local.mjs` or `https://...` out of declarative scripts, or inline pure helpers.
+- **Size & secret protection**: saved option payloads are capped at **`64 KiB`** serialized JSON. Properties marked with `format: "password"`, `writeOnly: true`, or `uiSchema` `options.format: "password"` are automatically masked as `"[REDACTED]"` in diagnostic logs.
+- **Upgrade-safe fallback**: at build time, `resolve_script_options` merges declared `default`s with valid saved overrides. If a remote script updates its schema and a previously saved value no longer matches the new range or enum choices (or a property was removed), Nyanpasu safely ignores the stale entry and falls back to `default` instead of breaking your network build.
+
+### Community recipes
+
+<Tabs>
+<TabItem label="Multiplier cap & dual-stack node patch">
+
+Clean dummy quota/expiry nodes, exclude high-multiplier nodes (`> 1.5x`) from automatic test groups, batch-patch `udp` and `ip-version` for dual-stack stability, and strip deprecated subscription fields:
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+const DUMMY_RE = /剩余流量|套餐到期|过期|官网|重置|traffic|expire|website/i;
+const MULTIPLIER_RE = /(?:^|[^a-zA-Z0-9])(\d+(?:\.\d+)?)\s*(?:[xX](?![a-zA-Z])|[×✕✖]|倍)/;
+
+export default defineTransform({
+  meta: {
+    name: "Node Sanitizer & Dual-Stack Tuner",
+    version: "1.0.0",
+    description: "Clean dummy nodes, cap auto-group multipliers, and tune IPv4/UDP flags",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      maxMultiplier: {
+        type: "number",
+        title: "Max Auto-Group Multiplier",
+        default: 1.5,
+        minimum: 0.1,
+        maximum: 10,
+        multipleOf: 0.1,
+      },
+      ipVersion: {
+        type: "string",
+        title: "Node IP Stack Preference",
+        default: "ipv4-prefer",
+        oneOf: [
+          { const: "dual", title: "Dual-Stack Default" },
+          { const: "ipv4-prefer", title: "Prefer IPv4 (Recommended)" },
+          { const: "ipv4", title: "IPv4 Only" },
+        ],
+      },
+      forceUdp: {
+        type: "boolean",
+        title: "Enable UDP on All Nodes",
+        default: true,
+      },
+    },
+  },
+  transform({ config, options }) {
+    delete config["global-client-fingerprint"];
+
+    const highRate = new Set();
+    config.proxies = (config.proxies ?? [])
+      .filter((proxy) => proxy?.name && !DUMMY_RE.test(proxy.name))
+      .map((proxy) => {
+        const match = MULTIPLIER_RE.exec(proxy.name);
+        if (match && Number(match[1]) > options.maxMultiplier) {
+          highRate.add(proxy.name);
+        }
+        return {
+          ...proxy,
+          "ip-version": options.ipVersion,
+          ...(options.forceUdp ? { udp: true } : {}),
+        };
+      });
+
+    for (const group of config["proxy-groups"] ?? []) {
+      if (["url-test", "fallback", "load-balance"].includes(group.type) && Array.isArray(group.proxies)) {
+        const filtered = group.proxies.filter((name) => !highRate.has(name));
+        if (filtered.length > 0) group.proxies = filtered;
+      }
+    }
+    return config;
+  },
+});
+```
+
+</TabItem>
+<TabItem label="Secret Socks5 URI + dialer-proxy chain">
+
+Accept a residential proxy share URI (`socks5://user:pass@host:port#Tag`) via a masked password input with JSON Forms `Group` + `SHOW` rules, chain it behind a transit group via `dialer-proxy` (Mihomo), and route an editable chip list of domains:
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+export default defineTransform({
+  meta: {
+    name: "Residential Landing Chain",
+    version: "1.0.0",
+    description: "Chain a static residential Socks5 URI behind your subscription transit group",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      enabled: {
+        type: "boolean",
+        title: "Enable Residential Landing Chain",
+        default: true,
+      },
+      socksUri: {
+        type: "string",
+        title: "Residential Socks5 URI",
+        format: "password",
+        pattern: "^socks5://.+",
+      },
+      transitGroup: {
+        type: "string",
+        title: "Upstream Transit Group",
+        default: "Proxies",
+      },
+      domains: {
+        type: "array",
+        title: "Routed Domains",
+        default: ["openai.com", "chatgpt.com", "anthropic.com", "claude.ai"],
+        maxItems: 64,
+        items: { type: "string", minLength: 3 },
+      },
+    },
+  },
+  uiSchema: {
+    type: "VerticalLayout",
+    elements: [
+      { type: "Control", scope: "#/properties/enabled" },
+      {
+        type: "Group",
+        label: "Landing Exit & Routing",
+        rule: {
+          effect: "SHOW",
+          condition: { scope: "#/properties/enabled", schema: { const: true } },
+        },
+        elements: [
+          {
+            type: "Control",
+            scope: "#/properties/socksUri",
+            options: {
+              placeholder: "socks5://user:pass@198.51.100.10:1080#US-Residential",
+              format: "password",
+            },
+          },
+          { type: "Control", scope: "#/properties/transitGroup" },
+          {
+            type: "Control",
+            scope: "#/properties/domains",
+            options: { placeholder: "example.com" },
+          },
+        ],
+      },
+    ],
+  },
+  transform({ config, options }) {
+    if (!options.enabled || !options.socksUri) return config;
+
+    const parsed = new URL(options.socksUri);
+    const nodeName = decodeURIComponent(parsed.hash.slice(1)) || "Residential-Exit";
+    const groupName = "Residential-AI";
+
+    const landingNode = {
+      name: nodeName,
+      type: "socks5",
+      server: parsed.hostname,
+      port: Number(parsed.port),
+      ...(parsed.username ? { username: decodeURIComponent(parsed.username) } : {}),
+      ...(parsed.password ? { password: decodeURIComponent(parsed.password) } : {}),
+      udp: true,
+      "dialer-proxy": options.transitGroup,
+    };
+
+    config.proxies = [...(config.proxies ?? []), landingNode];
+    config["proxy-groups"] = [
+      ...(config["proxy-groups"] ?? []),
+      { name: groupName, type: "select", proxies: [nodeName, options.transitGroup, "DIRECT"] },
+    ];
+    const domainRules = options.domains.map((d) => `DOMAIN-SUFFIX,${d},${groupName}`);
+    config.rules = [...domainRules, ...(config.rules ?? [])];
+    return config;
+  },
+});
+```
+
+</TabItem>
+<TabItem label="Layered ctx.options + ctx.storage">
+
+Combine a graphical script-wide default in `ctx.options` with per-subscription overrides in `ctx.storage.get(key, { scope: "profile" })` so **one** transform serves every contributor subscription in a Composition:
+
+```javascript
+import { defineTransform } from "nyan:sdk";
+
+export default defineTransform({
+  meta: { name: "Layered Prefix & Tag", version: "1.0.0" },
+  schema: {
+    type: "object",
+    properties: {
+      defaultPrefix: {
+        type: "string",
+        title: "Default Node Prefix",
+        default: "[Primary] ",
+      },
+    },
+  },
+  transform({ config, options, storage }) {
+    const profilePrefix = storage.get("prefix", { scope: "profile" });
+    const prefix =
+      typeof profilePrefix === "string" && profilePrefix.length > 0
+        ? profilePrefix
+        : options.defaultPrefix;
+
+    config.proxies = (config.proxies ?? []).map((p) => ({
+      ...p,
+      name: p.name.startsWith(prefix) ? p.name : `${prefix}${p.name}`,
+    }));
+    return config;
+  },
+});
+```
+
+</TabItem>
+</Tabs>
+
 ## Scoped Script Storage
 
-When you share a single JavaScript or Lua transform across several subscriptions—or subscribe to a remote community script whose source file is overwritten on every refresh—hard-coding personal parameters inside the script file is fragile.
+When you share a single JavaScript or Lua transform across several subscriptions—or need per-subscription overrides without duplicating script files—**Scoped Script Storage** gives each JavaScript and Lua transform an isolated, quota-constrained JSON key-value store persisted in `script-storage.redb`.
 
-**Scoped Script Storage** gives each JavaScript and Lua transform an isolated, quota-constrained JSON key-value store persisted in `script-storage.redb`. You can inspect and edit stored entries visually by choosing **Manage Script Storage** on any script transform card or its detail header in **Profiles**, and read those parameters at build time without touching the script's source code.
+You can inspect and edit stored entries visually by choosing **Manage Script Storage** on any script transform card or its detail page in **Profiles**, and read those parameters at build time without touching the script's source code.
 
 ### Isolation scopes
 
@@ -291,7 +572,7 @@ Cross-script `global` / `shared` storage is intentionally omitted to prevent rem
 
 ### API reference and examples
 
-JavaScript accesses storage via the second entrypoint parameter `ctx.storage`; Lua accesses the identical contract via the global `storage` (or `nyan.storage`) table:
+JavaScript accesses storage via `ctx.storage` (in both `defineTransform({ transform(ctx) })` and legacy `main(config, ctx)`); Lua accesses the identical contract via `ctx.storage` (also aliased globally as `storage` and `nyan.storage`):
 
 | Method                      | Return value (JS / Lua)           | Behavior                                                                                                                             |
 | :-------------------------- | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
@@ -308,50 +589,53 @@ JavaScript accesses storage via the second entrypoint parameter `ctx.storage`; L
 Read script-wide defaults from `"script"` scope and let per-subscription `"profile"` entries override them:
 
 ```javascript
-export default function main(config, ctx) {
-  const defaultCap = ctx.storage.get("max_multiplier") ?? 2;
-  const maxMultiplier = ctx.storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+import { defineTransform } from "nyan:sdk";
 
-  const extraRules = ctx.storage.get("prepend_rules", { scope: "profile" }) ?? [];
+export default defineTransform({
+  transform({ config, storage }) {
+    const defaultCap = storage.get("max_multiplier") ?? 2;
+    const maxMultiplier = storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+    const extraRules = storage.get("prepend_rules", { scope: "profile" }) ?? [];
 
-  const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖]/i;
-  config.proxies = (config.proxies ?? []).filter((proxy) => {
-    const match = ratioPattern.exec(proxy.name ?? "");
-    return !match || Number(match[1]) <= maxMultiplier;
-  });
+    const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖]/i;
+    config.proxies = (config.proxies ?? []).filter((proxy) => {
+      const match = ratioPattern.exec(proxy.name ?? "");
+      return !match || Number(match[1]) <= maxMultiplier;
+    });
 
-  if (Array.isArray(extraRules) && extraRules.length > 0) {
-    config.rules = [...extraRules, ...(config.rules ?? [])];
-  }
-  return config;
-}
+    if (Array.isArray(extraRules) && extraRules.length > 0) {
+      config.rules = [...extraRules, ...(config.rules ?? [])];
+    }
+    return config;
+  },
+});
 ```
 
 </TabItem>
-<TabItem label="Lua (storage / nyan.storage)">
+<TabItem label="Lua (ctx.storage / storage)">
 
-Use the global `storage` table (plain function calls `storage.get(...)`, not colon method calls) with `{ scope = "profile" }` overrides:
+Use `ctx.storage` (plain function calls `ctx.storage.get(...)`, not colon method calls) with `{ scope = "profile" }` overrides:
 
 ```lua
-local max_multiplier = storage.get('max_multiplier', { scope = 'profile' })
-  or storage.get('max_multiplier')
+local max_multiplier = ctx.storage.get('max_multiplier', { scope = 'profile' })
+  or ctx.storage.get('max_multiplier')
   or 2
 
-local extra_rules = storage.get('prepend_rules', { scope = 'profile' }) or {}
+local extra_rules = ctx.storage.get('prepend_rules', { scope = 'profile' }) or {}
 
 if type(extra_rules) == 'table' and #extra_rules > 0 then
   local merged = {}
   for _, rule in ipairs(extra_rules) do
     table.insert(merged, rule)
   end
-  for _, rule in ipairs(config.rules or {}) do
+  for _, rule in ipairs(ctx.config.rules or {}) do
     table.insert(merged, rule)
   end
-  config.rules = merged
+  ctx.config.rules = merged
 end
 
 console.info('Applied max_multiplier=' .. tostring(max_multiplier))
-return config
+return ctx.config
 ```
 
 </TabItem>
@@ -375,11 +659,13 @@ return config
 
 ## Migrating scripts from other clients
 
-When adapting override scripts written for Clash Verge Rev, Mihomo Party, or Clash for Windows (CFW Parsers), check these four differences:
+When adapting override scripts written for Clash Verge Rev, Mihomo Party, Sub-Store, or Clash for Windows (CFW Parsers), check these differences:
 
-| Aspect                        | Pattern in other clients                                               | Clash Nyanpasu 2.0 equivalent                                                                                                                                                                          |
-| :---------------------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JS entry export**           | Bare `function main(config) { ... }`                                   | **Works as-is**; Nyanpasu automatically adds `export default`                                                                                                                                          |
-| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument         | The 2nd argument is `ctx` (`{ storage }`), **not** a `profileName` string. Attach a **Scoped transform** to that profile or read per-profile settings via `ctx.storage.get(key, { scope: "profile" })` |
-| **Fetching remote rule text** | Calling `fetch()` inside `main`                                        | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import`                                          |
-| **CFW `parsers` commands**    | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys                                                                                |
+| Aspect | Pattern in other clients | Clash Nyanpasu 2.0 equivalent |
+| :----- | :----------------------- | :---------------------------- |
+| **JS entry export** | Bare `function main(config) { ... }` | **Works as-is**; Nyanpasu automatically adds `export default`. New configurable scripts should prefer `defineTransform({ schema, transform(ctx) })` |
+| **Top-of-file constants & `$arguments`** | Hardcoded `const PREFIX = ...` or Sub-Store `$arguments` query params | Declare a JSON Schema in `defineTransform({ schema })` and edit values visually in **Configure Options** (`ctx.options`) so remote refreshes never overwrite your settings |
+| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument | Legacy `main(config, ctx)` passes `ctx` (`{ config, storage, options }`), **not** a `profileName` string. Attach a **Scoped transform** or read per-profile values via `ctx.storage.get(key, { scope: "profile" })` |
+| **Verge `Merge.yaml` array behavior** | Writing JS only because Merge `rules:` overwrote existing subscription rules | Use a lightweight **YAML Overlay** with `prepend__rules:` and `append__proxy-groups:`—existing subscription rules and groups stay intact |
+| **Fetching remote rule text** | Calling `fetch()` inside `main` | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import` |
+| **CFW `parsers` commands** | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys |

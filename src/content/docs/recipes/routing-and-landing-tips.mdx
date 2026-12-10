@@ -7,7 +7,7 @@ sidebar:
   subtitle: "Split routing and landing chains"
 ---
 
-import { Badge, Steps } from "@astrojs/starlight/components";
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
 
 Two advanced routing scenarios come up constantly in the Clash community: **preventing region-detection mismatches** on streaming or AI platforms, and **chaining a fast transit node into a clean residential/self-hosted landing IP (`dialer-proxy`)**.
 
@@ -66,6 +66,10 @@ Because **Mihomo** supports the `dialer-proxy` field natively on any proxy defin
 4. Enable this transform on your subscription profile and apply changes.
 
 </Steps>
+
+<Aside type="tip" title="Prefer a graphical configuration form instead of editing YAML?">
+  See the [Proxy Chaining with Residential IP (`dialer-proxy`)](../../transform-examples/dialer-proxy-chain/) recipe for a ready-to-use JavaScript `defineTransform` version that generates a **Configure Options** dialog with masked `format: "password"` credentials, upstream transit-group input, and an editable domain chip list.
+</Aside>
 
 ### Verify and troubleshoot a chained proxy
 

@@ -27,7 +27,7 @@ export default function LanguageSelect({
     <Select variant="chip" value={value} onValueChange={handleChange}>
       <SelectTrigger aria-label={label} className={cn("gap-2 border-0 py-0 text-xs", className)}>
         <TranslateRounded className="size-4 shrink-0" aria-hidden />
-        <SelectValue />
+        <SelectValue className="max-sm:hidden" />
       </SelectTrigger>
       <SelectContent className="min-w-40">
         {options.map((option) => (

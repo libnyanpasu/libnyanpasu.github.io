@@ -56,7 +56,7 @@ export default function ThemeModeSelect({
         ) : (
           <AutoModeRounded className="size-4 shrink-0" aria-hidden />
         )}
-        <SelectValue />
+        <SelectValue className="max-sm:hidden" />
       </SelectTrigger>
       <SelectContent className="min-w-36">
         <SelectItem value="auto">{labels.auto}</SelectItem>

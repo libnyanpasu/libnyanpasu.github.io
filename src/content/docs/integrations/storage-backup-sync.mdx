@@ -17,7 +17,7 @@ At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots 
 
 - **Profiles & subscriptions** (`配置与订阅`)
 - **Cores & rule data** (`内核与规则数据`)
-- **Databases & history** (`数据库与记录` — traffic analytics & sync state)
+- **Databases & history** (`数据库与记录` — traffic analytics, sync state, and scoped script storage `script-storage.redb`)
 - **Backups** (`备份`)
 - **Logs** (`日志`)
 - **Cache & other** (`缓存与其他`)
@@ -43,7 +43,7 @@ Before making risky batch edits or upgrading releases, take advantage of built-i
 
 - **One-click manual backup**: Click **Back up now** to snapshot all current profiles, transforms, app settings, and state databases.
 - **Automatic retention policy**: Nyanpasu automatically keeps the **latest 3 Manual backups** and the **latest 3 Pre-upgrade backups** (created automatically before version migrations), pruning older manual snapshots on the next run.
-- **Security boundary**: Local backups deliberately **exclude remote access keys/tokens and raw log files** so sensitive authentication secrets are not duplicated into backup archives. Click **Open backups folder** to copy an archive onto external cold storage.
+- **Security & state boundary**: Local config backups deliberately **exclude remote access keys/tokens, raw log files, and separate runtime state databases (`script-storage.redb`)** so sensitive secrets and ephemeral runtime state are not duplicated into shared-tree config archives (while offline directory relocation moves and byte-verifies `script-storage.redb` intact). Click **Open backups folder** to copy an archive onto external cold storage.
 
 ## 3. Multi-Device Cloud Sync (`Settings → Sync`) <Badge text="Desktop App" variant="note" />
 

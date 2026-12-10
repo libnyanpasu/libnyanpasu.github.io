@@ -17,7 +17,7 @@ Clash Nyanpasu 2.0 separates lightweight configuration files from bulky runtime 
 
 At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots across six clear segments so you can spot bloated GeoIP binaries, historical traffic databases, or old logs immediately:
 
-- **Profiles & subscriptions** (`配置与订阅`)
+- **Profiles & subscriptions** (`配置与订阅` — `profiles.yaml` metadata, declarative `defineTransform` script options, and managed YAML/script files)
 - **Cores & rule data** (`内核与规则数据`)
 - **Databases & history** (`数据库与记录` — traffic analytics, sync state, and scoped script storage `script-storage.redb`)
 - **Backups** (`备份`)
@@ -67,6 +67,8 @@ When you use Clash Nyanpasu across a desktop PC and a laptop, **Sync** keeps pro
 
 <Aside type="caution" title="Unencrypted remote vault notice">
   The sync repository is stored **unencrypted** on your chosen storage provider—including
-  subscription URLs inside synced profiles. Only use a private bucket or server that you personally
-  control and trust, with least-privilege storage credentials.
+  subscription URLs and saved `defineTransform` script options inside `profiles.yaml` (even fields
+  masked in the UI and logs with `format: "password"`). Only use a private bucket or server that you
+  personally control and trust, or keep device-local secrets in `script-storage.redb` via **Manage
+  Script Storage**.
 </Aside>

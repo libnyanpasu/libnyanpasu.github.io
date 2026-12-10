@@ -7,7 +7,7 @@ sidebar:
   subtitle: "防泄漏与链式落地"
 ---
 
-import { Badge, Steps } from "@astrojs/starlight/components";
+import { Aside, Badge, Steps } from "@astrojs/starlight/components";
 
 在进阶分流使用中，大家最关心的往往是两个问题：**为什么切到了合规地区节点，流媒体或 AI 平台依然提示所在地区受限？** 以及 **如何把高速机场专线作为前置中转，再套一层自建 VPS 或干净家宽静态 IP 作为最终落地出口（链式代理）？**
 
@@ -66,6 +66,10 @@ flowchart LR
 4. 在你的主订阅卡片中启用该转换并应用更改（如需为多个订阅共用，也可直接放入**全局转换**）。
 
 </Steps>
+
+<Aside type="tip" title="希望通过图形表单填写落地账号密码与分流域名？">
+  请参阅[链式代理：机场前置与静态住宅 IP](../../transform-examples/dialer-proxy-chain/)实战示例中的 JavaScript `defineTransform` 版本——直接点击脚本卡片的 **配置选项** 即可通过带遮罩脱敏的密码框与域名标签列表维护落地参数，无需手改 YAML。
+</Aside>
 
 ### 验证与排障要点
 

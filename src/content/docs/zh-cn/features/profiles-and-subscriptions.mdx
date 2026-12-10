@@ -90,9 +90,17 @@ import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/component
 点击配置或脚本的**编辑**按钮会打开内置 **Monaco 编辑器**：
 
 - **YAML 与 Merge 语法提示**：内置 Clash 配置结构校验、悬停文档及 `prepend__`、`append__`、`override__`、`filter__` 指令代码片段补全。
-- **JavaScript 与 Lua 智能补全**：自动提示全局 `config` 结构、`ctx.storage` 与 `storage`（`nyan.storage`）脚本作用域存储接口、`OrderedMap` 保序映射辅助函数、`console` 日志接口及运行时标准库。
+- **JavaScript 与 Lua 智能补全**：支持根据 `nyan:sdk` 的 `defineTransform({ schema })` 内联 JSON Schema 自动推导 `ctx.options` 字面量类型（内置 `nyan-transform` 代码片段与单参数 `transform(ctx)` 签名校验），并在 JavaScript 与 Lua 中统一提示 `ctx`（`ctx.config`、`ctx.options`、`ctx.storage`）、`OrderedMap`、`console` 日志及运行时标准库。
 - **防止修改丢失**：请勿直接在远程订阅正文中手写规则（下次同步会被远端覆盖），个人定制请一律放入[配置转换](../proxy-chain/)。
 - **调用外部编辑器**：习惯使用 VS Code、Zed 或 Sublime Text 编辑大文件时，可前往 **设置 → Nyanpasu → 用户界面**，将**打开文件的程序**设为自定义编辑器路径。
+
+## 可视化配置声明式脚本选项（`defineTransform`）
+
+针对使用 `nyan:sdk` 的 `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` 编写的 JavaScript 转换脚本，可在卡片菜单或转换详情页顶栏点击 **配置选项（Configure Options）**，通过自动生成的 Material 3 Expressive 图形表单调整脚本参数：
+
+- **标准 JSON Schema 与 JSON Forms 界面**：自动渲染开关、下拉单选、数值输入、多选卡片、域名标签列表与带遮罩脱敏的 `format: "password"` 密码框，原生支持 `Group` / `HorizontalLayout` 分组排版与 `SHOW` / `HIDE` / `ENABLE` / `DISABLE` 声明式显隐联动。
+- **独立保存在 `profiles.yaml` 且支持同步**：用户配置保存在 `profiles.yaml` 而非 `.js` 源码中——远程订阅脚本自动更新不会冲掉你的倍率上限、分流域名或住宅落地凭据，且配置会随本地备份与多端云同步一起流转。
+- **一键恢复默认与自动重构建**：支持逐项重置或点击 **恢复默认** 清空自定义覆盖；当生效中的配置挂载了该脚本时，保存选项会立即触发运行时重构建（详见[声明式脚本选项](../transform-engines#声明式脚本选项definetransform)）。
 
 ## 使用“脚本存储”参数化转换脚本
 

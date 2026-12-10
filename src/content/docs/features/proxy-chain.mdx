@@ -35,11 +35,11 @@ Clash Nyanpasu 2.0 separates _what a profile is_ from _where it comes from_:
 
 You can freely mix all three transform types in the same pipeline. Pick the lightest tool that fits your task:
 
-| Transform type                  | Best for                                                                                                       | Strengths                                                                        | Trade-offs                                                                     | Typical examples                                                                                                                                                               |
-| :------------------------------ | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transform type                  | Best for                                                                                                       | Strengths                                                                        | Trade-offs                                                                     | Typical examples                                                                                                               |
+| :------------------------------ | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
 | **YAML Overlay** (legacy Merge) | Prepending routing rules, replacing `dns` / `tun` blocks, injecting fixed nodes or groups, simple list edits   | Declarative, zero coding required, easiest to read and audit                     | Cannot coordinate dynamic logic across separate top-level fields               | [Custom Routing](../../transform-examples/custom-routing/), [DNS Configuration](../../transform-examples/dns/), [Proxy Chaining](../../transform-examples/dialer-proxy-chain/) |
-| **JavaScript** (Boa engine)     | Regex cleanup of info/high-multiplier nodes, dynamic regional grouping, parsing share URIs with `URL` / Base64 | Rich ecosystem, `nyan:utils` `yaml` tag, ES module imports, scoped `ctx.storage` | Requires basic JS syntax; omits runtime `fetch()` to keep builds deterministic | [Node Cleanup & Auto Groups](../../transform-examples/node-filter-and-groups/), [Multi-Sub Prefix](../../transform-examples/multi-sub-prefix/)                                 |
-| **Lua** (Lua 5.4)               | Fast table mutations and exact positional inserts in order-sensitive mappings                                  | Lightweight execution, `OrderedMap` key order, scoped `storage` (`nyan.storage`) | Smaller pool of community scripts than JavaScript                              | [Tailscale MagicDNS](../../transform-examples/mihomo-tailscale/), [Smart Regex Group Icons](../../transform-examples/proxy-group-icons/)                                       |
+| **JavaScript** (Boa engine)     | Regex cleanup of info/high-multiplier nodes, dynamic regional grouping, parsing share URIs with `URL` / Base64 | `nyan:sdk` `defineTransform` JSON Schema form UI, unified `ctx` (`{ config, options, storage }`), `nyan:utils` `yaml` tag, ES modules | Requires basic JS syntax; omits runtime `fetch()` to keep builds deterministic | [Node Cleanup & Auto Groups](../../transform-examples/node-filter-and-groups/), [Multi-Sub Prefix](../../transform-examples/multi-sub-prefix/)                 |
+| **Lua** (Lua 5.4)               | Fast table mutations and exact positional inserts in order-sensitive mappings                                  | Lightweight execution, unified global `ctx` (`ctx.config`, `ctx.storage`), `OrderedMap` key order | Smaller pool of community scripts than JavaScript                              | [Tailscale MagicDNS](../../transform-examples/mihomo-tailscale/), [Smart Regex Group Icons](../../transform-examples/proxy-group-icons/)                       |
 
 For complete directive tables, built-in helper modules, and cross-client script migration notes, see [Transform Engines and Script Migration](../transform-engines/).
 
@@ -84,7 +84,7 @@ For step-by-step instructions on creating one, see [Profiles and subscriptions: 
 
 1. In **Profiles**, create a transform by choosing **Merge (YAML)**, **JavaScript**, or **Lua**, and pick its source (local file, remote URL, or linked file).
 2. To apply it to one configuration, open that single or composition profile and move the transform from **Available** to **Enabled** under **Profile transforms**. To share it across every configuration, enable it under **Global transforms** in **Profiles**.
-3. Drag enabled transforms into the top-to-bottom execution order you want, then save and apply.
+3. If a JavaScript transform declares options with `defineTransform`, click **Configure Options** on its card (even for **Remote URL** scripts) to customize parameters visually without editing source code, drag enabled transforms into top-to-bottom order, then save and apply.
 4. Open **Inspect** from the **Profiles** sidebar to review the YAML diff and step logs, confirming that your target fields were not overwritten by a later step or managed setting.
 
 </Steps>
@@ -103,7 +103,7 @@ For step-by-step instructions on creating one, see [Profiles and subscriptions: 
   <LinkCard
     title="Transform Engines and Script Migration"
     href="../transform-engines/"
-    description="Reference for YAML Overlay directives, JavaScript nyan:utils helpers, Lua OrderedMap, Scoped Script Storage, and migrating scripts from other clients."
+    description="Reference for YAML Overlay directives, declarative defineTransform JSON Schema forms, unified JS/Lua ctx, Scoped Script Storage, and migrating scripts."
   />
   <LinkCard
     title="Pipeline Precedence and Debugging"

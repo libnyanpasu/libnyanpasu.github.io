@@ -14,9 +14,12 @@ import {
 export default function ThemeModeSelect({
   locale = "en",
   className,
+  compact = true,
 }: {
   locale?: "en" | "zh-cn";
   className?: string;
+  /** Collapse to the icon on narrow screens. */
+  compact?: boolean;
 }) {
   const isZh = locale === "zh-cn";
   const [mode, setMode] = useState<ThemeMode>("auto");
@@ -56,7 +59,7 @@ export default function ThemeModeSelect({
         ) : (
           <AutoModeRounded className="size-4 shrink-0" aria-hidden />
         )}
-        <SelectValue className="max-sm:hidden" />
+        <SelectValue className={compact ? "max-sm:hidden" : undefined} />
       </SelectTrigger>
       <SelectContent className="min-w-36">
         <SelectItem value="auto">{labels.auto}</SelectItem>

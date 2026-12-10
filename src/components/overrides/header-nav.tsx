@@ -49,7 +49,7 @@ export default function HeaderNav({
   return (
     <nav
       aria-label={isZh ? "主视图导航" : "Primary sections"}
-      className="hidden items-center gap-1 md:flex"
+      className="hidden items-center gap-1 min-[50rem]:flex"
     >
       <NavLink href={base || "/"}>
         <HomeRounded className="size-4" aria-hidden />

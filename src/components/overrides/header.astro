@@ -6,6 +6,7 @@ import GithubLink from "./github-link";
 import HeaderNav from "./header-nav";
 import LanguageSelect from "./language-select";
 import M3eThemePopover from "./m3e-theme-popover";
+import MobileDock from "./mobile-dock";
 
 const route = Astro.locals.starlightRoute;
 const isZh = route.locale === "zh-cn";
@@ -75,3 +76,5 @@ const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value
     <GithubLink client:load href="https://github.com/libnyanpasu/clash-nyanpasu" />
   </div>
 </div>
+
+<MobileDock client:load transition:persist="docs-mobile-dock" base={base} locale={isZh ? "zh-cn" : "en"} />

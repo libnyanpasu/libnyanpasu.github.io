@@ -12,9 +12,10 @@
 @source "../../vendor/clash-nyanpasu/frontend/theme/src";
 @source "../../vendor/clash-nyanpasu/frontend/ui/src";
 
-/* Preflight is not loaded, so native buttons would keep the UA `2px outset` border. */
+/* Preflight is not loaded, so native buttons would keep the UA `2px outset` border and grey fill. */
 @layer base {
   :where(button) {
+    background-color: transparent;
     border: 0 solid;
   }
 }

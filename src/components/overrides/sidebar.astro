@@ -1,6 +1,7 @@
 ---
-import MobileMenuFooter from "@astrojs/starlight/components/MobileMenuFooter.astro";
+import LanguageSelect from "./language-select";
 import SidebarNav from "./sidebar-nav";
+import ThemeModeSelect from "./theme-mode-select";
 import type { SidebarNavEntry, SidebarNavItem } from "./sidebar-nav";
 
 const { sidebar } = Astro.locals.starlightRoute;
@@ -8,6 +9,10 @@ const locale = Astro.locals.starlightRoute.locale ?? "root";
 const isZh = locale === "zh-cn";
 const pathname = Astro.url.pathname;
 const barePathname = pathname.replace(/^\/zh-cn(?=\/|$)/, "");
+const languageOptions = [
+  { value: barePathname || "/", label: "English" },
+  { value: `/zh-cn${barePathname || "/"}`, label: "简体中文" },
+];
 const isTransformExamples = barePathname.startsWith("/transform-examples/");
 
 type SidebarEntry = (typeof sidebar)[number];
@@ -82,6 +87,16 @@ const docsEntries = globalEntries.filter((entry) => !transformEntries.includes(e
   label={isZh ? "文档导航" : "Documentation Navigation"}
 />
 
-<div class="lg:hidden">
-  <MobileMenuFooter />
+<div
+  data-slot="docs-sidebar-footer"
+  class="bg-surface-container-low flex shrink-0 items-center justify-between gap-2 p-3 min-[50rem]:hidden"
+>
+  <ThemeModeSelect client:load locale={isZh ? "zh-cn" : "en"} compact={false} />
+  <LanguageSelect
+    client:load
+    value={isZh ? languageOptions[1].value : languageOptions[0].value}
+    options={languageOptions}
+    label={isZh ? "选择语言" : "Select language"}
+    compact={false}
+  />
 </div>

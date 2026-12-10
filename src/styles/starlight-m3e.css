@@ -598,3 +598,60 @@ svg.logo-colorized #bg {
     transition: none;
   }
 }
+
+/*
+ * Narrow screens (below Starlight's 50rem breakpoint): the floating dock (overrides/mobile-dock.tsx)
+ * replaces the header hamburger, so the sidebar popover and the page leave room for it.
+ */
+@media (max-width: 49.9999rem) {
+  .sl-menu-button {
+    display: none !important;
+  }
+
+  .sidebar-pane {
+    inset-block-end: calc(5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .main-frame {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Mobile table of contents -> tonal control and M3E dropdown surface. */
+mobile-starlight-toc nav,
+#starlight__mobile-toc {
+  background-color: var(--color-secondary-container) !important;
+  border-color: transparent !important;
+}
+
+#starlight__on-this-page--mobile {
+  color: var(--color-on-secondary-container);
+}
+
+#starlight__mobile-toc .toggle {
+  color: var(--color-on-secondary-container);
+  background-color: color-mix(in srgb, var(--color-on-secondary-container) 10%, transparent);
+  border: 0 !important;
+  border-radius: 9999px;
+}
+
+#starlight__mobile-toc[open] .toggle {
+  background-color: color-mix(in srgb, var(--color-on-secondary-container) 16%, transparent);
+}
+
+#starlight__mobile-toc .display-current {
+  color: var(--color-on-secondary-container);
+}
+
+#starlight__mobile-toc .dropdown {
+  margin: 0.25rem 0.75rem 0.75rem;
+  overflow: hidden;
+  background-color: var(--color-surface-container-high) !important;
+  border: 0 !important;
+  border-radius: var(--radius-large);
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 35%);
+}
+
+#starlight__mobile-toc .dropdown li {
+  border-color: color-mix(in srgb, var(--color-outline-variant) 40%, transparent) !important;
+}

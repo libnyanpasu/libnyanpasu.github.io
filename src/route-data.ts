@@ -1,8 +1,9 @@
 import { defineRouteMiddleware } from "@astrojs/starlight/route-data";
 import { SITE_NAME, serializeJsonLd, socialCardUrl } from "./lib/seo";
 
-// Adds schema.org `TechArticle` data to every docs page. Search engines read it to
-// understand what the page is, which language it is in, and when it last changed.
+// Adds per-page head tags to every docs page: a link to the page's Markdown twin for AI agents,
+// and schema.org `TechArticle` data that tells search engines what the page is, which language
+// it is in, and when it last changed.
 export const onRequest = defineRouteMiddleware((context) => {
   const { site, url } = context;
   const route = context.locals.starlightRoute;
@@ -23,6 +24,15 @@ export const onRequest = defineRouteMiddleware((context) => {
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: new URL("/", site).href },
   };
 
+  route.head.push({
+    tag: "link",
+    attrs: {
+      rel: "alternate",
+      type: "text/markdown",
+      href: new URL(`/${entry.id}.md`, site).href,
+      title: "Markdown version for AI agents",
+    },
+  });
   route.head.push({
     tag: "script",
     attrs: { type: "application/ld+json" },

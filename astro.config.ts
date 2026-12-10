@@ -12,6 +12,7 @@ import { SOCIAL_CARD } from "./src/lib/seo";
 
 const site = "https://nyanpasu.org";
 const socialCard = new URL(SOCIAL_CARD.path, site).href;
+const llmsTxt = new URL("/llms.txt", site).href;
 
 type AstroPluginOption = NonNullable<NonNullable<AstroUserConfig["vite"]>["plugins"]>[number];
 
@@ -136,6 +137,10 @@ export default defineConfig({
         { tag: "meta", attrs: { property: "og:image:alt", content: SOCIAL_CARD.alt } },
         { tag: "meta", attrs: { name: "twitter:image", content: socialCard } },
         { tag: "meta", attrs: { name: "twitter:image:alt", content: SOCIAL_CARD.alt } },
+        {
+          tag: "link",
+          attrs: { rel: "alternate", type: "text/plain", href: llmsTxt, title: "llms.txt" },
+        },
       ],
       routeMiddleware: "./src/route-data.ts",
       components: {

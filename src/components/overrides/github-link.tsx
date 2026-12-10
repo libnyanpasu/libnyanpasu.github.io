@@ -8,7 +8,7 @@ export default function GithubLink({ href }: { href: string }) {
       variant="basic"
       size="sm"
       icon
-      className="text-on-secondary-container hover:bg-on-secondary-container/10 size-9 min-w-0"
+      className="text-on-secondary-container hover:bg-on-secondary-container/10 size-9 min-w-0 shrink-0"
     >
       <a
         href={href}

@@ -12,6 +12,13 @@
 @source "../../vendor/clash-nyanpasu/frontend/theme/src";
 @source "../../vendor/clash-nyanpasu/frontend/ui/src";
 
+/* Preflight is not loaded, so native buttons would keep the UA `2px outset` border. */
+@layer base {
+  :where(button) {
+    border: 0 solid;
+  }
+}
+
 /* Unify desktop client `.dark` and Starlight `[data-theme="dark"]` */
 @custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));
 

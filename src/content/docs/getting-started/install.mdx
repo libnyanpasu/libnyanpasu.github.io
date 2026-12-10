@@ -1,5 +1,6 @@
 ---
 title: Installation
+description: "Install Clash Nyanpasu on Windows 10+, macOS 12.6+, or Linux (glibc 2.39+): choose the right package, use the portable build or AUR, and manage updates and channels."
 sidebar:
   order: 1
   label: "Install"
@@ -52,13 +53,13 @@ flowchart TD
 
 1. **Check your CPU architecture.** On Windows, open **Settings → System → About** and read **System type**. On macOS, open **Apple menu → About This Mac**. On Linux, run `uname -m` in a terminal.
 2. **Match the asset name.** `x64`, `amd64`, and `x86_64` refer to 64-bit Intel/AMD builds. `ARM64` and `aarch64` refer to 64-bit Arm builds. The release page may not offer every package type for every architecture.
-3. **Install the package and continue to [your first connection](../first-connection).** If you are using a Linux package, also read the notes for that package below.
+3. **Install the package and continue to [your first connection](../first-connection/).** If you are using a Linux package, also read the notes for that package below.
 
 </Steps>
 
 :::note[Built-in proxy cores]
 
-Clash Nyanpasu natively supports the Clash Premium, Mihomo, Clash Rust, and Meow core families, with stable and Alpha choices where available. Official release packages bundle the supported core programs. A configuration may use features that are not implemented by every core; see [Core selection and compatibility](../../networking/cores-and-runtime).
+Clash Nyanpasu natively supports the Clash Premium, Mihomo, Clash Rust, and Meow core families, with stable and Alpha choices where available. Official release packages bundle the supported core programs. A configuration may use features that are not implemented by every core; see [Core selection and compatibility](../../networking/cores-and-runtime/).
 
 :::
 
@@ -96,7 +97,7 @@ The archive includes <code>nyanpasu-service.exe</code>; installing or starting t
 <Badge text="Intel · x64" />
 <Badge text="Apple silicon · aarch64" />
 
-Download the `.dmg` ending in `_x64.dmg` for an Intel Mac or `_aarch64.dmg` for an Apple-silicon Mac. Open the disk image and drag Clash Nyanpasu to **Applications**. If installation fails, see the [FAQ](../../troubleshooting/faq).
+Download the `.dmg` ending in `_x64.dmg` for an Intel Mac or `_aarch64.dmg` for an Apple-silicon Mac. Open the disk image and drag Clash Nyanpasu to **Applications**. If installation fails, see the [FAQ](../../troubleshooting/faq/).
 
 ## Linux
 
@@ -148,7 +149,7 @@ chmod +x ./Clash.Nyanpasu_*_amd64.AppImage
 
 The wildcard assumes that only one matching AppImage is in the current directory. To enable launch at login, open **Settings → System → Startup Settings → Start on system startup**.
 
-TUN depends on the selected core and needs suitable network privileges. Use **System Service** to install and start the service with elevated authorization, enable **Service Mode**, then enable TUN; keep the desktop app running as your normal user instead of launching the whole AppImage with <code>sudo</code>. Follow [System Proxy and TUN](../../networking/system-proxy-tun) for the steps.
+TUN depends on the selected core and needs suitable network privileges. Use **System Service** to install and start the service with elevated authorization, enable **Service Mode**, then enable TUN; keep the desktop app running as your normal user instead of launching the whole AppImage with <code>sudo</code>. Follow [System Proxy and TUN](../../networking/system-proxy-tun/) for the steps.
 
   </TabItem>
 </Tabs>
@@ -254,7 +255,7 @@ If <code>update-desktop-database</code> is unavailable, install your distributio
 
 The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive or update the installed package with its package manager or AUR helper.
 
-Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime).
+Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime/).
 
 :::
 
@@ -305,7 +306,7 @@ yay -Syu clash-nyanpasu-git
 
 :::note[AUR dependencies and core availability]
 
-AUR recipes are maintained separately from the official release bundles and can use system core packages. The current <code>clash-nyanpasu-bin</code> recipe lists Mihomo as a dependency and Clash Rust as optional. Check the dependency list for the package you choose, then see [Core selection and compatibility](../../networking/cores-and-runtime) for the app's core options.
+AUR recipes are maintained separately from the official release bundles and can use system core packages. The current <code>clash-nyanpasu-bin</code> recipe lists Mihomo as a dependency and Clash Rust as optional. Check the dependency list for the package you choose, then see [Core selection and compatibility](../../networking/cores-and-runtime/) for the app's core options.
 
 :::
 

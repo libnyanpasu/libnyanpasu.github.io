@@ -47,7 +47,7 @@ Turning on Clash Nyanpasu and activating a profile starts a local proxy core lis
   Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode**
   when you use command-line tools, desktop messengers, or games that ignore OS proxy settings. You
   can also automate switching per Wi-Fi or Ethernet network with [Network
-  Rules](../../networking/network-rules).
+  Rules](../../networking/network-rules/).
 </Aside>
 
 ## 2. Outbound routing mode: how the core forwards traffic
@@ -84,4 +84,4 @@ flowchart TD
    - **Forced Host Settings** apply Nyanpasu-managed listener ports (`mixed-port`, controller, secret), `Allow LAN`, active **TUN Mode**, and optional **Nyanpasu DNS / Hosts Takeover**.
 4. **Validation & Inspector**: The candidate YAML is pre-checked against the selected core (**Mihomo**, **Clash Rust**, **Meow**, or **Clash Premium**). If validation fails, the running configuration stays untouched, and you can inspect every step's diff and logs under **Profiles → Inspect**.
 
-Continue to [Profiles, Subscriptions, and Compositions](../../features/profiles-and-subscriptions) to organize your configurations, or read [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime) for exact field precedence rules.
+Continue to [Profiles, Subscriptions, and Compositions](../../features/profiles-and-subscriptions/) to organize your configurations, or read [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/) for exact field precedence rules.

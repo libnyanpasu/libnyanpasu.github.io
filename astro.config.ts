@@ -8,11 +8,16 @@ import mermaid from "astro-mermaid";
 import Icons from "unplugin-icons/vite";
 import { sidebar } from "./src/config/sidebar";
 import tailwindcss from "@tailwindcss/vite";
+import { SOCIAL_CARD } from "./src/lib/seo";
+
+const site = "https://nyanpasu.org";
+const socialCard = new URL(SOCIAL_CARD.path, site).href;
+const llmsTxt = new URL("/llms.txt", site).href;
 
 type AstroPluginOption = NonNullable<NonNullable<AstroUserConfig["vite"]>["plugins"]>[number];
 
 export default defineConfig({
-  site: "https://libnyanpasu.github.io",
+  site,
   output: "static",
   redirects: {
     "/features/chains/custom-routing": "/transform-examples/custom-routing/",
@@ -122,6 +127,22 @@ export default defineConfig({
         },
       },
       sidebar,
+      head: [
+        { tag: "meta", attrs: { property: "og:image", content: socialCard } },
+        { tag: "meta", attrs: { property: "og:image:width", content: String(SOCIAL_CARD.width) } },
+        {
+          tag: "meta",
+          attrs: { property: "og:image:height", content: String(SOCIAL_CARD.height) },
+        },
+        { tag: "meta", attrs: { property: "og:image:alt", content: SOCIAL_CARD.alt } },
+        { tag: "meta", attrs: { name: "twitter:image", content: socialCard } },
+        { tag: "meta", attrs: { name: "twitter:image:alt", content: SOCIAL_CARD.alt } },
+        {
+          tag: "link",
+          attrs: { rel: "alternate", type: "text/plain", href: llmsTxt, title: "llms.txt" },
+        },
+      ],
+      routeMiddleware: "./src/route-data.ts",
       components: {
         Head: "./src/components/overrides/head.astro",
         Header: "./src/components/overrides/header.astro",

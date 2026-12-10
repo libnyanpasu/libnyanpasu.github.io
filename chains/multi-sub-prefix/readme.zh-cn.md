@@ -1,9 +1,10 @@
 ---
 title: "多订阅节点加前缀与重名去重"
+description: "可直接复制的成员专属转换：为节点名添加前缀并去重，避免组合配置中多个订阅的节点重名冲突。"
 order: 5
 ---
 
-专为 Clash Nyanpasu 2.0 [组合配置（Composition）](/zh-cn/tutorial/profiles-and-subscriptions#组合多个配置composition)设计的**成员专属转换**模板。
+专为 Clash Nyanpasu 2.0 [组合配置（Composition）](/zh-cn/features/profiles-and-subscriptions/#使用组合配置合并多个订阅-)设计的**成员专属转换**模板。
 
 合并多家机场订阅时，不同服务商往往都有叫 `香港 01` 或 `HK 01` 的同名节点，直接合并会导致节点名冲突。为每个成员订阅分别挂载一份此转换（按需将 `PREFIX` 改为 `"[主力] "` 或 `"[备用] "`）：
 

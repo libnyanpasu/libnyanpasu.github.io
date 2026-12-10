@@ -1,15 +1,16 @@
 ---
 title: "DNS 防泄漏、防污染与 Fake-IP 排障"
+description: "可直接复制的 DNS 转换：简单、完整、安全三档配置，防止 DNS 泄漏并支持 Fake-IP。"
 order: 6
 ---
 
 通过先声明 `dns:` 再执行 `override__dns` 的组合写法，既保证源订阅原本没有 `dns` 段时也能自动创建（避免单写 `override__dns` 被跳过），又能在源订阅已有 `dns` 段时干净地整体替换、不残留旧子键。下方默认 `script.*` 文件实现的是**简单（Simple）**档位；若需开启 `fake-ip` 与防泄漏分流，可将**完整防泄漏（Full）**或**隐私强化（Secure）**档位复制到你的转换中。
 
-启用自定义 DNS 转换前，请先确认两项应用设置（详见[管线优先级与排障指南](/zh-cn/tutorial/pipeline-and-debugging)）：
+启用自定义 DNS 转换前，请先确认两项应用设置（详见[管线优先级与排障指南](/zh-cn/features/pipeline-and-debugging/)）：
 
 - 关闭 Clash Nyanpasu 内置的 **DNS 设置** 覆写开关，否则后处理阶段会用应用设置整体替换你转换出的 `dns` 表。
 - 若在 **Clash 设置** 中开启了 **Clash 字段过滤**，请确认白名单中已勾选放行 `dns`（以及使用到的 `hosts`）。
-- `respect-rules`、`proxy-server-nameserver`、`direct-nameserver` 与 `cache-algorithm` 等扩展项依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/tutorial/cores-and-compatibility)。
+- `respect-rules`、`proxy-server-nameserver`、`direct-nameserver` 与 `cache-algorithm` 等扩展项依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。
 
 ## 简单（Simple）
 

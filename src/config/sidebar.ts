@@ -127,6 +127,7 @@ function humanizeDirectoryName(name: string): string {
 
 interface ReadmeMeta {
   title?: string;
+  description?: string;
   order?: number;
 }
 
@@ -256,8 +257,21 @@ function yamlString(value: string): string {
   return `"${value.replace(/"/g, '\\"')}"`;
 }
 
+/** Unwrap a single-line quoted YAML scalar such as `"A \"quoted\" word"`. */
+function parseYamlScalar(raw: string): string {
+  if (raw.startsWith('"') && raw.endsWith('"')) {
+    try {
+      return JSON.parse(raw) as string;
+    } catch {
+      return raw.slice(1, -1);
+    }
+  }
+  if (raw.startsWith("'") && raw.endsWith("'")) return raw.slice(1, -1).replace(/''/g, "'");
+  return raw;
+}
+
 /**
- * Resolve a readme's title and optional sidebar order, preferring YAML
+ * Resolve a readme's title, description and optional sidebar order, preferring YAML
  * frontmatter `title:` / `order:` and falling back to the first `# Heading`.
  */
 function readReadmeMeta(readmePath: string): ReadmeMeta {
@@ -265,10 +279,13 @@ function readReadmeMeta(readmePath: string): ReadmeMeta {
     const md = readFileSync(readmePath, "utf-8");
     const frontmatter = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     let title: string | undefined;
+    let description: string | undefined;
     let order: number | undefined;
     if (frontmatter) {
       const titleMatch = frontmatter[1].match(/^title:\s*["']?(.+?)["']?\s*$/m);
       if (titleMatch) title = titleMatch[1];
+      const descriptionMatch = frontmatter[1].match(/^description:\s*(.+?)\s*$/m);
+      if (descriptionMatch) description = parseYamlScalar(descriptionMatch[1]);
       const orderMatch = frontmatter[1].match(/^order:\s*(-?\d+(?:\.\d+)?)\s*$/m);
       if (orderMatch) order = Number(orderMatch[1]);
     }
@@ -276,7 +293,7 @@ function readReadmeMeta(readmePath: string): ReadmeMeta {
       const heading = md.match(/^#\s+(.+)/m);
       if (heading) title = heading[1].trim();
     }
-    return { title, order };
+    return { title, description, order };
   } catch {
     return {};
   }
@@ -312,6 +329,9 @@ function syncChainExamplePages() {
     const order = enMeta.order ?? zhMeta.order;
     const sidebarMeta = CHAIN_SIDEBAR[name];
 
+    const descriptionLines = (description: string | undefined) =>
+      description ? [`description: ${yamlString(description)}`] : [];
+
     const sidebarLines = (meta: ChainSidebarMeta | undefined) => {
       const lines = ["sidebar:"];
       if (order !== undefined) lines.push(`  order: ${order}`);
@@ -329,6 +349,7 @@ function syncChainExamplePages() {
     const enContent = [
       "---",
       `title: ${yamlString(enTitle)}`,
+      ...descriptionLines(enMeta.description),
       ...sidebarLines(sidebarMeta?.en),
       "---",
       "",
@@ -344,6 +365,7 @@ function syncChainExamplePages() {
     const zhContent = [
       "---",
       `title: "${zhTitle.replace(/"/g, '\\"')}"`,
+      ...descriptionLines(zhMeta.description),
       ...sidebarLines(sidebarMeta?.zh ?? sidebarMeta?.en),
       "---",
       "",

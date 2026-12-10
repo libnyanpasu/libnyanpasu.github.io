@@ -46,7 +46,7 @@ flowchart LR
 <Aside type="tip" title="日常组合建议">
   日常网页浏览优先开启**系统代理**即可，轻量且无需提权；遇到不遵循系统代理的客户端、命令行工具或 UDP
   游戏时，再安装系统服务并开启**服务模式 + TUN
-  模式**。你也可以配置[网络规则](../../networking/network-rules)，按当前 Wi-Fi
+  模式**。你也可以配置[网络规则](../../networking/network-rules/)，按当前 Wi-Fi
   或有线网络自动切换这些开关。
 </Aside>
 
@@ -83,4 +83,4 @@ flowchart TD
    - **宿主强制设置**：注入 Nyanpasu 管理的监听端口策略（`mixed-port`、外部控制器与密钥）、`允许局域网连接`、**TUN 模式**以及可选的 **Nyanpasu DNS / Hosts 接管**。
 4. **内核预检与检查器**：候选配置会先交由当前所选内核（**Mihomo**、**Clash Rust**、**Meow** 或 **Clash Premium**）进行语法与兼容性校验。若校验失败，当前正在运行的网络不会中断；你可以随时打开 **配置 → 检查**，按步骤查看字段差异（Diff）与脚本输出日志。
 
-接下来可阅读[配置、订阅与组合配置](../../features/profiles-and-subscriptions)管理多源订阅，或前往[多内核、控制通道与运行时字段治理](../../networking/cores-and-runtime)查看完整的字段覆盖优先级说明。
+接下来可阅读[配置、订阅与组合配置](../../features/profiles-and-subscriptions/)管理多源订阅，或前往[多内核、控制通道与运行时字段治理](../../networking/cores-and-runtime/)查看完整的字段覆盖优先级说明。

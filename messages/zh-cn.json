@@ -22,6 +22,7 @@
   "menu": "菜单",
   "return_to_top": "返回顶部",
   "change_language": "修改语言",
+  "home_meta_title": "Clash Nyanpasu – 开源 Clash 桌面客户端",
   "home_meta_description": "Clash Nyanpasu 是开源的 Clash 桌面客户端，支持 Windows、macOS 和 Linux，提供多内核管理、配置处理链、流量分析与 Material You 界面。",
   "home_nav_introduction": "简介",
   "home_nav_tutorial": "教程",

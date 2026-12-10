@@ -1,5 +1,6 @@
 ---
 title: "Proxy Chaining with Residential IP"
+description: "Copy-ready transform that builds a two-hop proxy chain through a transit group to a residential or self-hosted exit using Mihomo's dialer-proxy."
 order: 3
 ---
 
@@ -11,4 +12,4 @@ Instead of binding `dialer-proxy` to a single subscription node name (which brea
 - `Residential-IP`: the outbound selector group referenced by routing rules (allowing quick fallback to `Proxies` or `DIRECT`).
 - `Chain-Transit`: the entry/transit selector group pointing to your subscription's `Proxies` group.
 
-Requires a core that supports `dialer-proxy` (Mihomo or Mihomo Alpha). See [Cores and configuration compatibility](/tutorial/cores-and-compatibility) before applying.
+Requires a core that supports `dialer-proxy` (Mihomo or Mihomo Alpha). See [Cores and configuration compatibility](/networking/cores-and-runtime/) before applying.

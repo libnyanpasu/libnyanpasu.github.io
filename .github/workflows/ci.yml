@@ -51,3 +51,9 @@ jobs:
         run: pnpm test:download:browser
       - name: Test README badges
         run: pnpm test:badges
+      - name: Test Markdown export for AI agents
+        run: pnpm test:llm
+      - name: Build site
+        run: pnpm exec astro build
+      - name: Check search and AI-agent output
+        run: pnpm check:site

@@ -1,0 +1,46 @@
+---
+import { homeRelease, repositoryUrl } from "@/data/home";
+import { SITE_NAME, socialCardUrl } from "@/lib/seo";
+import { m } from "@/paraglide/messages.js";
+import type { Locale } from "@/paraglide/runtime";
+import SeoHead from "../seo-head.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const site = Astro.site!;
+const base = locale === "zh-cn" ? "/zh-cn" : "";
+const title = m.home_meta_title(undefined, { locale });
+const description = m.home_meta_description(undefined, { locale });
+
+const application = {
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  url: new URL(`${base}/`, site).href,
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Windows, macOS, Linux",
+  softwareVersion: homeRelease.version,
+  downloadUrl: new URL(`${base}/download/`, site).href,
+  image: socialCardUrl(site).href,
+  inLanguage: locale === "zh-cn" ? "zh-CN" : "en",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  sameAs: [repositoryUrl],
+};
+
+// `WebSite` describes the whole site, so it belongs on the root page only.
+const website = {
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: new URL("/", site).href,
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": locale === "zh-cn" ? [application] : [website, application],
+};
+---
+
+<SeoHead locale={locale} path="/" title={title} description={description} jsonLd={jsonLd} />

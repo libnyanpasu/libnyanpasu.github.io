@@ -43,7 +43,7 @@ Some examples offer several tiers in the readme, such as the DNS example's Simpl
 
 ## Readme
 
-- Start with front matter that sets `title:` (and optional numeric `order:`). Use the English title in `readme.md` and the Chinese title in `readme.zh-cn.md`.
+- Start with front matter that sets `title:`, `description:`, and an optional numeric `order:`. The description is one sentence of about 160 characters or fewer (about 80 for Chinese) and becomes the page's meta description. Use the English title and description in `readme.md` and the Chinese ones in `readme.zh-cn.md`.
 - Explain what the transform changes, what it requires (for example, a core that supports a given proxy type), and link [Choose and manage a core](../../src/content/docs/networking/cores-and-runtime.mdx) where relevant.
 - Both readmes must describe the same tiers and the same script behavior.
 

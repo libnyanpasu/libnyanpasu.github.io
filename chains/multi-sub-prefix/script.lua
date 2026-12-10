@@ -1,5 +1,8 @@
 -- Change this prefix per contributor subscription (e.g., "[Primary] " or "[Backup] ")
-local PREFIX = '[Primary] '
+local config = ctx.config
+local PREFIX = ctx.storage.get('prefix', { scope = 'profile' })
+  or ctx.storage.get('prefix')
+  or "[Primary] "
 
 local function trim(s)
   return (string.gsub(s, '^%s*(.-)%s*$', '%1'))
@@ -53,4 +56,4 @@ if type(config['proxy-groups']) == 'table' then
   end
 end
 
-return config
+return ctx.config

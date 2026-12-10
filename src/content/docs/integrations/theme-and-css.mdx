@@ -81,8 +81,12 @@ profile-card {
 
 <Aside type="caution" title="Recovering from broken custom layouts">
   Clash Nyanpasu does not block aggressive CSS rules (`display: none`, negative margins, off-screen
-  positioning) that might hide navigation controls: - If you can still reach **Settings → Nyanpasu →
-  User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the
-  editor). - If the main window becomes unclickable, use the developer debug KV storage tool to
-  clear the `custom-css` key and restore default styling.
-</Aside>
+  positioning) that might hide navigation controls:
+
+If you can still reach **Settings → Nyanpasu → User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the editor).
+
+If the main window becomes unclickable, keep the app running and clear all custom CSS from a terminal: `nyanpasu-cli custom-css clear`. Every open window returns to the default style at once. This deletes every custom CSS item and turns off every bundled preset, and it cannot be undone. It needs **Allow command-line connections**, which is off by default, so turn it on in **Settings → Nyanpasu → Integrations** ahead of time if you experiment with custom CSS. See [Command-Line and AI Agent Skills](../cli-and-ai-agents/).
+
+Without that switch, use the developer debug KV storage tool to clear the `custom-css-items`, `custom-css`, and `custom-css-compiled` keys.
+
+  </Aside>

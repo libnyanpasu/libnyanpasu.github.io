@@ -174,8 +174,8 @@ The JavaScript runner executes scripts in an isolated in-memory module context p
 
 ### Entry contract and async window
 
-- **Recommended form**: export a default function `export default function main(config) { ...; return config; }` in standard JavaScript (do not include TypeScript type annotations).
-- **Legacy `main` compatibility**: if a script has no `export default` declaration but defines a top-level `function main(config)`, Nyanpasu automatically wraps it with `export default`, allowing most community override scripts to run unmodified.
+- **Recommended form**: export a default function `export default function main(config, ctx) { ...; return config; }` in standard JavaScript (do not include TypeScript type annotations). The second parameter `ctx` is optional and exposes [`ctx.storage`](#scoped-script-storage); existing single-parameter `main(config)` scripts remain 100% compatible.
+- **Legacy `main` compatibility**: if a script has no `export default` declaration but defines a top-level `function main(config)` (or `function main(config, ctx)`), Nyanpasu automatically wraps it with `export default`, allowing most community override scripts to run unmodified.
 - **Return value and Promises**: `async` functions and Promises are awaited for up to roughly **2 seconds** and must resolve to a mapping-compatible object. Returned objects pass through `JSON.stringify`, so properties set to `undefined` are omitted.
 
 ### Built-in modules and Web APIs
@@ -248,6 +248,7 @@ See the [JavaScript runner source](https://github.com/libnyanpasu/clash-nyanpasu
 The Lua runner executes Lua 5.4 with `mlua`'s `ALL_SAFE` standard-library preset:
 
 - The working configuration is exposed as the global `config` table; the script must end with `return config` (returning a mapping table—returning a sequence or scalar fails the step).
+- `storage` (also aliased as `nyan.storage`) provides [Scoped Script Storage](#scoped-script-storage), decoding stored JSON objects into `OrderedMap`-backed tables.
 - `console.log`, `console.info`, `console.warn`, and `console.error` write to the step's log tab.
 - **Preserving key order with `OrderedMap`**: ordinary Lua hash tables do not preserve insertion order, whereas fields like `dns.nameserver-policy` and `rule-providers` can depend on key order. Nyanpasu backs YAML mappings with `OrderedMap` so original key order survives, and provides `OrderedMap.insert(map, index, key, value)` for 1-based positional insertion:
 
@@ -268,13 +269,114 @@ return config
 
 See the [Lua runner source](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs) for implementation details.
 
+## Scoped Script Storage
+
+When you share a single JavaScript or Lua transform across several subscriptions—or subscribe to a remote community script whose source file is overwritten on every refresh—hard-coding personal parameters inside the script file is fragile.
+
+**Scoped Script Storage** gives each JavaScript and Lua transform an isolated, quota-constrained JSON key-value store persisted in `script-storage.redb`. You can inspect and edit stored entries visually by choosing **Manage Script Storage** on any script transform card or its detail header in **Profiles**, and read those parameters at build time without touching the script's source code.
+
+### Isolation scopes
+
+Every storage operation resolves inside a host-enforced namespace so scripts cannot read or overwrite another script's data:
+
+| Scope                  | Option value           | Isolation boundary                                                                                                                                                  |
+| :--------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Script** _(default)_ | `{ scope: "script" }`  | Bound to the current transform across all configurations (`s:<transform_id>:<key>`). Ideal for script-wide defaults and feature toggles.                            |
+| **Profile**            | `{ scope: "profile" }` | Bound to the `(transform, target configuration)` pair (`p:<transform_id>:<target_profile_id>:<key>`). Unavailable in bare checks that have no target configuration. |
+
+Cross-script `global` / `shared` storage is intentionally omitted to prevent remote or third-party scripts from leaking data across boundaries, and built-in compatibility stages have no storage access.
+
+### API reference and examples
+
+JavaScript accesses storage via the second entrypoint parameter `ctx.storage`; Lua accesses the identical contract via the global `storage` (or `nyan.storage`) table:
+
+| Method                      | Return value (JS / Lua)           | Behavior                                                                                                                             |
+| :-------------------------- | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `get(key, options?)`        | JSON value or `undefined` / `nil` | Reads a stored JSON entry (`options?: { scope?: "script" \| "profile" }`). In Lua, JSON objects are returned as `OrderedMap` tables. |
+| `has(key, options?)`        | `boolean`                         | Checks whether `key` exists in the selected scope.                                                                                   |
+| `keys(options?)`            | `string[]` / 1-based array table  | Lists keys in lexicographical order (`options?: { scope?: "script" \| "profile", prefix?: string }`).                                |
+| `set(key, value, options?)` | `undefined` / none                | Validates and writes a strict JSON value (available in `ReadWrite` sessions and UI/RPC; rejected during transform pipeline builds).  |
+| `delete(key, options?)`     | `boolean`                         | Deletes `key` and returns whether an entry existed (rejected during transform pipeline builds).                                      |
+| `clear(options?)`           | `number` / integer                | Clears all keys in the selected scope and returns the removed count (rejected during transform pipeline builds).                     |
+
+<Tabs>
+<TabItem label="JavaScript (ctx.storage)">
+
+Read script-wide defaults from `"script"` scope and let per-subscription `"profile"` entries override them:
+
+```javascript
+export default function main(config, ctx) {
+  const defaultCap = ctx.storage.get("max_multiplier") ?? 2;
+  const maxMultiplier = ctx.storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+
+  const extraRules = ctx.storage.get("prepend_rules", { scope: "profile" }) ?? [];
+
+  const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖]/i;
+  config.proxies = (config.proxies ?? []).filter((proxy) => {
+    const match = ratioPattern.exec(proxy.name ?? "");
+    return !match || Number(match[1]) <= maxMultiplier;
+  });
+
+  if (Array.isArray(extraRules) && extraRules.length > 0) {
+    config.rules = [...extraRules, ...(config.rules ?? [])];
+  }
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="Lua (storage / nyan.storage)">
+
+Use the global `storage` table (plain function calls `storage.get(...)`, not colon method calls) with `{ scope = "profile" }` overrides:
+
+```lua
+local max_multiplier = storage.get('max_multiplier', { scope = 'profile' })
+  or storage.get('max_multiplier')
+  or 2
+
+local extra_rules = storage.get('prepend_rules', { scope = 'profile' }) or {}
+
+if type(extra_rules) == 'table' and #extra_rules > 0 then
+  local merged = {}
+  for _, rule in ipairs(extra_rules) do
+    table.insert(merged, rule)
+  end
+  for _, rule in ipairs(config.rules or {}) do
+    table.insert(merged, rule)
+  end
+  config.rules = merged
+end
+
+console.info('Applied max_multiplier=' .. tostring(max_multiplier))
+return config
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution" title="Read-only purity during configuration builds">
+  During configuration pipeline builds and candidate checks, `storage` always runs in **read-only**
+  mode (`ReadOnly`): `get`, `has`, and `keys` work normally, while calling `set`, `delete`, or
+  `clear` throws a `ReadOnlyInTransform` error without writing to disk. This guarantees that a
+  failed candidate build never leaves dirty persistent side effects behind. Configure entries
+  through **Manage Script Storage** in **Profiles** (or the `profile` HTTP RPC endpoints), which
+  automatically increments the storage revision and triggers runtime reconciliation.
+</Aside>
+
+### Quotas, validation, and lifecycle cleanup
+
+- **Key format**: `1`–`128` UTF-8 bytes using only ASCII `[a-zA-Z0-9._:-]` (`"."`, `".."`, empty strings, whitespace, and control characters are rejected).
+- **Value format**: strict JSON values up to **`64 KiB`** serialized per entry (functions, `undefined`, `Symbol`, `BigInt`, `NaN`/`Infinity`, and circular references are rejected).
+- **Quotas**: at most **`256` keys** and **`1 MiB`** combined across a script's `script` and `profile` scopes, **`16 MiB`** globally across all scripts, and up to **`64` write operations** per `ReadWrite` invocation.
+- **Cascade cleanup**: deleting a transform profile automatically purges all of its `script` and `profile` entries; deleting a configuration profile purges matching `profile`-scoped entries across every transform.
+
 ## Migrating scripts from other clients
 
 When adapting override scripts written for Clash Verge Rev, Mihomo Party, or Clash for Windows (CFW Parsers), check these four differences:
 
-| Aspect                        | Pattern in other clients                                               | Clash Nyanpasu 2.0 equivalent                                                                                                                                 |
-| :---------------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **JS entry export**           | Bare `function main(config) { ... }`                                   | **Works as-is**; Nyanpasu automatically adds `export default`                                                                                                 |
-| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument         | Only `(config)` is passed (`profileName` is `undefined`). Remove the name check and attach the script as a **Scoped transform** on that specific profile      |
-| **Fetching remote rule text** | Calling `fetch()` inside `main`                                        | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import` |
-| **CFW `parsers` commands**    | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys                                       |
+| Aspect                        | Pattern in other clients                                               | Clash Nyanpasu 2.0 equivalent                                                                                                                                                                          |
+| :---------------------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JS entry export**           | Bare `function main(config) { ... }`                                   | **Works as-is**; Nyanpasu automatically adds `export default`                                                                                                                                          |
+| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument         | The 2nd argument is `ctx` (`{ storage }`), **not** a `profileName` string. Attach a **Scoped transform** to that profile or read per-profile settings via `ctx.storage.get(key, { scope: "profile" })` |
+| **Fetching remote rule text** | Calling `fetch()` inside `main`                                        | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import`                                          |
+| **CFW `parsers` commands**    | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys                                                                                |

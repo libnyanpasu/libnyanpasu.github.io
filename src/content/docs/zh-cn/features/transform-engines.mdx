@@ -171,8 +171,8 @@ JavaScript 引擎基于 Boa 运行时，在独立的内存模块上下文中执�
 
 ### 入口约定与异步限制
 
-- **标准写法**：使用 ES 模块默认导出函数 `export default function main(config) { ...; return config; }`（不要书写 TypeScript 类型注解）。
-- **传统脚本兼容**：若脚本未写 `export default`，但定义了顶层 `function main(config)`，Nyanpasu 会在解析阶段自动为其补上 `export default`，因此大多数社区脚本可直接导入使用。
+- **标准写法**：使用 ES 模块默认导出函数 `export default function main(config, ctx) { ...; return config; }`（不要书写 TypeScript 类型注解）。第 2 个参数 `ctx` 为可选执行上下文，暴露 [`ctx.storage`](#脚本作用域存储scoped-script-storage)；现有的单参数 `main(config)` 脚本保持 100% 兼容。
+- **传统脚本兼容**：若脚本未写 `export default`，但定义了顶层 `function main(config)`（或 `function main(config, ctx)`），Nyanpasu 会在解析阶段自动为其补上 `export default`，因此大多数社区脚本可直接导入使用。
 - **返回值与异步**：支持 `async function main(config)` 返回 Promise，但必须在约 **2 秒**的等待窗口内完成并返回可序列化为配置映射的对象。返回值经由 `JSON.stringify` 转换，值为 `undefined` 的属性会自动移除。
 
 ### 内置模块与可用 Web API
@@ -245,6 +245,7 @@ export default function main(config) {
 Lua 引擎运行在启用 `ALL_SAFE` 标准库预设的 Lua 5.4 环境中：
 
 - 当前配置通过全局变量 `config` 传入，脚本末尾必须 `return config`（且返回值必须是键值映射表，返回纯数组序列会报错）。
+- 全局表 `storage`（同时挂载为 `nyan.storage`）提供[脚本作用域存储](#脚本作用域存储scoped-script-storage)，读取出的 JSON 对象会自动转为保序 `OrderedMap` 表。
 - 支持 `console.log`、`console.info`、`console.warn` 与 `console.error` 输出到步骤日志。
 - **保序映射 `OrderedMap`**：标准 Lua `table` 的哈希键遍历是无序的，而 Clash 配置中的 `dns.nameserver-policy`、`rule-providers` 等映射往往对键的先后顺序敏感。Nyanpasu 在底层使用 `OrderedMap` 保留源文件的全部键顺序，并提供 `OrderedMap.insert(map, index, key, value)` 按指定位置（从 `1` 开始）插入新键：
 
@@ -265,13 +266,114 @@ return config
 
 更多实现细节可参阅 [Lua 执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-scripts/src/lua/mod.rs)。
 
+## 脚本作用域存储（Scoped Script Storage）
+
+当你将同一条 JavaScript 或 Lua 脚本复用于多份订阅，或者订阅了远程社区脚本（每次同步都会覆盖脚本源文件）时，把个人阈值、开关或补充规则硬编码在脚本代码里非常容易在刷新后丢失。
+
+**脚本作用域存储**在独立的 `script-storage.redb` 数据库中为每条 JavaScript 与 Lua 转换提供受严格命名空间隔离与配额保护的持久化 JSON 键值存储。你可以在 **配置** 页面任意脚本卡片菜单或详情页顶栏点击 **管理脚本存储** 可视化增删改查键值，让脚本在构建时按需读取参数而无需改动脚本源码。
+
+### 双层隔离作用域
+
+所有存储读写均由宿主层强制拼接隔离前缀，脚本无法越权访问其他脚本的数据：
+
+| 作用域                 | `options.scope` 取值   | 隔离边界与适用场景                                                                                                                                 |
+| :--------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **脚本作用域**（默认） | `{ scope: "script" }`  | 绑定当前转换脚本（`s:<transform_id>:<key>`），跨所有配置生效，适合存放脚本级默认参数与通用功能开关。                                               |
+| **配置作用域**         | `{ scope: "profile" }` | 绑定 `(当前转换脚本, 目标配置)` 二元组（`p:<transform_id>:<target_profile_id>:<key>`），适合为不同订阅定制差异化参数；无目标配置的裸检查下不可用。 |
+
+为杜绝远程或第三方脚本之间发生数据污染或隐私泄漏，系统不提供跨脚本共享的 `global` 作用域，内置兼容转换步骤也不授予存储访问权限。
+
+### 接口速查与双引擎示例
+
+JavaScript 通过入口函数第 2 个参数 `ctx.storage` 访问，Lua 通过全局表 `storage`（或 `nyan.storage`）访问同一套存储契约：
+
+| 方法                        | 返回值（JS / Lua）             | 行为说明                                                                                                                |
+| :-------------------------- | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| `get(key, options?)`        | JSON 值或 `undefined` / `nil`  | 读取指定键的 JSON 值（`options?: { scope?: "script" \| "profile" }`）；Lua 中读取的 JSON 对象自动转为 `OrderedMap` 表。 |
+| `has(key, options?)`        | `boolean`                      | 判断指定作用域下是否存在该键。                                                                                          |
+| `keys(options?)`            | `string[]` / 从 1 开始的数组表 | 按字典序返回匹配键名列表（支持 `options?: { scope?: "script" \| "profile", prefix?: string }` 前缀过滤）。              |
+| `set(key, value, options?)` | `undefined` / 无返回值         | 校验并写入严格 JSON 值（仅限 `ReadWrite` 会话与界面/RPC 管理；在配置转换构建管线中调用会报错拒绝）。                    |
+| `delete(key, options?)`     | `boolean`                      | 删除指定键并返回此前是否存在（在配置转换构建管线中调用会报错拒绝）。                                                    |
+| `clear(options?)`           | `number` / 整数                | 清空指定作用域下的全部键并返回清理条数（在配置转换构建管线中调用会报错拒绝）。                                          |
+
+<Tabs>
+<TabItem label="JavaScript (ctx.storage)">
+
+读取 `"script"` 作用域下的默认倍率上限，并允许通过 `"profile"` 配置作用域为单份订阅单独覆盖参数：
+
+```javascript
+export default function main(config, ctx) {
+  const defaultCap = ctx.storage.get("max_multiplier") ?? 2;
+  const maxMultiplier = ctx.storage.get("max_multiplier", { scope: "profile" }) ?? defaultCap;
+
+  const extraRules = ctx.storage.get("prepend_rules", { scope: "profile" }) ?? [];
+
+  const ratioPattern = /(\d+(?:\.\d+)?)\s*[x×✕✖倍率]/i;
+  config.proxies = (config.proxies ?? []).filter((proxy) => {
+    const match = ratioPattern.exec(proxy.name ?? "");
+    return !match || Number(match[1]) <= maxMultiplier;
+  });
+
+  if (Array.isArray(extraRules) && extraRules.length > 0) {
+    config.rules = [...extraRules, ...(config.rules ?? [])];
+  }
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="Lua (storage / nyan.storage)">
+
+使用全局 `storage` 表（注意使用点号 `storage.get(...)` 调用，而非冒号方法调用）合并脚本默认参数与当前配置专属覆盖值：
+
+```lua
+local max_multiplier = storage.get('max_multiplier', { scope = 'profile' })
+  or storage.get('max_multiplier')
+  or 2
+
+local extra_rules = storage.get('prepend_rules', { scope = 'profile' }) or {}
+
+if type(extra_rules) == 'table' and #extra_rules > 0 then
+  local merged = {}
+  for _, rule in ipairs(extra_rules) do
+    table.insert(merged, rule)
+  end
+  for _, rule in ipairs(config.rules or {}) do
+    table.insert(merged, rule)
+  end
+  config.rules = merged
+end
+
+console.info('已应用倍率上限 max_multiplier=' .. tostring(max_multiplier))
+return config
+```
+
+</TabItem>
+</Tabs>
+
+<Aside type="caution" title="配置构建期间的只读纯度保护（ReadOnly）">
+  在配置构建管线与候选预检（Candidate Check）运行期间，`storage`
+  强制处于**只读模式（`ReadOnly`）**：`get`、`has`、`keys` 可正常读取，而调用 `set`、`delete` 或
+  `clear` 会直接抛出 `ReadOnlyInTransform`
+  错误且不会落盘，确保预检失败的候选构建绝不会在磁盘留下脏数据副作用。请通过 **配置** 页面的
+  **管理脚本存储** 弹窗（或 `profile` HTTP RPC
+  接口）维护键值——每次写入或清空后系统都会自动递增存储版本号并触发运行时重构建。
+</Aside>
+
+### 配额上限与级联清理生命周期
+
+- **键名规范**：`1`–`128` 字节 UTF-8 字符串，仅允许 `[a-zA-Z0-9._:-]`（拒绝空串、`"."`、`".."`、空白字符与控制字符）。
+- **键值规范**：仅允许合法 JSON 值，单条序列化后不超过 **`64 KiB`**（拒绝函数、`undefined`、`Symbol`、`BigInt`、`NaN`/`Infinity` 及循环引用对象）。
+- **硬性配额**：单个脚本（跨**脚本作用域**与全部**配置作用域**合计）最多 **`256` 个键**、累计不超过 **`1 MiB`**；全应用脚本存储总上限 **`16 MiB`**；单次可写会话最多执行 **`64` 次**写操作。
+- **自动级联清理**：删除某条转换脚本时，系统自动清理其名下所有脚本作用域与配置作用域数据；删除某份配置 Profile 时，自动清理所有脚本下绑定该配置的配置作用域数据。
+
 ## 从其他客户端迁移覆写脚本
 
 如果你正从 Clash Verge Rev、Mihomo Party 或旧版 Clash for Windows（CFW Parsers）迁移现成脚本，只需留意以下四处差异：
 
-| 迁移维度               | 其他客户端常见写法                                                     | Clash Nyanpasu 2.0 适配方式                                                                                                    |
-| :--------------------- | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| **JS 入口导出**        | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`                                                                                |
-| **按订阅名分支**       | `function main(config, profileName)` 判断第 2 个参数                   | 执行器只传入 `config` 单参数（`profileName` 为 `undefined`）；请去掉名称判断，直接将该脚本挂载为对应订阅的**专属转换**         |
-| **拉取远程规则文本**   | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块 |
-| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可              |
+| 迁移维度               | 其他客户端常见写法                                                     | Clash Nyanpasu 2.0 适配方式                                                                                                                                                      |
+| :--------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JS 入口导出**        | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`                                                                                                                                  |
+| **按订阅名分支**       | `function main(config, profileName)` 判断第 2 个参数                   | 第 2 个参数为上下文对象 `ctx`（`{ storage }`）而非订阅名字符串；请将该脚本挂载为对应订阅的**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
+| **拉取远程规则文本**   | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块                                                   |
+| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可                                                                |

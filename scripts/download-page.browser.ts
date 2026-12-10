@@ -48,6 +48,21 @@ async function pageFor(context: BrowserContext, path: string): Promise<Page> {
   return page;
 }
 
+/**
+ * Reads sessionStorage once the page has settled. The dev server may reload a page right after
+ * its first visit (newly optimized dependencies), which destroys the execution context.
+ */
+async function readSession(page: Page, key: string): Promise<string | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await page.waitForLoadState("load");
+      return await page.evaluate((name) => sessionStorage.getItem(name), key);
+    } catch (error) {
+      if (attempt >= 5 || !/Execution context was destroyed/.test(String(error))) throw error;
+    }
+  }
+}
+
 test("forced device and mirror are reflected in the real installer URL and can be changed without forms", async () => {
   const context = await browser.newContext();
   try {
@@ -314,17 +329,11 @@ test("reduced motion opts out of native page transitions while navigation works"
     const page = await pageFor(context, "/zh-cn/download/?os=windows&arch=x64");
     await page.locator(".home-header__desktop-nav a").filter({ hasText: "文档" }).click();
     await page.waitForURL("**/zh-cn/introduction/");
-    assert.equal(
-      await page.evaluate(() => sessionStorage.getItem("download-test-transition")),
-      "false",
-    );
+    assert.equal(await readSession(page, "download-test-transition"), "false");
     await page.goBack();
     await page.waitForURL("**/zh-cn/download/?os=windows&arch=x64");
     await page.locator('[data-slot="download-panel"][data-initialized="true"]').waitFor();
-    assert.equal(
-      await page.evaluate(() => sessionStorage.getItem("download-test-transition")),
-      "false",
-    );
+    assert.equal(await readSession(page, "download-test-transition"), "false");
   } finally {
     await context.close();
   }

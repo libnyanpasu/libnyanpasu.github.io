@@ -13,3 +13,7 @@ Instead of binding `dialer-proxy` to a single subscription node name (which brea
 - `Chain-Transit`: the entry/transit selector group pointing to your subscription's `Proxies` group.
 
 Requires a core that supports `dialer-proxy` (Mihomo or Mihomo Alpha). See [Cores and configuration compatibility](/networking/cores-and-runtime/) before applying.
+
+## Configure landing credentials visually with masked passwords
+
+Choose the JavaScript `defineTransform` variant and click **Configure Options** on the transform card to fill in **Landing Proxy Host / IP**, **Port**, **Socks5 Username**, **Socks5 Password** (`format: "password"`, masked in UI and diagnostic logs), and **Upstream Transit Group** without editing YAML or source code.

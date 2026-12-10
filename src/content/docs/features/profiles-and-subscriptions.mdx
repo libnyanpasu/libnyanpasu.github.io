@@ -90,6 +90,14 @@ Open any remote profile card's detail view to fine-tune how updates are fetched 
 Clicking **Edit** on a profile or transform opens Nyanpasu's built-in **Monaco Editor**:
 
 - **YAML & Overlay Intellisense**: Schema validation, hover documentation, and code snippets for Clash fields and `prepend__` / `append__` / `override__` / `filter__` directives.
-- **JavaScript & Lua Intellisense**: Typed completions for the `config` object/table, `OrderedMap` helpers, `console` logging, and built-in Boa / Lua 5.4 globals.
+- **JavaScript & Lua Intellisense**: Typed completions for the `config` object/table, `ctx.storage` and `storage` (`nyan.storage`) scoped storage helpers, `OrderedMap`, `console` logging, and built-in Boa / Lua 5.4 globals.
 - **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain) so scheduled refreshes never wipe out your edits.
 - **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.
+
+## Parameterize scripts with Script Storage
+
+For JavaScript and Lua transform profiles, choose **Manage Script Storage** from the card's action menu (or the transform detail page header) to configure persistent JSON parameters without modifying the script file itself:
+
+- **Switch between Script Scope and Profile Scope**: Store defaults shared across every profile under **Script Scope**, or pick a **Target Profile** under **Profile Scope** to tailor values for one specific subscription or composition.
+- **Live quota meters**: Track per-script **Keys** (`256` max), **Script Size** (`1 MiB` max), and **Global Script Storage** (`16 MiB` max) while adding, editing, deleting, or clearing JSON entries (`64 KiB` max per entry).
+- **Automatic rebuilds & access control**: Saving or clearing entries immediately triggers runtime reconciliation if an active configuration uses that script. In remote browser sessions, viewing entries requires `Profile` read access and editing or clearing requires `Profile` write access (see [Scoped Script Storage](../transform-engines#scoped-script-storage)).

@@ -1,30 +1,126 @@
 ---
-// oxlint-disable-next-line no-unused-vars
 import Default from "@astrojs/starlight/components/Head.astro";
-import PageMotion from "../page-motion.astro";
-import ThemeProviderCompat from "../theme-provider-compat.astro";
+import { ClientRouter } from "astro:transitions";
 ---
 
-<PageMotion />
+<ClientRouter />
 <Default {...Astro.props} />
-{/* Starlight's Head does not render a slot, so extra head content goes beside it. */}
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
-  rel="stylesheet"
-/>
-<ThemeProviderCompat />
+<style is:global>
+  /* Client-side navigation keeps the SPA feel, but page switches must not animate. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(root) {
+    animation: none;
+  }
+</style>
 <slot />
 
 <script is:inline>
-  // Redirect legacy .html URLs (from old website) to clean URLs
-  const { pathname: p } = window.location;
+  (() => {
+    // 1. Legacy .html URL redirect
+    const { pathname: p } = window.location;
+    if (p.endsWith(".html")) {
+      window.location.replace(
+        p.slice(0, -5) + "/" + window.location.search + window.location.hash,
+      );
+      return;
+    }
 
-  if (p.endsWith(".html")) {
-    window.location.replace(
-      p.slice(0, -5) + "/" + window.location.search + window.location.hash,
-    );
-  }
+    // 2. Mirror Starlight `data-theme` onto `.dark` class for `@nyanpasu/ui` primitives
+    const root = document.documentElement;
+    const syncDarkClass = () => {
+      const isDark = root.getAttribute("data-theme") === "dark";
+      root.classList.toggle("dark", isDark);
+      root.classList.toggle("light", !isDark);
+    };
+    syncDarkClass();
 
+    new MutationObserver(syncDarkClass).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    document.addEventListener("astro:after-swap", syncDarkClass);
+
+    // 3a. A client-side navigation swaps <head>, which would drop the injected theme
+    // <style> until the popover island re-hydrates. Carry it into the incoming document
+    // so the theme colours never change between pages.
+    document.addEventListener("astro:before-swap", (event) => {
+      const style = document.getElementById("nyanpasu-docs-dynamic-theme-vars");
+      if (style) event.newDocument.head.appendChild(style.cloneNode(true));
+    });
+
+    // 3. Restore cached M3E Dynamic Seed CSS before first paint if user customized it
+    try {
+      const raw = localStorage.getItem("nyanpasu-docs-m3e-theme-v2");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.css === "string") {
+          let styleEl = document.getElementById("nyanpasu-docs-dynamic-theme-vars");
+          if (!styleEl) {
+            styleEl = document.createElement("style");
+            styleEl.id = "nyanpasu-docs-dynamic-theme-vars";
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent = parsed.css;
+        }
+      }
+    } catch {}
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    // Page-load bar for ClientRouter navigations. The element lives on <html>, so the
+    // body swap never removes it.
+    let bar = null;
+    let progress = 0;
+    let trickle = 0;
+    let hideTimer = 0;
+
+    const ensureBar = () => {
+      if (bar && bar.isConnected) return bar;
+      bar = document.createElement("div");
+      bar.id = "m3e-page-progress";
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-hidden", "true");
+      document.documentElement.appendChild(bar);
+      return bar;
+    };
+
+    const render = () => {
+      ensureBar().style.transform = `scaleX(${progress})`;
+    };
+
+    const start = () => {
+      clearTimeout(hideTimer);
+      clearInterval(trickle);
+      const el = ensureBar();
+      el.style.transition = "none";
+      progress = 0;
+      render();
+      void el.offsetWidth;
+      el.style.transition = "";
+      el.setAttribute("data-active", "");
+      progress = 0.12;
+      render();
+      trickle = window.setInterval(() => {
+        progress += (0.9 - progress) * 0.12;
+        render();
+      }, 180);
+    };
+
+    const done = () => {
+      if (!bar || !bar.hasAttribute("data-active")) return;
+      clearInterval(trickle);
+      progress = 1;
+      render();
+      hideTimer = window.setTimeout(() => bar.removeAttribute("data-active"), 220);
+    };
+
+    document.addEventListener("astro:before-preparation", start);
+    document.addEventListener("astro:page-load", done);
+  })();
 </script>

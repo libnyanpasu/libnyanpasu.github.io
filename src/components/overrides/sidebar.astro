@@ -1,0 +1,102 @@
+---
+import LanguageSelect from "./language-select";
+import SidebarNav from "./sidebar-nav";
+import ThemeModeSelect from "./theme-mode-select";
+import type { SidebarNavEntry, SidebarNavItem } from "./sidebar-nav";
+
+const { sidebar } = Astro.locals.starlightRoute;
+const locale = Astro.locals.starlightRoute.locale ?? "root";
+const isZh = locale === "zh-cn";
+const pathname = Astro.url.pathname;
+const barePathname = pathname.replace(/^\/zh-cn(?=\/|$)/, "");
+const languageOptions = [
+  { value: barePathname || "/", label: "English" },
+  { value: `/zh-cn${barePathname || "/"}`, label: "简体中文" },
+];
+const isTransformExamples = barePathname.startsWith("/transform-examples/");
+
+type SidebarEntry = (typeof sidebar)[number];
+type SidebarLinkEntry = Extract<SidebarEntry, { type: "link" }>;
+type SidebarGroupEntry = Extract<SidebarEntry, { type: "group" }>;
+
+function isLinkEntry(entry: SidebarEntry): entry is SidebarLinkEntry {
+  return entry.type === "link";
+}
+
+function toItem(entry: SidebarLinkEntry): SidebarNavItem {
+  return {
+    label: entry.label,
+    href: entry.href,
+    current: entry.isCurrent,
+    attrs: entry.attrs ?? {},
+  };
+}
+
+function collectSubgroups(
+  entry: SidebarGroupEntry,
+  entries: SidebarNavEntry[],
+) {
+  for (const child of entry.entries) {
+    if (child.type !== "group") continue;
+    const items = child.entries.filter(isLinkEntry).map(toItem);
+    if (items.length > 0) {
+      entries.push({ type: "group", label: child.label, items });
+    }
+    collectSubgroups(child, entries);
+  }
+}
+
+const globalEntries: SidebarNavEntry[] = [];
+for (const entry of sidebar) {
+  if (isLinkEntry(entry)) {
+    globalEntries.push({ type: "link", item: toItem(entry) });
+    continue;
+  }
+
+  const items = entry.entries.filter(isLinkEntry).map(toItem);
+  if (items.length > 0) {
+    globalEntries.push({ type: "group", label: entry.label, items });
+  }
+  collectSubgroups(entry, globalEntries);
+}
+
+// The Transform Examples section renders its own focused sidebar: only the
+// examples group, without the rest of the documentation tree.
+const normalizeHref = (href: string) =>
+  href.replace(/^\/zh-cn(?=\/|$)/, "").replace(/\/+$/, "");
+
+const transformEntries = globalEntries.filter(
+  (entry): entry is Extract<SidebarNavEntry, { type: "group" }> =>
+    entry.type === "group" &&
+    entry.items.some((item) =>
+      normalizeHref(item.href).startsWith("/transform-examples/"),
+    ),
+);
+
+// The Docs tab must not list the transform examples; each top tab owns its own scope.
+const docsEntries = globalEntries.filter((entry) => !transformEntries.includes(entry));
+---
+
+<SidebarNav
+  client:load
+  transition:persist
+  entries={docsEntries}
+  transformEntries={transformEntries}
+  isTransformExamples={isTransformExamples}
+  locale={locale}
+  label={isZh ? "文档导航" : "Documentation Navigation"}
+/>
+
+<div
+  data-slot="docs-sidebar-footer"
+  class="bg-surface-container-low flex shrink-0 items-center justify-between gap-2 p-3 min-[50rem]:hidden"
+>
+  <ThemeModeSelect client:load locale={isZh ? "zh-cn" : "en"} compact={false} />
+  <LanguageSelect
+    client:load
+    value={isZh ? languageOptions[1].value : languageOptions[0].value}
+    options={languageOptions}
+    label={isZh ? "选择语言" : "Select language"}
+    compact={false}
+  />
+</div>

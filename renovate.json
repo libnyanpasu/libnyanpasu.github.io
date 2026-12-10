@@ -29,5 +29,8 @@
       "groupName": "Inlang packages",
       "matchPackageNames": ["/@inlang//"]
     }
-  ]
+  ],
+  "git-submodules": {
+    "enabled": true
+  }
 }

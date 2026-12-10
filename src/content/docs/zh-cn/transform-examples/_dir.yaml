@@ -1,0 +1,5 @@
+label: "转换示例"
+order: 3.5
+subtitle: "DNS、分流、链式代理与规则覆写"
+icon: "conversion-path"
+color: "cyan"

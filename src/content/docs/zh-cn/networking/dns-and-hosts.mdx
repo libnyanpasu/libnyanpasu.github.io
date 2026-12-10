@@ -3,6 +3,8 @@ title: "DNS、Fake-IP 与 Hosts 可视化管理"
 description: "按需切换配置自带 DNS 与 Nyanpasu 全局 DNS 接管，吃透 Fake-IP 与 Redir-Host 差异，配置遵循规则防 DNS 泄露，并一键刷新双端 DNS 缓存。"
 sidebar:
   order: 3
+  label: "DNS 与 Hosts"
+  subtitle: "解析服务器、Fake-IP 与覆写"
 ---
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
@@ -51,7 +53,7 @@ DNS 解析是分流准确度与首屏打开速度的命脉。Clash Nyanpasu 在 
 </TabItem>
 <TabItem label="仅针对单个订阅覆写 DNS">
 
-如果你不希望全局接管所有配置，只想为某一份特定订阅定制分流 DNS，请保持**使用 Nyanpasu 的 DNS 设置**关闭，改为在该订阅中挂载内置的[DNS 配置转换示例](../../features/chains/dns)。
+如果你不希望全局接管所有配置，只想为某一份特定订阅定制分流 DNS，请保持**使用 Nyanpasu 的 DNS 设置**关闭，改为在该订阅中挂载内置的[DNS 配置转换示例](../../transform-examples/dns)。
 
 </TabItem>
 </Tabs>

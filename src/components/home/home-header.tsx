@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ButtonWithRef } from "@/components/ui/button-with-ref";
 import type { Locale } from "@/paraglide/runtime";
 import "./home-header.css";
 
@@ -149,11 +150,14 @@ export default function HomeHeader({
 
         {children && <div className="home-header__controls">{children}</div>}
 
-        <button
+        <ButtonWithRef
+          variant="basic"
+          size="sm"
+          icon
           aria-controls="home-mobile-nav"
           aria-expanded={menuOpen}
           aria-label={menuOpen ? closeLabel : openLabel}
-          className="home-header__menu-toggle"
+          className="home-header__menu-toggle min-w-0"
           onClick={() => setMenuOpen((open) => !open)}
           ref={menuTriggerRef}
           type="button"
@@ -170,7 +174,7 @@ export default function HomeHeader({
               transition={motionTransition}
             />
           </span>
-        </button>
+        </ButtonWithRef>
       </div>
 
       <nav className="home-header__mobile-fallback" aria-label={navLabel}>

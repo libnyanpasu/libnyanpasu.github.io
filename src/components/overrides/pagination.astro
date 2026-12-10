@@ -1,0 +1,37 @@
+---
+import DocLinkCard from "./doc-link-card";
+
+const { pagination, locale } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+const isZh = locale === "zh-cn";
+---
+
+{
+  (prev || next) && (
+    <nav
+      data-slot="m3e-pagination"
+      aria-label={isZh ? "上下篇导航" : "Page navigation"}
+      class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2"
+    >
+      {prev ? (
+        <DocLinkCard
+          href={prev.href}
+          rel="prev"
+          eyebrow={`← ${isZh ? "上一篇" : "Previous"}`}
+          title={prev.label}
+        />
+      ) : (
+        <div />
+      )}
+      {next && (
+        <DocLinkCard
+          href={next.href}
+          rel="next"
+          end
+          eyebrow={`${isZh ? "下一篇" : "Next"} →`}
+          title={next.label}
+        />
+      )}
+    </nav>
+  )
+}

@@ -1,3 +1,11 @@
+packages:
+  - "."
+  - "vendor/clash-nyanpasu/frontend/constants"
+  - "vendor/clash-nyanpasu/frontend/utils"
+  - "vendor/clash-nyanpasu/frontend/hooks"
+  - "vendor/clash-nyanpasu/frontend/theme"
+  - "vendor/clash-nyanpasu/frontend/ui"
+
 allowBuilds:
   "@parcel/watcher": true
   esbuild: true
@@ -8,5 +16,6 @@ minimumReleaseAgeExclude:
   - "@types/node@26.6.5"
 onlyBuiltDependencies:
   - "@parcel/watcher"
+  - "@tailwindcss/oxide"
   - "esbuild"
   - "sharp"

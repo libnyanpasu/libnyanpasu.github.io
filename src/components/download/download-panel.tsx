@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { Button } from "@nyanpasu/ui";
+import { ButtonWithRef } from "@/components/ui/button-with-ref";
 import { m } from "@/paraglide/messages.js";
 import type { Locale } from "@/paraglide/runtime";
 import { detectDevice, detectDeviceWithHints } from "@/lib/downloads/device";
@@ -106,7 +108,6 @@ export default function DownloadPanel({
   const touchedDevice = useRef(false);
   const deviceTrigger = useRef<HTMLButtonElement>(null);
   const sourceTrigger = useRef<HTMLButtonElement>(null);
-  const reducedMotion = useReducedMotion();
   const asset = catalog.assets.find((item) => item.id === selection.assetId);
   const selectedSource = resolveSource(asset, selection.source, results);
   const source = catalog.sources.find((item) => item.id === selectedSource);
@@ -192,10 +193,6 @@ export default function DownloadPanel({
     }
   }
 
-  const buttonMotion = reducedMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 720, damping: 38 };
-
   return (
     <div
       className="download-panel"
@@ -229,27 +226,23 @@ export default function DownloadPanel({
       </div>
 
       {downloadUrl ? (
-        <motion.a
-          className="download-panel__download"
-          href={downloadUrl}
-          data-slot="download-action"
-          whileTap={{ scale: reducedMotion ? 1 : 0.975, borderRadius: reducedMotion ? 36 : 20 }}
-          transition={buttonMotion}
-        >
-          <Icon name="download" icons={icons} />
-          {m.download_action({ platform: platformNames[asset!.os] }, opts)}
-        </motion.a>
+        <Button asChild variant="flat" size="md" className="download-panel__download">
+          <a href={downloadUrl} data-slot="download-action">
+            <Icon name="download" icons={icons} />
+            {m.download_action({ platform: platformNames[asset!.os] }, opts)}
+          </a>
+        </Button>
       ) : (
-        <motion.button
+        <Button
           type="button"
+          variant="flat"
+          size="md"
           className="download-panel__download"
-          data-slot="download-action"
           onClick={() => {
             if (!asset) touchedDevice.current = true;
             setExpanded(asset ? "source" : "device");
           }}
-          whileTap={{ scale: reducedMotion ? 1 : 0.975, borderRadius: reducedMotion ? 36 : 20 }}
-          transition={buttonMotion}
+          data-slot="download-action"
         >
           <Icon name="download" icons={icons} />
           {asset
@@ -257,12 +250,13 @@ export default function DownloadPanel({
             : selection.os
               ? m.download_choose_arch(undefined, opts)
               : m.download_choose_device(undefined, opts)}
-        </motion.button>
+        </Button>
       )}
 
-      <button
+      <ButtonWithRef
         ref={deviceTrigger}
         type="button"
+        variant="basic"
         className="download-panel__selector"
         data-slot="device-selector"
         aria-expanded={expanded === "device"}
@@ -284,7 +278,7 @@ export default function DownloadPanel({
         <span className="download-panel__chevron">
           <Icon name="chevron" icons={icons} />
         </span>
-      </button>
+      </ButtonWithRef>
       <Expandable id="download-device-options" open={expanded === "device"}>
         <div
           className="download-panel__systems"
@@ -292,8 +286,9 @@ export default function DownloadPanel({
           aria-label={m.download_system(undefined, opts)}
         >
           {(["macos", "windows", "linux"] as const).map((os) => (
-            <button
+            <Button
               type="button"
+              variant="basic"
               aria-pressed={selection.os === os}
               key={os}
               onClick={() =>
@@ -301,7 +296,7 @@ export default function DownloadPanel({
               }
             >
               {platformNames[os]}
-            </button>
+            </Button>
           ))}
         </div>
         <div
@@ -314,8 +309,9 @@ export default function DownloadPanel({
             .map((item) => {
               const label = assetLabel(item, locale);
               return (
-                <button
+                <Button
                   type="button"
+                  variant="basic"
                   className="download-panel__option"
                   key={item.id}
                   aria-pressed={asset?.id === item.id}
@@ -331,15 +327,16 @@ export default function DownloadPanel({
                     <small>{label.detail}</small>
                   </span>
                   {asset?.id === item.id && <Icon name="check" icons={icons} />}
-                </button>
+                </Button>
               );
             })}
         </div>
       </Expandable>
 
-      <button
+      <ButtonWithRef
         ref={sourceTrigger}
         type="button"
+        variant="basic"
         className="download-panel__selector"
         data-slot="source-selector"
         aria-expanded={expanded === "source"}
@@ -365,15 +362,16 @@ export default function DownloadPanel({
         <span className="download-panel__chevron">
           <Icon name="chevron" icons={icons} />
         </span>
-      </button>
+      </ButtonWithRef>
       <Expandable id="download-source-options" open={expanded === "source"}>
         <div
           className="download-panel__options"
           role="group"
           aria-label={m.download_source(undefined, opts)}
         >
-          <button
+          <Button
             type="button"
+            variant="basic"
             className="download-panel__option"
             aria-pressed={selection.source === "auto"}
             data-source="auto"
@@ -385,12 +383,13 @@ export default function DownloadPanel({
           >
             <strong>{m.download_auto(undefined, opts)}</strong>
             {selection.source === "auto" && <Icon name="check" icons={icons} />}
-          </button>
+          </Button>
           {catalog.sources.map((item) => {
             const available = availableSources.some((candidate) => candidate.id === item.id);
             return (
-              <button
+              <Button
                 type="button"
+                variant="basic"
                 className="download-panel__option"
                 key={item.id}
                 aria-pressed={selection.source === item.id}
@@ -411,18 +410,23 @@ export default function DownloadPanel({
                   </small>
                 </span>
                 {selection.source === item.id && <Icon name="check" icons={icons} />}
-              </button>
+              </Button>
             );
           })}
         </div>
         <div className="download-panel__source-actions">
-          <button type="button" onClick={() => setProbeRun((run) => run + 1)} disabled={probing}>
+          <Button
+            type="button"
+            variant="basic"
+            onClick={() => setProbeRun((run) => run + 1)}
+            disabled={probing}
+          >
             {probing ? m.download_probing(undefined, opts) : m.download_retest(undefined, opts)}
-          </button>
+          </Button>
           {downloadUrl && (
-            <button type="button" onClick={copyLink}>
+            <Button type="button" variant="basic" onClick={copyLink}>
               {m.download_copy(undefined, opts)}
-            </button>
+            </Button>
           )}
         </div>
         <p className="download-panel__hint">

@@ -1,0 +1,12 @@
+---
+interface Props {
+  icon?: string;
+  label: string;
+}
+
+const { icon, label } = Astro.props;
+---
+
+<starlight-tab-item data-label={label} data-icon={icon}>
+  <slot />
+</starlight-tab-item>

@@ -1,6 +1,8 @@
 # Chain examples
 
-Chain examples are copy-ready profile transforms. Each one lives in `chains/<name>/` and is rendered on the tutorial page `src/content/docs/features/chains/<name>.mdx` (and its `zh-cn` twin). Follow this guide when adding or changing an example.
+Chain examples are copy-ready profile transforms. Each one lives in `chains/<name>/` and is rendered on the tutorial page `src/content/docs/transform-examples/<name>.mdx` (and its `zh-cn` twin). Follow this guide when adding or changing an example.
+
+[中文](chains.zh-cn.md)
 
 ## Directory layout
 
@@ -44,6 +46,12 @@ Some examples offer several tiers in the readme, such as the DNS example's Simpl
 - Start with front matter that sets `title:` (and optional numeric `order:`). Use the English title in `readme.md` and the Chinese title in `readme.zh-cn.md`.
 - Explain what the transform changes, what it requires (for example, a core that supports a given proxy type), and link [Choose and manage a core](../../src/content/docs/networking/cores-and-runtime.mdx) where relevant.
 - Both readmes must describe the same tiers and the same script behavior.
+
+## Docs sync
+
+- English and Chinese documents are kept as pairs: `X.md` and `X.zh-cn.md` (the same rule applies to `readme.md` and `readme.zh-cn.md`).
+- When changing either language, update the other in the same change. Sections, rules, code blocks, and commands must match; only the prose may differ.
+- The guides under `docs/development/` follow this rule too.
 
 ## Verification and commits
 

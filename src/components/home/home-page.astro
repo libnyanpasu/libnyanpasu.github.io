@@ -1,9 +1,10 @@
 ---
 import { m } from "@/paraglide/messages.js";
 import type { Locale } from "@/paraglide/runtime";
-import { createMd3ThemeOptionsCss } from "starlight-theme-md3";
+import { createM3eThemeCss } from "@/lib/m3e-theme";
 import { homeBlogPosts, homeRelease, repositoryUrl } from "@/data/home";
 import HomeHeader from "./home-header";
+import { HomeHeroActions, PlatformActions } from "./home-action-buttons";
 import IconifyIcon from "../iconify-icon.astro";
 import { icons as logoIcons } from "@iconify-json/logos";
 import { icons as materialIcons } from "@iconify-json/material-symbols";
@@ -83,7 +84,7 @@ const previewLabels = {
   navLabel: m.client_preview_nav_label(undefined,opts),
   comingSoon: m.client_preview_coming_soon(undefined,opts),
 };
-const themeCss = createMd3ThemeOptionsCss({ seed: "#3e64a7" });
+const themeCss = createM3eThemeCss("#3e64a7");
 const platforms = [
   { name: "Windows", anchor: "windows", icon: "logos:microsoft-windows-icon" as const, shape: "square" as const },
   { name: "macOS", anchor: "macos", icon: "logos:apple" as const, shape: "cookie9" as const },
@@ -99,7 +100,7 @@ const platforms = [
     <section class="home-hero home-container" aria-labelledby="hero-title">
       <div class="hero-heading-row">
         <h1 id="hero-title"><span>Clash</span><span class="hero-name">Nyanpasu<span class="hero-period">.</span></span></h1>
-        <div class="hero-intro"><p class="hero-positioning">{m.home_positioning(undefined, opts)}</p><p class="hero-description">{m.home_description(undefined, opts)}</p><div class="hero-actions"><a class="home-button home-button-primary" href={`${base}/download/`}>{m.home_download_action(undefined, opts)}<span aria-hidden="true"><IconifyIcon name="lucide:arrow-down" /></span></a><a class="home-button home-button-secondary hero-docs" href={`${base}/introduction/`}>{m.home_read_docs(undefined, opts)}<span aria-hidden="true"><IconifyIcon name="lucide:arrow-up-right" /></span></a></div></div>
+        <div class="hero-intro"><p class="hero-positioning">{m.home_positioning(undefined, opts)}</p><p class="hero-description">{m.home_description(undefined, opts)}</p><HomeHeroActions client:load downloadHref={`${base}/download/`} docsHref={`${base}/introduction/`} downloadLabel={m.home_download_action(undefined, opts)} docsLabel={m.home_read_docs(undefined, opts)} /></div>
       </div>
       <div class="hero-showcase">
         <HeroPreview labels={previewLabels} icons={previewIcons} client:load />
@@ -119,10 +120,7 @@ const platforms = [
             <article class="platform-item" data-platform={platform.anchor} style={`--i:${index}`}>
               <span class="platform-symbol"><svg class="platform-shape" viewBox="0 0 100 100" aria-hidden="true"><path d={shapePath(platform.shape)} /></svg><IconifyIcon name={platform.icon} /></span>
               <h3>{platform.name}</h3>
-              <div class="platform-actions">
-                <a class="home-button home-button-tonal platform-action" href={`${base}/download/?os=${platform.anchor}`}>{m.home_platform_download({platform:platform.name},opts)}<span aria-hidden="true"><IconifyIcon name="lucide:download" /></span></a>
-                <a class="home-button platform-guide" href={`${base}/getting-started/install/#${platform.anchor}`}>{m.home_install_guide(undefined,opts)}<span aria-hidden="true"><IconifyIcon name="lucide:arrow-right" /></span></a>
-              </div>
+              <PlatformActions client:load downloadHref={`${base}/download/?os=${platform.anchor}`} guideHref={`${base}/getting-started/install/#${platform.anchor}`} downloadLabel={m.home_platform_download({platform:platform.name},opts)} guideLabel={m.home_install_guide(undefined,opts)} />
             </article>
           ))}
         </div>

@@ -1,0 +1,80 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+// The desktop client's own logo, recoloured by the `.logo-colorized` rules in starlight-m3e.css.
+import logoSource from "../../../vendor/clash-nyanpasu/frontend/nyanpasu/src/assets/image/logo.svg?raw";
+import GithubLink from "./github-link";
+import HeaderNav from "./header-nav";
+import LanguageSelect from "./language-select";
+import M3eThemePopover from "./m3e-theme-popover";
+import MobileDock from "./mobile-dock";
+
+const route = Astro.locals.starlightRoute;
+const isZh = route.locale === "zh-cn";
+const base = isZh ? "/zh-cn" : "";
+const pathname = Astro.url.pathname;
+const isDownload = pathname.includes("/download");
+
+const barePathname = pathname.replace(/^\/zh-cn(?=\/|$)/, "") || "/";
+const isTransformExamples = barePathname.startsWith("/transform-examples/");
+const isDocs = !isDownload && !isTransformExamples;
+const localizedPathname = (locale: string) => {
+  if (locale === "zh-cn") {
+    return barePathname === "/" ? "/zh-cn/" : `/zh-cn${barePathname}`;
+  }
+  return barePathname;
+};
+const languageOptions = [
+  { value: localizedPathname("root"), label: "English" },
+  { value: localizedPathname("zh-cn"), label: "简体中文" },
+];
+const logoSvg = logoSource
+  .replace(/<!--[\s\S]*?-->/, "")
+  .replace(/<defs>[\s\S]*?<\/defs>/, "")
+  .replace(
+    /<svg[^>]*>/,
+    '<svg viewBox="0 0 420 490" class="logo-colorized size-7 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">',
+  );
+const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value;
+---
+
+<div
+  data-slot="docs-app-navbar"
+  class="bg-secondary-container text-on-secondary-container flex h-14 w-full items-center justify-between gap-3 px-3 md:px-5"
+>
+  <div class="flex min-w-0 flex-1 items-center gap-2.5">
+    <a
+      href={base || "/"}
+      class="focus-visible:ring-primary flex shrink-0 items-center gap-2.5 rounded-full pr-2 no-underline outline-none focus-visible:ring-2"
+    >
+      <Fragment set:html={logoSvg} />
+      <span class="text-on-secondary-container hidden truncate text-sm leading-5 font-semibold sm:block">
+        Clash Nyanpasu
+      </span>
+    </a>
+
+    <HeaderNav
+      client:load
+      base={base}
+      locale={isZh ? "zh-cn" : "en"}
+      isDocs={isDocs}
+      isTransformExamples={isTransformExamples}
+    />
+  </div>
+
+  <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <Search />
+    <M3eThemePopover client:idle transition:persist="m3e-theme-popover" locale={isZh ? "zh-cn" : "en"} />
+    <div class="hidden sm:flex items-center">
+      <LanguageSelect
+        client:load
+        value={languageValue}
+        options={languageOptions}
+        label={isZh ? "选择语言" : "Select language"}
+        className="bg-on-secondary-container/10"
+      />
+    </div>
+    <GithubLink client:load href="https://github.com/libnyanpasu/clash-nyanpasu" />
+  </div>
+</div>
+
+<MobileDock client:load transition:persist="docs-mobile-dock" base={base} locale={isZh ? "zh-cn" : "en"} />

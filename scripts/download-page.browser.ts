@@ -48,6 +48,21 @@ async function pageFor(context: BrowserContext, path: string): Promise<Page> {
   return page;
 }
 
+/**
+ * Reads sessionStorage once the page has settled. The dev server may reload a page right after
+ * its first visit (newly optimized dependencies), which destroys the execution context.
+ */
+async function readSession(page: Page, key: string): Promise<string | null> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await page.waitForLoadState("load");
+      return await page.evaluate((name) => sessionStorage.getItem(name), key);
+    } catch (error) {
+      if (attempt >= 5 || !/Execution context was destroyed/.test(String(error))) throw error;
+    }
+  }
+}
+
 test("forced device and mirror are reflected in the real installer URL and can be changed without forms", async () => {
   const context = await browser.newContext();
   try {
@@ -268,42 +283,18 @@ test("image probes work without CORS, rank real completion times, and expire cac
   }
 });
 
-test("native page transitions retain theme, selection, and back history", async () => {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 },
-    reducedMotion: "no-preference",
-  });
+test("page navigations retain theme, selection, and back history", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   try {
-    await context.addInitScript(() => {
-      if (!/^https?:$/.test(location.protocol)) return;
-      addEventListener("pagereveal", (event) => {
-        const transition = (event as Event & { viewTransition?: ViewTransition }).viewTransition;
-        if (!transition) return;
-        void transition.ready
-          .then(() => {
-            sessionStorage.setItem(
-              "download-test-animation",
-              getComputedStyle(document.documentElement, "::view-transition-new(root)")
-                .animationName,
-            );
-          })
-          .catch(() => {});
-      });
-    });
     const page = await pageFor(context, "/zh-cn/download/?os=windows&arch=x64&mirror=github");
-    await page.locator("starlight-theme-select select").selectOption("dark");
+    const themeSelect = page.getByRole("combobox", { name: "选择主题" });
+    await themeSelect.click();
+    await page.getByRole("option", { name: "深色" }).click();
     await page.locator(".home-header__desktop-nav a").filter({ hasText: "主页" }).click();
     await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/zh-cn");
-    await page.waitForFunction(
-      () => sessionStorage.getItem("download-test-animation") === "page-arrive",
-    );
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    await page.evaluate(() => sessionStorage.removeItem("download-test-animation"));
     await page.locator(".hero-actions a").first().click();
     await page.waitForURL("**/zh-cn/download/");
-    await page.waitForFunction(
-      () => sessionStorage.getItem("download-test-animation") === "page-arrive",
-    );
     await page.locator('[data-slot="download-panel"][data-initialized="true"]').waitFor();
     await page.goBack();
     await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/zh-cn");
@@ -317,7 +308,7 @@ test("native page transitions retain theme, selection, and back history", async 
       /^https:\/\/github\.com\/.+x64-setup\.exe$/,
     );
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    assert.equal(await page.locator("starlight-theme-select select").inputValue(), "dark");
+    assert.match((await themeSelect.textContent()) ?? "", /深色/);
   } finally {
     await context.close();
   }
@@ -338,17 +329,11 @@ test("reduced motion opts out of native page transitions while navigation works"
     const page = await pageFor(context, "/zh-cn/download/?os=windows&arch=x64");
     await page.locator(".home-header__desktop-nav a").filter({ hasText: "文档" }).click();
     await page.waitForURL("**/zh-cn/introduction/");
-    assert.equal(
-      await page.evaluate(() => sessionStorage.getItem("download-test-transition")),
-      "false",
-    );
+    assert.equal(await readSession(page, "download-test-transition"), "false");
     await page.goBack();
     await page.waitForURL("**/zh-cn/download/?os=windows&arch=x64");
     await page.locator('[data-slot="download-panel"][data-initialized="true"]').waitFor();
-    assert.equal(
-      await page.evaluate(() => sessionStorage.getItem("download-test-transition")),
-      "false",
-    );
+    assert.equal(await readSession(page, "download-test-transition"), "false");
   } finally {
     await context.close();
   }

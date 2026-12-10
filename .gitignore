@@ -29,3 +29,6 @@ dist/
 
 .eslintcache
 dist/
+
+# generated paraglide cache
+/project.inlang/cache/

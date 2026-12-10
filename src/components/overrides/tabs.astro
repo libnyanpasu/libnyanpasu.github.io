@@ -1,0 +1,65 @@
+---
+import TabsBar from "./tabs-island";
+
+interface Props {
+  syncKey?: string;
+}
+
+const { syncKey } = Astro.props;
+
+const counterSymbol = Symbol.for("nyanpasu:tab-instance-count");
+const locals = Astro.locals as App.Locals & {
+  [counterSymbol]?: number;
+};
+
+locals[counterSymbol] ??= 0;
+const instanceIndex = locals[counterSymbol]++;
+
+function decodeAttribute(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+const source = await Astro.slots.render("default");
+const panels = Array.from(
+  source.matchAll(
+    /<starlight-tab-item\b([^>]*)>([\s\S]*?)<\/starlight-tab-item>/gi,
+  ),
+).map((match, index) => {
+  const attrs = match[1] ?? "";
+  const label = decodeAttribute(
+    attrs.match(/(?:^|\s)data-label="([^"]*)"/)?.[1] ?? `Tab ${index + 1}`,
+  );
+  return { label, html: match[2] ?? "" };
+});
+
+const panelsHtml = panels
+  .map(
+    (_, index) =>
+      `<div id="tab-panel-${instanceIndex}-${index}" aria-labelledby="tab-${instanceIndex}-${index}" role="tabpanel"${
+        index === 0 ? "" : " hidden"
+      }>`,
+  )
+  .map((open, index) => `${open}${panels[index]?.html ?? ""}</div>`)
+  .join("");
+---
+
+{
+  panels.length > 0 ? (
+    <div data-slot="nyanpasu-tabs" data-sync-key={syncKey}>
+      <TabsBar
+        client:load
+        labels={panels.map((panel) => panel.label)}
+        instanceIndex={instanceIndex}
+        syncKey={syncKey}
+      />
+      <div data-slot="nyanpasu-tabs-panels" set:html={panelsHtml} />
+    </div>
+  ) : (
+    <Fragment set:html={source} />
+  )
+}

@@ -1,9 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "types": ["node", "unplugin-icons/types/react"],
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -15,5 +18,5 @@
     "scripts/**/*.ts",
     "astro.config.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "vendor"]
 }

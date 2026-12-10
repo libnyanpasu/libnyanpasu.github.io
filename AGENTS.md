@@ -12,6 +12,7 @@ Before changing repository content, read [docs/development/README.md](docs/devel
 - Every transform ships `readme.md` (English) and `readme.zh-cn.md` (Chinese). Commit the generated page stubs with the example.
 - Stage explicit paths only; never `git add .`, `-A`, `--all`, or `*`.
 - Commit subjects are imperative, at most 72 characters, without a trailing period. One commit does one example or one fix.
+- Keep English and Chinese documents in sync: `X.md` and `X.zh-cn.md` change together, in the same commit.
 - Touch only what the request needs. Do not reformat or rewrite neighboring examples.
 
 ## Synchronization

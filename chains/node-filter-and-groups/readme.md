@@ -11,3 +11,7 @@ Cleans up noisy subscription node lists and builds low-multiplier regional auto-
 3. **Generates regional `url-test` groups** (`Auto-HK`, `Auto-TW`, `Auto-JP`, `Auto-SG`, `Auto-US`) for regions that have at least one low-multiplier node, bundles them into `Auto-Fallback`, and adds them to your `Proxies` selector group when present.
 
 Because this transform scans `proxies` to dynamically construct `proxy-groups` and synchronize references, it is provided in **JavaScript** and **Lua**. Note that `exclude-filter` on `include-all` groups requires a core that supports it (such as Mihomo); see [Cores and configuration compatibility](/networking/cores-and-runtime/).
+
+## Configure multiplier cap and health-check interval visually
+
+With the JavaScript `defineTransform` variant, click **Configure Options** on the transform card to adjust **Max Auto-Group Multiplier**, **Health-Check Interval**, and **Latency Health-Check URL** through a JSON Schema + JSON Forms dialog (persisted in `profiles.yaml`). You can also override `"max_multiplier"` per subscription via **Manage Script Storage** (`profile` scope) in both JavaScript and Lua.

@@ -12,7 +12,7 @@ By default, proxied rule sets route through `Proxies` and direct rule sets route
 
 ## Optional: Mihomo Binary `.mrs` Rule Sets
 
-On Mihomo and Mihomo Alpha, you can switch `domain` and `ipcidr` providers to the compiled `.mrs` binary format from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) for lower memory usage and faster startup:
+You can switch `domain` and `ipcidr` providers to the compiled `.mrs` binary format from [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) for lower memory usage and faster startup:
 
 ```yaml
 rule-providers:

@@ -49,9 +49,9 @@ const navItems = [
     <meta name="description" content={m.download_meta_description(undefined, opts)} />
     <title>{m.download_title(undefined, opts)} · Clash Nyanpasu</title>
     <link rel="icon" href="/favicon.ico" />
-    <link rel="canonical" href={`https://libnyanpasu.github.io${base}/download/`} />
-    <link rel="alternate" hreflang="en" href="https://libnyanpasu.github.io/download/" />
-    <link rel="alternate" hreflang="zh-CN" href="https://libnyanpasu.github.io/zh-cn/download/" />
+    <link rel="canonical" href={new URL(`${base}/download/`, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL("/download/", Astro.site)} />
+    <link rel="alternate" hreflang="zh-CN" href={new URL("/zh-cn/download/", Astro.site)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />

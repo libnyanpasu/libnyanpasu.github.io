@@ -12,7 +12,7 @@ import tailwindcss from "@tailwindcss/vite";
 type AstroPluginOption = NonNullable<NonNullable<AstroUserConfig["vite"]>["plugins"]>[number];
 
 export default defineConfig({
-  site: "https://libnyanpasu.github.io",
+  site: "https://nyanpasu.org",
   output: "static",
   redirects: {
     "/features/chains/custom-routing": "/transform-examples/custom-routing/",

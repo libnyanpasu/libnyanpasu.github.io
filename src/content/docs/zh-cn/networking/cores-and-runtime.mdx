@@ -23,9 +23,11 @@ Clash Nyanpasu 2.0 原生托管多个代理内核。不同内核支持的协议�
 | **Clash Premium**            | `Clash Premium`                  | 兼容早期归档版 Premium 特性（如基于 Python 的 `script` 路由模式、`ebpf`）。                                                                                             | 上游已停更归档，不支持 VLESS Reality / Hysteria2 等新协议及 `Mixed` TUN 堆栈。                    |
 
 <Aside type="caution" title="安全预检保护机制">
-  无论切换内核还是保存配置修改，Nyanpasu
-  都会先调用目标内核校验生成的候选配置。一旦内核报告不支持某个代理协议或配置键，Nyanpasu
-  会拒绝提交并保留原有正常运行的网络，不会让错误配置直接写死导致断网。
+
+无论切换内核还是保存配置修改，Nyanpasu 都会先调用目标内核校验生成的候选配置。
+
+一旦内核报告不支持某个代理协议或配置键，Nyanpasu 会拒绝提交并保留原有正常运行的网络，不会让错误配置直接写死导致断网。
+
 </Aside>
 
 ## 2. 控制通道：本地 IPC 与 HTTP 外部控制器

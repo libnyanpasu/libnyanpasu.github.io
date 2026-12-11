@@ -33,8 +33,10 @@ YAML Overlay 源文件的顶层必须是映射（键值对），并按 YAML 文�
 | `filter__path`                   | 使用 Lua 5.4 表达式逐项筛选、修改或删除已存在序列中的元素     | 路径缺失或非序列时记录警告并跳过；Lua 表达式报错则拒绝候选构建 |
 
 <Aside type="caution" title="最常见的两个指令误区">
-  1. **添加分流规则请用 `prepend__rules` 而非 `append__rules`**：Clash 规则从上往下匹配，绝大多数订阅末尾都有 `MATCH,Proxies` 兜底规则。追加在 `MATCH` 后面的规则永远不会命中。
-  2. **不确定源配置是否含有某配置块时，慎用 `override__`**：例如源订阅不含 `dns` 块时，`override__dns` 会因找不到目标路径而跳过。若希望“无论源配置有没有都完整写入”，可先用 `dns: { enable: true }` 确保路径存在，或直接用普通 `dns:` 键合并。
+
+1. **添加分流规则请用 `prepend__rules` 而非 `append__rules`**：Clash 规则从上往下匹配，绝大多数订阅末尾都有 `MATCH,Proxies` 兜底规则。追加在 `MATCH` 后面的规则永远不会命中。
+2. **不确定源配置是否含有某配置块时，慎用 `override__`**：例如源订阅不含 `dns` 块时，`override__dns` 会因找不到目标路径而跳过。若希望“无论源配置有没有都完整写入”，可先用 `dns: { enable: true }` 确保路径存在，或直接用普通 `dns:` 键合并。
+
 </Aside>
 
 <Tabs>
@@ -162,10 +164,9 @@ filter__proxy-groups:
 </Tabs>
 
 <Aside type="caution" title="Filter 错误处理机制">
-  字符串谓词、`when` 或 `expr` 中的 Lua
-  运行时错误都会将本次转换标记为失败，从而拒绝候选配置（继续保留上一份正在运行的配置），防止半残配置进入内核。更多边界用例可参阅
-  [Overlay
-  执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs)。
+
+字符串谓词、`when` 或 `expr` 中的 Lua 运行时错误都会将本次转换标记为失败，从而拒绝候选配置（继续保留上一份正在运行的配置），防止半残配置进入内核。更多边界用例可参阅 [Overlay 执行器源码](https://github.com/libnyanpasu/clash-nyanpasu/blob/main/backend/nyanpasu-config/src/runtime/executor/overlay.rs)。
+
 </Aside>
 
 ## JavaScript <Badge text="Boa" variant="note" />
@@ -355,12 +356,11 @@ return config
 </Tabs>
 
 <Aside type="caution" title="配置构建期间的只读纯度保护（ReadOnly）">
-  在配置构建管线与候选预检（Candidate Check）运行期间，`storage`
-  强制处于**只读模式（`ReadOnly`）**：`get`、`has`、`keys` 可正常读取，而调用 `set`、`delete` 或
-  `clear` 会直接抛出 `ReadOnlyInTransform`
-  错误且不会落盘，确保预检失败的候选构建绝不会在磁盘留下脏数据副作用。请通过 **配置** 页面的
-  **管理脚本存储** 弹窗（或 `profile` HTTP RPC
-  接口）维护键值——每次写入或清空后系统都会自动递增存储版本号并触发运行时重构建。
+
+在配置构建管线与候选预检（Candidate Check）运行期间，`storage` 强制处于**只读模式（`ReadOnly`）**：`get`、`has`、`keys` 可正常读取，而调用 `set`、`delete` 或 `clear` 会直接抛出 `ReadOnlyInTransform` 错误且不会落盘，确保预检失败的候选构建绝不会在磁盘留下脏数据副作用。
+
+请通过 **配置** 页面的 **管理脚本存储** 弹窗（或 `profile` HTTP RPC 接口）维护键值——每次写入或清空后系统都会自动递增存储版本号并触发运行时重构建。
+
 </Aside>
 
 ### 配额上限与级联清理生命周期

@@ -46,9 +46,11 @@ Open **Connections** to inspect sockets passing through the running core:
 - **Jump to Rules & Close Sockets**: Open any connection's action menu to **View Details**, **Locate Rule** (jumps directly to the exact line in **Rules** that matched it), **View Rule Usage** in **Traffic**, or **Close Connection** (use the toolbar button to **Close All Connections**).
 
 <Aside type="tip" title="Missing process names in Connections?">
-  Per-process attribution requires the core's `find-process-mode` (such as `strict` or `always` in
-  Mihomo). Note that traffic arriving from another device on your Wi-Fi via **Allow LAN** originates
-  remotely, so the local OS cannot resolve a process name on your computer for it.
+
+Per-process attribution requires the core's `find-process-mode` (such as `strict` or `always` in Mihomo).
+
+Note that traffic arriving from another device on your Wi-Fi via **Allow LAN** originates remotely, so the local OS cannot resolve a process name on your computer for it.
+
 </Aside>
 
 ## 3. Active Rules audit (`规则`)
@@ -69,11 +71,9 @@ Open **Traffic** (or **More → Traffic**) to analyze historical usage across ti
 - **Meow Traffic Ledger (`Meow 流量`)**: When running the **Meow** core, a dedicated ledger and session statistics tab displays daily accounting reported directly by Meow.
 
 <Aside type="caution" title="Retention, privacy, and geography caveats">
-  - **Retention & deletion**: Configure **Traffic History Retention** (`1 day`, `7 days`, `30 days`,
-  `90 days`, or `Forever`) under **Settings → Nyanpasu → Logs & History**. Shortening retention
-  permanently deletes older records containing visited hostnames. - **Bucket alignment & profile
-  attribution**: Reports aggregate bytes into minute or hour buckets. Connections remain attributed
-  to the profile active when the connection first opened. - **Map schematic**: Geographic arcs
-  represent destination region estimates (up to 32 routes), not physical undersea cable paths or
-  proxy-server locations.
+
+- **Retention & deletion**: Configure **Traffic History Retention** (`1 day`, `7 days`, `30 days`, `90 days`, or `Forever`) under **Settings → Nyanpasu → Logs & History**. Shortening retention permanently deletes older records containing visited hostnames.
+- **Bucket alignment & profile attribution**: Reports aggregate bytes into minute or hour buckets. Connections remain attributed to the profile active when the connection first opened.
+- **Map schematic**: Geographic arcs represent destination region estimates (up to 32 routes), not physical undersea cable paths or proxy-server locations.
+
 </Aside>

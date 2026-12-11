@@ -23,9 +23,11 @@ Open **Settings → Clash → Core Manager** to check versions, click **Check Up
 | **Clash Premium**                | `Clash Premium`                  | Legacy archived Premium compatibility (`script` Python policy mode, `ebpf`).                                                                                                                                        | Upstream archived; lacks modern protocols (VLESS Reality, Hysteria2) and `Mixed` TUN stack.                                                           |
 
 <Aside type="caution" title="Pre-check safety when switching cores">
-  Whenever you switch cores or save a profile change, Nyanpasu validates the candidate runtime
-  configuration against the target core first. If the core rejects an unknown field or unsupported
-  proxy protocol, Nyanpasu refuses the commit and keeps your previous working state intact.
+
+Whenever you switch cores or save a profile change, Nyanpasu validates the candidate runtime configuration against the target core first.
+
+If the core rejects an unknown field or unsupported proxy protocol, Nyanpasu refuses the commit and keeps your previous working state intact.
+
 </Aside>
 
 ## 2. Control Channel: Local IPC vs. HTTP External Controller

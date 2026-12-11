@@ -18,9 +18,11 @@ import { Aside, Badge } from "@astrojs/starlight/components";
 | **服务（`Service`）** | 提权后台进程 `nyanpasu-service` 的运行状态、以 `SYSTEM`/`root` 身份拉起内核的记录、Linux 透明代理路由规则装载过程。 | **服务模式**回退为本地运行、TUN 权限不足无法创建网卡、透明代理未生效。 |
 
 <Aside type="note" title="服务日志版本要求">
-  查询**服务**日志需要系统已安装兼容版本的
-  `nyanpasu-service`。如果界面提示“当前服务版本不支持日志查询”，请前往 **设置 → 系统 → 服务与启动**
-  更新系统服务。
+
+查询**服务**日志需要系统已安装兼容版本的 `nyanpasu-service`。
+
+如果界面提示“当前服务版本不支持日志查询”，请前往 **设置 → 系统 → 服务与启动** 更新系统服务。
+
 </Aside>
 
 ## 多维筛选、时间窗口与 JSON 原始记录

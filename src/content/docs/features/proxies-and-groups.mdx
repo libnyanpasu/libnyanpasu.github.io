@@ -23,9 +23,11 @@ Profiles define several types of proxy groups, each with distinct selection rule
 | `load-balance` | Distributes requests across alive member nodes by hash or round-robin strategy.                    | Automatic distribution by the core.                                                              |
 
 <Aside type="tip" title="Temporarily locking an automatic group">
-  When an automatic `url-test` group keeps oscillating between two close nodes during a video call
-  or SSH session, simply click the node you prefer. Nyanpasu displays a **Pinned** badge on the
-  group header; click **Restore Auto** whenever you want automatic selection back.
+
+When an automatic `url-test` group keeps oscillating between two close nodes during a video call or SSH session, simply click the node you prefer.
+
+Nyanpasu displays a **Pinned** badge on the group header; click **Restore Auto** whenever you want automatic selection back.
+
 </Aside>
 
 ## Search, sort, and organize proxy groups
@@ -46,9 +48,9 @@ Clicking the lightning **Latency Test** button on a single node or group header 
 - **Unified Delay (`统一延迟`)**: Managed under **Settings → Clash → Core Settings** (`Follow profile` / `Always on` / `Always off`). Enabling **Unified Delay** removes one-time TCP/TLS handshake overhead from measurement by sending two probes over the established tunnel, giving a fairer comparison across protocols like Hysteria2, VLESS, and Trojan.
 
 <Aside type="note" title="Low latency does not guarantee high bandwidth">
-  A delay test only measures how fast a tiny HTTP `204` response returns. Congestion, QoS
-  throttling, or UDP blocking on a node will not show up in millisecond numbers—verify real
-  throughput in **Connections** or **Traffic**.
+
+A delay test only measures how fast a tiny HTTP `204` response returns. Congestion, QoS throttling, or UDP blocking on a node will not show up in millisecond numbers—verify real throughput in **Connections** or **Traffic**.
+
 </Aside>
 
 ## Close active connections automatically on switch <Badge text="Essential Tip" variant="tip" />

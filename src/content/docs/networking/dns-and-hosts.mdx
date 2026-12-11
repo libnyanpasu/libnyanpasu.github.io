@@ -21,10 +21,11 @@ At the top of **DNS & Hosts**, two independent **Takeover** switches control who
 - **Use Nyanpasu hosts (`使用 Nyanpasu 的 Hosts`)**: Replaces the profile's `hosts` mapping with the static hostname-to-IP entries defined on this page (make sure **Use hosts** is also enabled under DNS General settings).
 
 <Aside type="note" title="Check Clash Field Filter if profile DNS is missing">
-  When takeover is **Off**, your profile's own `dns` or `hosts` block only reaches the core if `dns`
-  and `hosts` are checked under **Settings → Clash → Runtime Config → Clash Field Filter**. Also
-  note that **TUN Mode** resolves DNS through the core, so DNS remains enabled automatically
-  whenever TUN is on.
+
+When takeover is **Off**, your profile's own `dns` or `hosts` block only reaches the core if `dns` and `hosts` are checked under **Settings → Clash → Runtime Config → Clash Field Filter**.
+
+Also note that **TUN Mode** resolves DNS through the core, so DNS remains enabled automatically whenever TUN is on.
+
 </Aside>
 
 ## Fake-IP vs. Redir-Host (Mapping)

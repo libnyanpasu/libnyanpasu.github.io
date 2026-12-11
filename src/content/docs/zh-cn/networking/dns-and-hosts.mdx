@@ -21,9 +21,11 @@ DNS 解析是分流准确度与首屏打开速度的命脉。Clash Nyanpasu 在 
 - **使用 Nyanpasu 的 Hosts**：用本页面维护的静态域名映射条目替换配置文件的 `hosts` 段（请同时确认常规选项中的**使用 Hosts**已开启）。
 
 <Aside type="note" title="未开接管但配置自带的 DNS 也没生效？">
-  当接管处于关闭状态时，请前往 **设置 → Clash → 运行时配置 → Clash 字段过滤**，确认 `dns` 与 `hosts`
-  字段已被勾选保留。另外，由于 **TUN 模式** 依赖内核完成域名解析，开启 TUN 时内核 DNS
-  会自动保持启用。
+
+当接管处于关闭状态时，请前往 **设置 → Clash → 运行时配置 → Clash 字段过滤**，确认 `dns` 与 `hosts` 字段已被勾选保留。
+
+另外，由于 **TUN 模式** 依赖内核完成域名解析，开启 TUN 时内核 DNS 会自动保持启用。
+
 </Aside>
 
 ## Fake-IP 与 Redir-Host（Mapping）怎么选？

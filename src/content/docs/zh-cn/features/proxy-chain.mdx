@@ -14,11 +14,14 @@ import { Aside, Badge, CardGrid, LinkCard, Steps } from "@astrojs/starlight/comp
 Clash Nyanpasu 2.0 通过**配置转换（Profile Transforms）**解决这一痛点：应用把订阅或本地配置文件当作**只读输入**，按顺序执行你挂载的一系列转换操作，最终生成交给内核运行的配置。每次订阅自动刷新后，整条转换链都会自动重放。
 
 <Aside type="note" title="名词辨析：配置转换 vs 链式代理">
-  1.x 版本曾将配置转换功能称为“代理链（Chains）”，本页 URL 也保留了 `proxy-chain` 以兼容旧链接： -
-  **配置转换（本页）**：在应用内对配置文件做无损合并、覆写与脚本加工的流水线。 - **链式代理（Proxy
-  Chaining / `dialer-proxy`）**：让网络流量依次经过“机场前置节点 → 静态住宅 IP 或自建落地服务器 →
-  目标网站”的多跳中转方案。若你需要配置多跳落地节点，请直接查看实战示例[链式代理：机场前置与静态住宅
-  IP](../../transform-examples/dialer-proxy-chain/)。
+
+1.x 版本曾将配置转换功能称为“代理链（Chains）”，本页 URL 也保留了 `proxy-chain` 以兼容旧链接：
+
+- **配置转换（本页）**：在应用内对配置文件做无损合并、覆写与脚本加工的流水线。
+- **链式代理（Proxy Chaining / `dialer-proxy`）**：让网络流量依次经过“机场前置节点 → 静态住宅 IP 或自建落地服务器 → 目标网站”的多跳中转方案。
+
+若你需要配置多跳落地节点，请直接查看实战示例 [链式代理：机场前置与静态住宅 IP](../../transform-examples/dialer-proxy-chain/)。
+
 </Aside>
 
 ## 核心概念：配置与转换分离
@@ -88,8 +91,11 @@ flowchart TD
 </Steps>
 
 <Aside type="caution" title="为什么有时写了转换却没在最终配置里生效？">
-  常见的两类原因是：追加规则用了 `append__rules` 落在了订阅原有 `MATCH` 兜底规则之后；或者转换修改的
-  `dns`、`tun.stack`、端口等字段被应用的**字段过滤**或**应用接管设置**覆盖。完整优先级规则与排障步骤请阅读[管线优先级与排障指南](../pipeline-and-debugging/)。
+
+常见的两类原因是：追加规则用了 `append__rules` 落在了订阅原有 `MATCH` 兜底规则之后；或者转换修改的 `dns`、`tun.stack`、端口等字段被应用的**字段过滤**或**应用接管设置**覆盖。
+
+完整优先级规则与排障步骤请阅读[管线优先级与排障指南](../pipeline-and-debugging/)。
+
 </Aside>
 
 ## 下一步阅读

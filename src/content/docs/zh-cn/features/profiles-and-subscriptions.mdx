@@ -41,8 +41,11 @@ import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/component
 </Tabs>
 
 <Aside type="caution" title="切勿泄露订阅链接">
-  订阅 URL 通常直接包含你的账户身份令牌。截图分享、在 GitHub 提交 Issue 或粘贴 `nyanpasu-cli profile
-  show` 输出前，务必对完整 URL 进行打码脱敏；一旦泄露请立即前往服务商后台重置订阅地址。
+
+订阅 URL 通常直接包含你的账户身份令牌。
+
+截图分享、在 GitHub 提交 Issue 或粘贴 `nyanpasu-cli profile show` 输出前，务必对完整 URL 进行打码脱敏；一旦泄露请立即前往服务商后台重置订阅地址。
+
 </Aside>
 
 ## 使用“组合配置”合并多个订阅 <Badge text="2.0 新特性" variant="success" />
@@ -61,10 +64,11 @@ import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/component
 构建组合配置时，Nyanpasu 会先分别执行基底与各贡献项自身的专属转换，再按列表顺序将贡献项中的代理节点追加合并，接着执行组合配置自身的专属转换，最后运行**全局转换**。你可以在 **配置 → 检查** 的图形视图中清晰看到多分支汇合的每一步差异（详见[配置转换](../proxy-chain/)）。
 
 <Aside type="note" title="如何让合并进来的节点出现在代理组中">
-  组合配置会将各来源的节点汇总进顶层 `proxies` 列表。如果基底配置的代理组使用了 `include-all:
-  true`（且在 **设置 → Clash → 运行时配置** 中开启了**展开「include-all」字段**）或正则
-  `filter`，新节点会自动归入对应策略组；若基底代理组为静态固定列表，只需配一条简单的 YAML Merge
-  转换将其引入即可。
+
+组合配置会将各来源的节点汇总进顶层 `proxies` 列表。
+
+如果基底配置的代理组使用了 `include-all: true`（且在 **设置 → Clash → 运行时配置** 中开启了**展开「include-all」字段**）或正则 `filter`，新节点会自动归入对应策略组；若基底代理组为静态固定列表，只需配一条简单的 YAML Merge 转换将其引入即可。
+
 </Aside>
 
 ## 文件夹归类与拖拽排序

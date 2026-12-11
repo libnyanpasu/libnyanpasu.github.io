@@ -1,6 +1,6 @@
 ---
 title: "System Tray, Floating Widget, and Global Shortcuts"
-description: "Customize native or WebView tray menus, per-state tray icons, floating desktop traffic widgets, and global keyboard shortcuts."
+description: "Customize native or WebView tray menus, per-state tray icons, background WebView2 memory throttling, floating traffic widgets, and global shortcuts."
 sidebar:
   order: 1
   label: "Desktop & Tray"
@@ -17,6 +17,7 @@ Once your profiles and rules are running smoothly, you rarely need to keep the m
   - **System Menu**: Uses your operating system's native context menu—instant opening, zero extra memory, and native platform styling.
   - **WebView Menu**: Opens a compact themed Nyanpasu popup panel with rich proxy-group browsing and live visual indicators.
 - **Left Click & Window Close Behavior**: Choose whether left-clicking the tray icon opens the main window or opens the tray menu (on Linux with **System Menu**, left-click behavior is controlled by your desktop panel), and configure what happens when closing the main window.
+- **Automatic low-memory background throttling (Windows)**: Whenever the main window is closed to the tray or minimized out of sight, Nyanpasu marks the WebView hidden (throttling background animations and high-frequency UI timers while core state stays live) and switches WebView2 to its low memory target level, restoring normal memory priority immediately when you reopen the window. Pairing tray residency with **System Menu** gives the lightest idle footprint.
 - **Tray Proxy Groups Display**: Show proxy groups at the **Top-level** of the tray menu, nest them under a **Collapsed** submenu, or keep them **Hidden** for a minimal tray.
 - **Status Text**: Optionally display live proxy state text beside the tray icon where supported by your OS bar.
 - **Tray Icon Styles & Custom State Icons**:

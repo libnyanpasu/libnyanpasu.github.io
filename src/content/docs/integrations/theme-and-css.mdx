@@ -1,6 +1,6 @@
 ---
 title: "Material You Themes, Layout Presets, and Custom CSS"
-description: "Personalize Clash Nyanpasu with HCT source colors, seven Material You palette schemes, bundled sidebar CSS presets, and Monaco data-slot Less stylesheets."
+description: "Personalize Clash Nyanpasu with HCT source colors, contrast tiers, 2025/2021 color specs, bundled sidebar CSS presets, and Monaco data-slot Less stylesheets."
 sidebar:
   order: 2
   label: "Themes & CSS"
@@ -27,7 +27,12 @@ Every surface, button, indicator, and chart token in Nyanpasu derives harmonious
   - **Content**: Derives a cohesive palette the way media players sample album artwork.
   - **Neutral**: Near-grayscale restraint with only a subtle whisper of tint.
   - **Monochrome**: Pure grayscale tonal steps for maximum editorial clarity.
-- **Typography & File Handling**: Toggle **Use system font** for crisper low-DPI rendering with your OS UI font, and set **File opener** to open profile files in an external code editor when preferred.
+- **Contrast and Color Spec**:
+  - **Contrast**: Choose **Reduced** (`-1`), **Standard** (`0`), **Medium** (`0.5`), or **High** (`1`) to raise border and text legibility on bright displays or low-vision setups.
+  - **Color Spec**: Switch between **M3 Expressive · 2025** _(Android 16 tone curves with brighter containers, softer dark surfaces, and expressive fixed colors)_ and **Material You · 2021** _(original Android 12 dynamic color tones for a flatter, classic look)_.
+- **Typography, Narrow-Window Dock & File Handling**:
+  - Toggle **Use system font** for crisper low-DPI rendering with your OS UI font, and set **File opener** to open profile files in an external code editor when preferred.
+  - Snap the main window narrow against a screen edge to activate Nyanpasu's compact layout automatically: navigation floats on a translucent glass bottom bar, wide tables in **Connections** and **Rules** switch to compact cards, and **Logs** / **Traffic** present touch-friendly navigation hubs.
 
 ## 2. Bundled CSS Layout Presets <Badge text="One-Click Layouts" variant="tip" />
 
@@ -88,6 +93,6 @@ If you can still reach **Settings → Nyanpasu → User Interface → Custom CSS
 
 If the main window becomes unclickable, keep the app running and clear all custom CSS from a terminal: `nyanpasu-cli custom-css clear`. Every open window returns to the default style at once. This deletes every custom CSS item and turns off every bundled preset, and it cannot be undone. It needs **Allow command-line connections**, which is off by default, so turn it on in **Settings → Nyanpasu → Integrations** ahead of time if you experiment with custom CSS. See [Command-Line and AI Agent Skills](../cli-and-ai-agents/).
 
-Without that switch, use the developer debug KV storage tool to clear the `custom-css-items`, `custom-css`, and `custom-css-compiled` keys.
+Without that switch, open **Settings → About**, tap the animated cat logo **5 times within 1.5 seconds** to unlock **Developer Options** on Stable builds, and use **KV Storage** to clear the `custom-css-items`, `custom-css`, and `custom-css-compiled` keys.
 
 </Aside>

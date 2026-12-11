@@ -1,6 +1,6 @@
 ---
 title: "Storage Relocation, Local Backups, and Cloud Sync"
-description: "Inspect disk usage by category, relocate config and data folders safely, restore automatic local backups, and sync configurations across devices."
+description: "Inspect disk usage, relocate config and data folders or override them via environment variables, restore local backups, and sync vaults safely across devices."
 sidebar:
   order: 3
   label: "Storage & Sync"
@@ -37,7 +37,21 @@ To move directories to another disk (for example moving `D:\NyanpasuData` off `C
 
 - Use **Change location…** on the Config or Data row, or click **Move config and data together…** to relocate both roots into a single chosen parent folder atomically.
 - If a transaction fails mid-move, Nyanpasu aborts without altering your active path; if any leftover files remain in the old folder, a notice flags them cleanly.
-- _Note_: Portable builds pin directories beside the executable, and paths forced via environment variables cannot be relocated from the UI while that variable is set.
+
+### Precedence chain, environment variables, and multi-instance isolation
+
+The **Config** and **Data** roots are resolved independently at startup from the first source that defines each one:
+
+1. **Portable layout** (`.config/clash-nyanpasu` and `.data/clash-nyanpasu` beside the Windows portable executable; overrides every other source).
+2. **Environment variables**: `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` (must be absolute UTF-8 paths; development builds named `clash-nyanpasu-dev` read `CLASH_NYANPASU_DEV_*`).
+3. **Location file (`storage-location.yaml`)**: written inside the immovable platform-default config directory when you relocate paths from **Storage**.
+4. **Legacy Windows registry `AppDir`** (Config root only, preserved from older installations).
+5. **Platform default** directory.
+
+Lower-priority sources that still point elsewhere are reported as shadowed locations in **Storage**.
+
+- **Split-brain protection for removable drives**: If `storage-location.yaml` points to an external SSD or network volume that is currently unplugged, Nyanpasu stops startup and asks you to reconnect and retry—never falling back silently to a blank default directory that would let two copies diverge.
+- **Side-by-side isolated instances**: Because Nyanpasu's single-instance lock is scoped to the resolved **Config** directory, launching a second process with separate `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` paths (and distinct proxy listener ports) lets you run an isolated test instance alongside your daily proxy.
 
 ## 2. Local Backups (`设置 → Nyanpasu → 存储 → 备份`)
 
@@ -66,6 +80,9 @@ Once sync is on, the status card at the top shows what sync is doing, when it la
 - **Sync** sets how often the device syncs on its own (**Sync automatically**: off, or every 15 to 180 minutes), whether it syncs after local changes, and the conflict policy.
 - **Devices** lists every device that has synced with the vault, when it last did, and which one is **This device**.
 - **Storage** shows the connection; click it to edit the connection, or click **Stop syncing** to turn sync off. Stopping leaves the vault and this device's configuration as they are.
+- **Vault subdirectory & AWS credential isolation**:
+  - Every provider stores its vault inside a dedicated `nyanpasu-sync/` subdirectory beneath the root path you select, so pointing Sync at an existing OneDrive, iCloud, Syncthing, or WebDAV folder never lists, touches, or deletes your other files.
+  - S3 connections explicitly disable ambient AWS config loading (`disable_config_load`), authenticating strictly with the key entered in Settings rather than host `AWS_*` variables or `~/.aws/credentials`.
 
 ### Snapshots and conflict resolution
 

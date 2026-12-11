@@ -1,6 +1,6 @@
 ---
 title: "Dashboard, Connections, Rules, and Traffic Analytics"
-description: "Customize dashboard widgets, audit live and closed connections, trace rule hit rankings, and explore Sankey connection paths and geographic views."
+description: "Customize dashboard widgets and multi-subscription quota cards, audit live and closed connections, trace rule hits, and explore offline Sankey and geographic views."
 sidebar:
   order: 4
   label: "Traffic & Rules"
@@ -29,8 +29,8 @@ The **Dashboard** is a responsive drag-and-drop widget grid tailored to your dai
 2. Click **Add Widget** and browse five categories:
    - **Realtime monitoring**: **Download**, **Upload**, **Connections**, **Memory usage**, and **Active connections** live stream.
    - **Traffic analytics**: **Recent traffic**, **Process traffic**, **Exit traffic**, **Popular targets**, and **Rule traffic**.
-   - **Quick controls**: **Proxy status** (System Proxy / TUN toggles with vertical or horizontal button layout), **Routing mode** (`Focus card` or `Elastic tiles`), and **Core status** (shows Local vs. Service host, control channel, uptime, and one-click restart).
-   - **Subscriptions & resources**: **Service status & quota** (with animated water-wave progress and expiry/quota warning thresholds), **Profile updates** schedule & run history, and **Proxy and rule providers**.
+   - **Quick controls**: **Proxy status** (System Proxy / TUN toggles with vertical or horizontal button layout), **Routing mode** (`Focus card` or `Elastic tiles`), and **Core status** (shows Local vs. Service host, control channel, uptime, one-click restart, and **contextual abnormal-state recovery actions** that classify crash exits, service fallback, or channel errors and link straight to **Core Logs**, **Service Logs**, **Control Channel**, or **Update / Start Service**).
+   - **Subscriptions & resources**: **Service status & quota** (with animated water-wave progress and expiry/quota warning thresholds; each card can target a specific subscription in its gear menu, so you can place **multiple quota widgets side by side** to monitor primary and backup providers at once), **Profile updates** schedule & run history, and **Proxy and rule providers**.
    - **Network info**: Public IPv4/IPv6 readout via STUN or opt-in lookup providers.
 3. Drag cards to reorder, pull edges to resize across grid columns, click a card's gear icon to customize time windows or privacy options (such as **Hide names** / **Hide targets** / **Hide addresses** for clean screenshots), then click **Save**.
 
@@ -67,7 +67,7 @@ Open **Traffic** (or **More → Traffic**) to analyze historical usage across ti
 
 - **Overview & Rankings**: Compare **Top processes**, **Top devices** (LAN clients), **Top inbounds**, **Top hosts**, **Top exits** (proxy nodes), and **Rules**. Click any row to add it as a global filter chip across all sub-views.
 - **Connection Paths (`连接路径`)**: Visualize multi-stage traffic flow (`Origin → Rule → Policy chain`) as an interactive **Sankey** diagram or **Node cards** graph, adjusting the top-N nodes per layer.
-- **Geography (`地理分布`)**: Summarizes destination countries and regions, explicitly distinguishing **Dialed** IPs (measured by the core) from **Locally resolved** DNS estimates.
+- **Geography (`地理分布`)**: Summarizes destination countries and regions, explicitly distinguishing **Dialed** IPs (measured by the core) from **Locally resolved** DNS estimates. Local IP-to-country attribution runs completely offline in memory using Nyanpasu's built-in `nyanpasu-geodata` reader over your local `geoip.dat` / `Country.mmdb` files—visited destination IPs are never sent to external GeoIP web APIs.
 - **Meow Traffic Ledger (`Meow 流量`)**: When running the **Meow** core, a dedicated ledger and session statistics tab displays daily accounting reported directly by Meow.
 
 <Aside type="caution" title="Retention, privacy, and geography caveats">

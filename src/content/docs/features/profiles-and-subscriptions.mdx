@@ -1,6 +1,6 @@
 ---
 title: "Profiles, Subscriptions, and Compositions"
-description: "Import remote, local, or linked profiles, combine multiple subscriptions with Composition profiles, organize folders, and inspect sync history."
+description: "Import remote, local, or linked profiles, combine multiple subscriptions with Composition prefixes and quotas, and edit with Monaco shortcuts."
 sidebar:
   order: 1
   label: "Profiles & Subscriptions"
@@ -61,7 +61,18 @@ If you subscribe to two or more providers (or maintain a self-hosted node file a
 
 </Steps>
 
-When building a Composition, Nyanpasu runs each member profile's own scoped transforms first, appends contributor proxies in list order into the base configuration, then runs the Composition's own transforms followed by **Global Transforms**. You can trace every merged step visually in **Profiles → Inspect** (see [Profile Transformations](../proxy-chain/)).
+When building a Composition, Nyanpasu runs each member profile's own scoped transforms first, prefixes and appends contributor proxies in list order into the base configuration according to the duplicate-name policy, then runs the Composition's own transforms followed by **Global Transforms**. You can trace every merged step visually in **Profiles → Inspect** (see [Profile Transformations](../proxy-chain/)).
+
+### Member editor, prefixes, and per-member quotas
+
+After creating a Composition, open its detail page and select **Members** to refine how subscriptions merge:
+
+- **Reorder, add, or remove contributors**: Drag contributor rows to change merge order, add any unused single-file profile from the **Add member** selector, or remove contributors (leaving with unapplied draft edits prompts for confirmation first).
+- **Native contributor prefixes (`Edit prefix`)**: Prepend up to `32` literal characters (such as `"[Primary] "` or `"[Backup] "`) to every proxy contributed by a member without attaching a script. The **Base** profile always keeps its original names so its proxy groups and rules remain valid.
+- **Duplicate-name conflict policy (`Duplicate names`)**:
+  - **Rename** _(default)_: Drops identical duplicate proxy definitions, appends a numeric suffix (`2`, `3`, …) when a different proxy collides with an existing proxy or proxy-group name, and logs one summary warning for that member.
+  - **Drop**: Discards every contributed proxy whose name is already taken.
+- **Per-member quota bars on cards**: Composition cards list a dedicated remaining-quota progress bar and expiry date for each member (Base and Contributors) that reports remote subscription quota—keeping providers with separate reset cycles distinct instead of summing them into a misleading total.
 
 <Aside type="note" title="Referencing contributed proxies in groups">
 
@@ -91,10 +102,14 @@ Open any remote profile card's detail view to fine-tune how updates are fetched 
 
 ## Built-in Monaco editor and external file openers
 
-Clicking **Edit** on a profile or transform opens Nyanpasu's built-in **Monaco Editor**:
+Clicking **Edit** on a profile or transform opens an independent **Monaco Editor** window (you can keep multiple profile, transform, custom CSS, and DNS/Hosts editor windows open side by side):
 
 - **YAML & Overlay Intellisense**: Schema validation, hover documentation, and code snippets for Clash fields and `prepend__` / `append__` / `override__` / `filter__` directives.
 - **JavaScript & Lua Intellisense**: Typed completions for the `config` object/table, `ctx.storage` and `storage` (`nyan.storage`) scoped storage helpers, `OrderedMap`, `console` logging, and built-in Boa / Lua 5.4 globals.
+- **Dual-mode save & editor shortcuts**:
+  - `Ctrl/Cmd + S` (**Apply**): Saves the file and immediately triggers a runtime rebuild and live reload when active.
+  - `Ctrl/Cmd + Shift + S` (**Save**): Writes changes to disk without triggering an immediate rebuild—helpful when editing multiple interdependent transforms in sequence.
+  - `Shift + Alt + F` (`Ctrl + Shift + I` on Linux): Formats the document; `Alt/Opt + Z` toggles word wrap; `F1` opens the Monaco Command Palette; `Ctrl/Cmd + W` closes the editor window.
 - **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain/) so scheduled refreshes never wipe out your edits.
 - **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.
 

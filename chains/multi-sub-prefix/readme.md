@@ -4,7 +4,9 @@ description: "Copy-ready scoped transform that prefixes and deduplicates node na
 order: 5
 ---
 
-Designed as a **scoped transform** for individual contributor subscriptions inside a Clash Nyanpasu 2.0 [Composition profile](/features/profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
+Designed as a **scoped transform** for individual subscriptions that need consistent prefixed node names across both standalone activation and a Clash Nyanpasu 2.0 [Composition profile](/features/profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
+
+> **Tip: Native Composition prefixes require no script.** If you only want to prefix and deduplicate a contributor's nodes inside a Composition, open the Composition's detail page and use **Members → Edit prefix** and **Duplicate names** (`Rename` or `Drop`) instead. Use this script transform when a single subscription contains internal duplicate names of its own, or when you also activate that subscription standalone and need its internal `proxy-groups` and `dialer-proxy` references rewritten in sync.
 
 When merging multiple subscriptions that both name their nodes `HK 01` or `US 01`, duplicate names collide in the core. Attach a copy of this transform to each contributor profile (changing `PREFIX` to `"[Primary] "` or `"[Backup] "`):
 

@@ -41,6 +41,7 @@ Unless **Reachable from** is restricted to **This computer** with sign-in made o
 
 - **Role presets & custom permissions**: Create short-lived tokens scoped to **Viewer** (read-only), **Operator** (switch proxies/modes without altering system/remote settings), or custom read/write matrices across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`.
 - **Browser Sessions**: Inspect active signed-in browser sessions under **Remote Access** and revoke any unfamiliar or expired device immediately.
+- **Visitor CLI onboarding & headless deployments**: Opening **Settings → Nyanpasu → Integrations** inside a remote browser tab presents a visitor-tailored view with ready-to-copy `nyanpasu-cli context add` commands and manual AI skill instructions for your client machine. On headless Linux servers without a desktop UI, you can host this same stack with `nyanpasu-server --http --assets` and administer tokens via `nyanpasu-cli remote` (see [Command-Line and AI Agent Skills](../cli-and-ai-agents/)).
 
 <Aside type="caution" title="Protect tokens and anonymous loopback permissions">
 

@@ -76,6 +76,9 @@ nyanpasu-cli --json tun off
 # Drop stale connections or restart the core
 nyanpasu-cli --json conn close --all
 nyanpasu-cli --json core restart
+
+# Recover an interface that custom CSS made unusable (deletes all custom CSS, cannot be undone)
+nyanpasu-cli --json custom-css clear
 ```
 
 </TabItem>

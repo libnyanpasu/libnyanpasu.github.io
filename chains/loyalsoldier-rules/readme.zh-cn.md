@@ -12,7 +12,7 @@ order: 2
 
 ## 可选：Mihomo 高性能 `.mrs` 二进制规则集
 
-在 Mihomo 与 Mihomo Alpha 内核下，可将 `domain` 与 `ipcidr` 类型的规则集切换为 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) 提供的 `.mrs` 编译格式，显著降低内存占用并加快加载速度：
+可将 `domain` 与 `ipcidr` 类型的规则集切换为 [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) 提供的 `.mrs` 编译格式，能显著降低内存占用并加快加载速度：
 
 ```yaml
 rule-providers:

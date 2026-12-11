@@ -48,8 +48,9 @@ For complete directive tables, built-in helper modules, and cross-client script 
 
 A newly created transform does not run until you attach it:
 
-- **Scoped transforms**: run only on the specific single or composition configuration they are attached to, **before** global transforms. Use scoped transforms for **provider-specific fixes**—such as adding a `[Primary]` prefix to one provider's nodes, stripping that provider's quota-notice dummy nodes, or patching a provider-specific field.
+- **Scoped transforms**: run only on the specific single or composition configuration they are attached to, **before** global transforms. Use scoped transforms for **provider-specific fixes**—such as stripping one provider's quota-notice dummy nodes or patching a provider-specific field.
 - **Global transforms**: run in list order on **whichever configuration is currently active**, after all scoped transforms finish. Use global transforms for **provider-independent personal preferences**—such as your personal direct/proxy and process routing rules, leak-resistant DNS template, ad-blocking rule sets, and regex-matched proxy-group icons.
+- **Reverse dependency tracking (`Used by`)**: open any transform's detail page to see every single or composition profile that attaches it—plus whether it is enabled in **Global transforms**—and click any row to jump directly to that target before editing a shared script.
 
 ```mermaid
 flowchart TD
@@ -63,21 +64,21 @@ flowchart TD
 
 When you want to use multiple subscriptions or self-hosted nodes side by side, there are two common approaches:
 
-| Dimension                     | Nyanpasu Composition Profile                                                                                                             | Mihomo `proxy-providers`                                                         |
-| :---------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| **When merging happens**      | At build time inside Clash Nyanpasu                                                                                                      | At runtime inside the proxy core                                                 |
-| **Core compatibility**        | **Works across all supported cores** (Mihomo, Clash Rust, Meow, etc.)                                                                    | Requires core support for `proxy-providers` (primarily Mihomo and Clash Premium) |
-| **Name collisions & cleanup** | Each contributor runs its own **scoped transforms** before merging (e.g., [prefixing nodes](../../transform-examples/multi-sub-prefix/)) | Relies on Mihomo-specific `override.additional-prefix` or `filter`               |
-| **Inspectability**            | Merged node snapshots and step diffs are directly visible in **Inspect**                                                                 | Nodes live in external provider cache files outside top-level `proxies`          |
+| Dimension                     | Nyanpasu Composition Profile                                                                                                                  | Mihomo `proxy-providers`                                                         |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
+| **When merging happens**      | At build time inside Clash Nyanpasu                                                                                                           | At runtime inside the proxy core                                                 |
+| **Core compatibility**        | **Works across all supported cores** (Mihomo, Clash Rust, Meow, etc.)                                                                         | Requires core support for `proxy-providers` (primarily Mihomo and Clash Premium) |
+| **Name collisions & cleanup** | Native per-contributor **Prefix** + **Rename / Drop** collision policy, plus optional per-member **scoped transforms** before merging         | Relies on Mihomo-specific `override.additional-prefix` or `filter`               |
+| **Inspectability**            | Merged node snapshots, collision warnings, and step diffs are directly visible in **Inspect**, and member quotas show on the Composition card | Nodes live in external provider cache files outside top-level `proxies`          |
 
 In a **Composition** profile, execution follows a strict layered order:
 
-1. If a **Base profile** is set, Nyanpasu loads it and runs its scoped transforms (otherwise it starts from a clean seed).
-2. For each **Contributor profile** in list order, Nyanpasu loads the file, runs that contributor's own scoped transforms, and appends its resulting `proxies` sequence to the working configuration.
+1. If a **Base profile** is set, Nyanpasu loads it and runs its scoped transforms (otherwise it starts from a clean seed), preserving the base's original node names.
+2. For each **Contributor profile** in list order, Nyanpasu loads the file, runs that contributor's own scoped transforms, prepends the contributor's configured **Prefix** (when set), resolves name collisions via **Rename** or **Drop**, and appends its resulting `proxies` sequence to the working configuration.
 3. Nyanpasu runs the **Composition profile's own scoped transforms** (for example, [multiplier filtering and automatic regional groups](../../transform-examples/node-filter-and-groups/) across the combined node pool).
 4. Nyanpasu runs **Global transforms** and application post-processing.
 
-For step-by-step instructions on creating one, see [Profiles and subscriptions: Combine multiple profiles](../profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
+For step-by-step instructions on creating and editing members, see [Profiles and subscriptions: Combine multiple profiles](../profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
 
 ## Quick start: build a transform chain
 

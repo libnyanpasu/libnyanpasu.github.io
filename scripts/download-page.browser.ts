@@ -22,6 +22,20 @@ before(async () => {
     baseUrl = `http://127.0.0.1:${server.address.port}`;
   }
   browser = await chromium.launch({ headless: true });
+  // Warm up key routes so Vite finishes dependency optimization before navigation tests run.
+  const warmup = await browser.newContext();
+  try {
+    for (const path of ["/zh-cn/download/", "/zh-cn/", "/zh-cn/introduction/"]) {
+      const page = await warmup.newPage();
+      await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
+      await page.route("https://fonts.gstatic.com/**", (route) => route.abort());
+      await page.goto(`${baseUrl}${path}`);
+      await page.waitForLoadState("networkidle");
+      await page.close();
+    }
+  } finally {
+    await warmup.close();
+  }
 });
 
 after(async () => {
@@ -329,6 +343,7 @@ test("reduced motion opts out of native page transitions while navigation works"
     const page = await pageFor(context, "/zh-cn/download/?os=windows&arch=x64");
     await page.locator(".home-header__desktop-nav a").filter({ hasText: "文档" }).click();
     await page.waitForURL("**/zh-cn/introduction/");
+    await page.waitForLoadState("networkidle");
     assert.equal(await readSession(page, "download-test-transition"), "false");
     await page.goBack();
     await page.waitForURL("**/zh-cn/download/?os=windows&arch=x64");

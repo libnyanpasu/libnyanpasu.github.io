@@ -15,7 +15,7 @@ on:
         type: string
 
   repository_dispatch:
-    types: [clash-nyanpasu-release]
+    types: [clash-nyanpasu-release, clash-nyanpasu-web-demo]
 
   schedule:
     - cron: "23 3 * * *"
@@ -199,6 +199,30 @@ jobs:
           pattern: readme-*
           merge-multiple: true
           path: dist/readme
+      # Attach the static Clash Nyanpasu web demo and Theme Studio under /app
+      # once clash-nyanpasu has published its orphan web-demo branch.
+      - name: Check web-demo branch
+        id: web-demo
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/libnyanpasu/clash-nyanpasu.git web-demo >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout web demo
+        if: steps.web-demo.outputs.exists == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: libnyanpasu/clash-nyanpasu
+          ref: web-demo
+          path: web-demo
+          persist-credentials: false
+      - name: Attach web demo to dist/app
+        if: steps.web-demo.outputs.exists == 'true'
+        run: |
+          rm -rf web-demo/.git
+          mkdir -p dist/app
+          cp -a web-demo/. dist/app/
       - run: touch dist/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

@@ -1,6 +1,6 @@
 ---
 title: "Multi-Source Logs and Event Logbook"
-description: "Filter Core, Application, and Service logs by level, time window, and target, inspect Meow event logbooks, and tune log rotation and compression."
+description: "Filter Core, Application, and Service logs, inspect Meow event logbooks, tune Zstandard log compression, and export auto-redacted diagnostic bundles."
 sidebar:
   order: 5
   label: "Logs"
@@ -51,4 +51,10 @@ Open **Settings → Nyanpasu → Logs & History** to balance diagnostic detail a
   - Adjust **Core log shard size** (rotation threshold) and **Core log max storage** cap.
   - Enable **Core log compression**: choose **Off**, **Built-in dictionary** (fast Zstandard dictionary tuned for Clash/Mihomo log patterns), or **Trained from logs** (builds a custom compression dictionary from your own log shards to shrink storage footprint dramatically).
 
-When reporting a bug on GitHub, use **Help → Collect Logs** from the top menu bar and scrub any private domains, IPs, tokens, or subscription URLs before uploading (see [Symptom-Based Troubleshooting](../../troubleshooting/symptom-guide/)).
+## Diagnostic archive (`Help → Collect Logs`) and terminal `collect`
+
+When preparing a bug report, choose **Help → Collect Logs** from the top menu bar (in remote browser sessions, this downloads `/bridge/logs/archive` directly):
+
+- **Native Slint reporter window**: On desktop, Nyanpasu opens a WebView-independent native reporter showing step-by-step collection progress, selectable host and environment facts, one-click clipboard copy, a pre-filled GitHub Issue button, and a button to reveal the generated `.zip` file. **Nothing is uploaded automatically.**
+- **3-day / `16 MiB` cap & automatic redaction**: The archive (`logs/diagnostics/clash-nyanpasu-diagnostics-*.zip` inside your Data directory) includes host/WebView facts and the **last 3 days** of application and core logs (capped at **`16 MiB`**), passing text through built-in path and credential redaction (`redact_text`). Always double-check and scrub custom private domains, server IPs, or subscription URLs before attaching the archive publicly (see [Symptom-Based Troubleshooting](../../troubleshooting/symptom-guide/)).
+- **Terminal inspection when the GUI cannot open**: Run `clash-nyanpasu -v` to print build commit and toolchain metadata, or `clash-nyanpasu collect` to print the full host, path, and WebView environment report directly to standard output without launching the GUI.

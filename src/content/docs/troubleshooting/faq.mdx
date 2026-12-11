@@ -1,6 +1,6 @@
 ---
 title: "Frequently asked questions"
-description: "Answers to common Clash Nyanpasu questions: the macOS “damaged” warning, config and log folders, TUN, log level, empty subscriptions, and choosing a mode or core."
+description: "Answers to common Clash Nyanpasu questions: macOS Gatekeeper, Linux WebKitGTK blank windows, Developer Options, folders, TUN, log level, and choosing a core."
 sidebar:
   order: 2
   label: "FAQ"
@@ -62,6 +62,24 @@ When you install the system service, the app copies the service binary to a dire
 Then return to **Settings → System Service** and restart the service. For the full Service Mode flow, see [System Proxy and TUN](../../networking/system-proxy-tun/).
 
 If the problem persists after allowing the app, open a [GitHub issue](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose) with the exact macOS version, app version, and the full warning text.
+
+### The window is blank, flickering, or has broken transparency on Linux
+
+On certain Wayland compositors or proprietary NVIDIA GPU drivers, WebKitGTK's DMA-BUF renderer or hardware compositing path can fail to paint the WebView surface. Launch Clash Nyanpasu with the DMA-BUF renderer disabled:
+
+```bash
+WEBKIT_DISABLE_DMABUF_RENDERER=1 clash-nyanpasu
+```
+
+If visual corruption or blank rendering persists, add `WEBKIT_DISABLE_COMPOSITING_MODE=1` as well (you can place the variable in your `.desktop` launcher `Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 ...` entry, and run `clash-nyanpasu collect` to verify active WebKitGTK environment overrides).
+
+### How do I unlock hidden Developer Options?
+
+On Stable and Beta builds, **Developer Options** is hidden by default (it is visible out of the box on Nightly and development builds):
+
+1. Open **Settings → About**.
+2. Tap the animated cat logo at the top **5 times within 1.5 seconds** until the `Developer mode has been enabled.` notification appears.
+3. Open **Settings → About → Developer Options** to inspect **Configuration Status**, **Window Debug**, **Block Task Viewer**, **KV Storage**, **Error Reporting & Crash Simulation**, and **Changelog Preview**. Toggle **Enable Developer Options** off at the top whenever you want to hide the page again.
 
 ### 1.6.x and earlier versions
 

@@ -1,6 +1,6 @@
 ---
 title: "常见问题"
-description: "常见问题解答：macOS“已损坏”提示、配置与日志目录、TUN、日志级别、订阅无可用节点，以及模式与内核的选择。"
+description: "常见问题解答：macOS“已损坏”提示、Linux 窗口白屏闪烁、解锁开发者选项、配置与日志目录、TUN、日志级别以及内核选择。"
 sidebar:
   order: 2
   label: "常见问题"
@@ -63,6 +63,24 @@ Clash Nyanpasu 是由志愿者维护的开源项目，没有法人实体，也�
 
 如果放行后问题仍然存在，请在 [GitHub 问题](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose)中提供具体的 macOS 版本、应用版本和完整的提示内容。
 
+### Linux 下主窗口白屏、闪烁或透明背景花屏怎么办？
+
+在部分 Wayland 混成器或 NVIDIA 闭源显卡驱动环境下，WebKitGTK 的 DMA-BUF 渲染或硬件混成路径可能出现兼容性异常。可在启动应用时关闭 DMA-BUF 渲染器验证：
+
+```bash
+WEBKIT_DISABLE_DMABUF_RENDERER=1 clash-nyanpasu
+```
+
+若画面仍存在撕裂或白屏，可同时附加 `WEBKIT_DISABLE_COMPOSITING_MODE=1`（验证有效后可写入 `.desktop` 启动器的 `Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 ...` 行；执行 `clash-nyanpasu collect` 也可随时核对当前生效的 WebKitGTK 环境变量）。
+
+### 如何打开隐藏的“开发者选项”？
+
+在稳定版与测试版构建中，**开发者选项**默认处于隐藏状态（每夜版与本地开发构建默认显示）：
+
+1. 打开 **设置 → 关于**。
+2. 在 **1.5 秒内连续点击顶部动态猫咪 Logo 5 次**，界面会弹出 `开发者模式已启用。` 提示。
+3. 进入 **设置 → 关于 → 开发者选项**，即可使用**配置状态检查**、**窗口调试**、**阻塞任务查看器**、**KV 存储管理**、**错误上报与崩溃模拟**以及**更新日志预览**（关闭页面顶部的**开启开发者选项**开关即可重新将其隐藏）。
+
 ### 1.6.x 及更早版本
 
 <Badge text="已归档，不再支持" variant="caution" />
@@ -77,7 +95,7 @@ Clash Nyanpasu 1.6.x 及更早版本已完全归档，不再受支持，也不�
 
 - Windows：配置目录为 `%APPDATA%/Clash Nyanpasu/config`，数据目录为 `%LOCALAPPDATA%/Clash Nyanpasu/data`。
 - macOS：`~/Library/Application Support/Clash Nyanpasu`。
-- Linux：配置目录为 `$XDG_CONFIG_HOME/clash-nyanpasu` 或 `$HOME/.config/clash-nyanpasu`；数据目录为 `$XDG_DATA_HOME/clash-nyanpasu` 或 `$HOME/.local/share/clash-nyanpasu`。
+- Linux：配置目录为 `$XDG_CONFIG_HOME/clash-nyanpasu` 或 `$HOME/.config/clash-nyanpasu`; 数据目录为 `$XDG_DATA_HOME/clash-nyanpasu` 或 `$HOME/.local/share/clash-nyanpasu`。
 
 从 v1.6.0 开始，配置和数据分别存放，日志目录位于数据目录内。Windows 用户可以自定义或迁移配置目录。若设置了自定义目录，以自定义路径为准。
 

@@ -1,6 +1,6 @@
 ---
 title: "Symptom-Based Troubleshooting Guide"
-description: "Diagnose and fix proxy residue offline states, green latency tests with broken browsing, PPPoE issues, Service Mode fallback, TUN/VPN conflicts, and subscription errors."
+description: "Diagnose proxy residue offline states, green latency with broken browsing, PPPoE, Service Mode fallback, TUN/VPN conflicts, and startup recovery windows."
 sidebar:
   order: 1
   label: "Symptom Guide"
@@ -44,7 +44,8 @@ A green delay test only confirms the core reached the test URL—check these fiv
 
 ## 3. “Service Mode is on, yet TUN Mode will not start (or falls back to Local)”
 
-- **Check the fallback banner**: Open **Settings → System → Service & Startup** (or check the **Core status** widget on **Dashboard**). If it says `Service not installed`, `Service not running`, or `Service needs update` (`Core is running locally for now`), click **Install** / **Update** / **Start** first.
+- **Check the fallback banner**: Open **Settings → System → Service & Startup** (or check the **Core status** widget on **Dashboard**). If it says `Service not installed`, `Service not running`, or `Update required` (`Core runs locally`), click **Install service** / **Update service** / **Start service** first.
+- **Linux window managers without a graphical Polkit prompt (`Hyprland`, `Sway`, `i3`)**: If clicking install or start fails because no graphical password dialog can appear, open **More actions → Manual commands** (or **Use manual commands** on the error notice) on the **System service** card, copy the generated `cd "<coreDir>"` and `sudo ./nyanpasu-service ...` commands, and run them in a terminal.
 - **macOS Gatekeeper blocking the helper copy**: Allowing `Clash Nyanpasu.app` does **not** automatically allow the `nyanpasu-service` binary copied outside the app bundle for `launchd`. Check **System Settings → Privacy & Security** for a blocked item notice, confirm background items under **System Settings → General → Login Items & Extensions** are enabled, or clear quarantine on the helper binary path (see [FAQ](../faq/)).
 - **Windows Portable & Linux AppImage**: Never launch the entire desktop GUI or AppImage under `sudo`. Run the desktop app as your normal user and install **System Service** via the in-app elevation prompt. On Windows Portable builds, remember that enabling OS startup launches as a standard user—install **System Service** so privileged core operations do not require elevating the whole UI.
 
@@ -63,15 +64,20 @@ Windows maintains separate proxy registry entries per dial-up/VPN adapter alongs
 - **Empty nodes or `HTTP 403` on subscription sync**: Open the profile's detail panel in **Profiles**, edit **User-Agent (`UA`)** to `clash-meta`, and if the subscription host itself is blocked directly, toggle **Update profile via Clash proxy** (once you have any working bootstrap node) or check **Sync History** for the exact HTTP status code.
 - **Candidate config refused on save/switch**: Open **Profiles → Inspect** (or click **View this configuration** on the candidate notice). Check which step failed or whether **Clash Field Filter** (`Settings → Clash → Runtime Config`) stripped a required top-level key, and verify your selected engine supports the proxy types in your file ([Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/)).
 
-## 7. Export clean diagnostics for GitHub Issues
+## 7. Startup failure recovery and exporting clean diagnostics
 
-If none of the steps above solves the problem:
+If Clash Nyanpasu cannot start (for example, WebView2 Runtime is missing on Windows, a relocated external drive in `storage-location.yaml` is unplugged, or a database migration fails) or crashes unexpectedly, it opens a **native software-rendered Slint recovery window** that needs no WebView:
+
+- Use the recovery window's direct buttons to open the **containing folder**, **Backups folder (`backups`)**, or **Logs folder (`logs`)**, or copy the full error details to your clipboard.
+- When the GUI cannot open at all, you can also run `clash-nyanpasu -v` and `clash-nyanpasu collect` in a terminal to print build metadata and the full host/WebView diagnostic report.
+
+When reporting an issue from a running app:
 
 <Steps>
 
 1. Reproduce the issue once while **Application Log Level** and **Core Log Level** are set to `info` or `debug` (**Settings → Nyanpasu → Logs & History**).
-2. Click **Help → Collect Logs** from the top menu bar to export a diagnostic bundle.
-3. **Redact sensitive data before uploading**: Remove full subscription URLs, server IPs/domains, passwords, and remote access tokens.
+2. Click **Help → Collect Logs** from the top menu bar. The native diagnostic reporter packages host facts and the **last 3 days** of app/core logs (up to **`16 MiB`**, with automatic home-path redaction and zero automatic upload) into `logs/diagnostics/clash-nyanpasu-diagnostics-*.zip`.
+3. **Verify redaction before uploading**: Double-check the revealed archive and remove any custom subscription URLs, private server IPs/domains, passwords, or access tokens.
 4. Search existing [GitHub Issues](https://github.com/libnyanpasu/clash-nyanpasu/issues) and attach your OS version, package type (Installer / Portable / DMG / DEB / RPM / AppImage / AUR), active core version, and the **first** error recorded in **Logs**.
 
 </Steps>

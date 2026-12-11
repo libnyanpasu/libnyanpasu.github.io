@@ -1,6 +1,6 @@
 ---
 title: "System Proxy, TUN, Transparent Proxy, and Service Mode"
-description: "Configure OS System Proxy guard and bypass rules, port strategies, elevated Service Mode, TUN stacks, and Linux Transparent Proxy diagnostics."
+description: "Configure OS System Proxy guard and bypass rules, port strategies, elevated Service Mode and manual helper commands, TUN stacks, and Linux Transparent Proxy."
 sidebar:
   order: 1
   label: "Proxy & TUN"
@@ -53,17 +53,19 @@ Because creating virtual interfaces and modifying system routing tables require 
 
 <Steps>
 
-1. Open **Settings → System → Service & Startup** and locate **System Service**. Click **Install**, then **Start** if stopped, and approve your OS elevation prompt.
-2. Turn on **Service Mode** once the service status reports installed and running.
+1. Open **Settings → System → Service & Startup** and locate **System service**. Click **Install service** (or flip **Service Mode** on to confirm and install in one step; click **Update service** after an app upgrade when prompted) and approve your OS elevation prompt.
+2. Confirm the status card reports **Running**, then turn on **Service Mode** (you can inspect installed vs. bundled versions, restart counts, and paths via **More actions → Service Detail**).
 3. Open **Settings → System → Proxy** (or the Dashboard / Tray toggle) and enable **TUN Mode**.
 
 </Steps>
+
+- **Manual terminal commands when GUI elevation is unavailable (`Manual commands`)**: On minimal Linux window managers without a graphical Polkit authentication agent (such as Hyprland, Sway, or i3) or when an OS elevation dialog fails to appear, choose **More actions → Manual commands** (or **Use manual commands** on the error card) to copy the exact `cd "<coreDir>"` and `sudo ./nyanpasu-service ...` commands for an elevated terminal or Administrator PowerShell.
 
 <Aside type="caution" title="Watch for Service Mode local-execution fallback">
 
 If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls back to running the core locally as an unprivileged child process and displays a warning banner.
 
-Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—reinstall or update the service under **Service & Startup** first.
+Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—click **Update service** or **Start service** under **Service & Startup** first.
 
 </Aside>
 

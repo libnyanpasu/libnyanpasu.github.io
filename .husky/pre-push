@@ -1,0 +1,7 @@
+pnpm lint
+pnpm fmt:check
+pnpm check
+pnpm test:release
+pnpm test:download
+pnpm test:badges
+pnpm test:llm

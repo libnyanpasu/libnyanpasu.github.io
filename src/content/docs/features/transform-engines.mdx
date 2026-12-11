@@ -1,6 +1,6 @@
 ---
 title: "Transform Engines and Script Migration"
-description: "Syntax, built-in modules, and runtime behavior of the YAML Overlay, JavaScript, and Lua transform engines, plus tips for migrating scripts from other Clash clients."
+description: "Syntax, built-in nyan:* modules, and runtime behavior of the YAML Overlay, JavaScript, and Lua transform engines, plus cross-client script migration tips."
 sidebar:
   order: 5.1
   label: "Transform Engines"
@@ -181,10 +181,13 @@ The JavaScript runner executes scripts in an isolated in-memory module context p
 
 ### Built-in modules and Web APIs
 
-To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but provides pure Web APIs and built-in helper modules:
+To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but embeds pure Web APIs and five zero-network `nyan:*` modules (all with typed autocomplete in the built-in Monaco editor):
 
-- **Built-in modules**:
+- **Built-in `nyan:*` modules**:
   - `nyan:utils`: exports the `yaml` tagged template literal for parsing inline YAML blocks directly into JavaScript objects.
+  - `nyan:yaml`: embeds the full `yaml` package (`parse`, `stringify`, and `Document` AST helpers) when you need programmatic YAML parsing or serialization beyond template literals.
+  - `nyan:es-toolkit`: embeds `es-toolkit` collection and object utilities (`groupBy`, `uniqBy`, `chunk`, `pick`, `omit`, `merge`, `partition`, and more) for grouping and deduplicating proxies offline.
+  - `nyan:dedent`: strips common leading indentation from multi-line template strings.
   - `nyan:js-base64`: exports the `Base64` encoder/decoder utility.
 - **Global Web APIs**: `structuredClone()`, `URL` (ideal for parsing `vless://`, `trojan://`, or `socks5://` share links), `atob()` / `btoa()`, `TextEncoder` / `TextDecoder`, and per-step isolated `console.log` / `info` / `warn` / `error`.
 - **ES module imports**: `import` resolves relative modules inside the app's `scripts` directory (such as `./shared.mjs`) as well as remote `https://` ES modules (cached locally for up to 30 days; only import trusted URLs).
@@ -212,6 +215,32 @@ export default function main(config) {
 
   config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
   config.rules = [...patch.rules, ...(config.rules ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="Deduplicate & group with nyan:es-toolkit">
+
+Use `uniqBy` and `groupBy` from `nyan:es-toolkit` to deduplicate endpoints and build per-protocol `url-test` groups without external imports:
+
+```javascript
+import { groupBy, uniqBy } from "nyan:es-toolkit";
+
+export default function main(config) {
+  const unique = uniqBy(config.proxies ?? [], (p) => `${p.server}:${p.port}:${p.type}`);
+  config.proxies = unique;
+
+  const byProtocol = groupBy(unique, (p) => String(p.type ?? "other").toUpperCase());
+  const autoGroups = Object.entries(byProtocol).map(([protocol, nodes]) => ({
+    name: `Auto-${protocol}`,
+    type: "url-test",
+    url: "https://www.gstatic.com/generate_204",
+    interval: 300,
+    proxies: nodes.map((n) => n.name),
+  }));
+
+  config["proxy-groups"] = [...(config["proxy-groups"] ?? []), ...autoGroups];
   return config;
 }
 ```
@@ -248,10 +277,10 @@ See the [JavaScript runner source](https://github.com/libnyanpasu/clash-nyanpasu
 
 The Lua runner executes Lua 5.4 with `mlua`'s `ALL_SAFE` standard-library preset:
 
-- The working configuration is exposed as the global `config` table; the script must end with `return config` (returning a mapping table—returning a sequence or scalar fails the step).
+- The working configuration is exposed as the global `config` table; assigning `nil` deletes a key, and the script must end with `return config` (returning a mapping table—returning a sequence or scalar fails the step).
 - `storage` (also aliased as `nyan.storage`) provides [Scoped Script Storage](#scoped-script-storage), decoding stored JSON objects into `OrderedMap`-backed tables.
-- `console.log`, `console.info`, `console.warn`, and `console.error` write to the step's log tab.
-- **Preserving key order with `OrderedMap`**: ordinary Lua hash tables do not preserve insertion order, whereas fields like `dns.nameserver-policy` and `rule-providers` can depend on key order. Nyanpasu backs YAML mappings with `OrderedMap` so original key order survives, and provides `OrderedMap.insert(map, index, key, value)` for 1-based positional insertion:
+- `print(...)` is aliased to `console.log(...)`; `console` also supports `info`, `warn`, `error`, `trace`, `assert`, `count` / `countReset`, `group` / `groupEnd`, and `time` / `timeLog` / `timeEnd` in the step's log tab.
+- **Preserving key order with `OrderedMap`**: ordinary Lua hash tables do not preserve insertion order, whereas fields like `dns.nameserver-policy` and `rule-providers` can depend on key order. Nyanpasu backs YAML mappings with `OrderedMap` so original key order survives, and exposes 1-based positional helpers (`OrderedMap.insert(map, pos, key, value)`, `OrderedMap.move(map, key, pos)`, `OrderedMap.remove(map, key)`, `OrderedMap.index_of(map, key)`, `OrderedMap.keys(map)`, `OrderedMap.values(map)`, `OrderedMap.is(val)`, and `OrderedMap.new(pairs)`):
 
 ```lua
 config.dns = config.dns or {}

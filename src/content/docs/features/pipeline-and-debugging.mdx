@@ -1,6 +1,6 @@
 ---
 title: "Pipeline Precedence and Debugging"
-description: "Why a transform can succeed while its field still changes in the final config: field ownership, the post-processing stage, and how to trace it with Inspect."
+description: "Why a transform can succeed while its field still changes: field ownership, built-in compat steps, Inspect, and the standalone Candidate Configuration window."
 sidebar:
   order: 5.2
   label: "Pipeline & Debugging"
@@ -48,11 +48,16 @@ When **TUN Mode** is on and Nyanpasu's built-in DNS override is off, post-proces
 
 </Aside>
 
-## `include-all` expansion timing and node-filtering traps <Badge text="Common pitfall" variant="caution" />
+## Built-in compatibility scripts and `include-all` expansion <Badge text="Common pitfall" variant="caution" />
 
-When **Expand “include-all” fields** is enabled under **Settings → Clash Settings**, Nyanpasu expands `include-all`, `include-all-proxies`, and `include-all-providers` on proxy groups into explicit `proxies` and `use` arrays using Mihomo semantics.
+Stage 6 runs two optional post-processing passes controlled under **Settings → Clash → Runtime Config**:
 
-Crucially, **this expansion runs in stage 6—after all user transforms have already finished**.
+- **Built-in compatibility scripts (`Enable Built-in Script Support`)**: When enabled, Nyanpasu automatically runs lightweight core-specific shims (visible as built-in transform steps in **Inspect**):
+  - `meta_hy_alpn` (JavaScript): normalizes string `alpn` values on `hysteria` proxy nodes into single-element `[alpn]` arrays expected by Meta/Mihomo-family cores.
+  - `clash_rs_comp` (Lua): coerces string-typed `port` values on `proxies` entries into numbers (`tonumber`) so **Clash Rust (`clash-rs`)** strict port deserialization does not reject subscriptions that quote port numbers.
+- **`include-all` expansion (`Expand “include-all” fields`)**: Expands `include-all`, `include-all-proxies`, and `include-all-providers` on proxy groups into explicit `proxies` and `use` arrays using Mihomo semantics.
+
+Crucially, **`include-all` expansion runs in stage 6—after all user transforms have already finished**.
 
 If a proxy group uses `include-all: true`, its `group.proxies` array has **not** been populated with every proxy node yet while your JavaScript or Lua transform runs in stages 2 and 3. Iterating only over `group.proxies` to strip high-multiplier nodes will therefore miss nodes pulled in via `include-all`.
 
@@ -61,14 +66,14 @@ Use one of these two patterns instead (demonstrated in [Node Cleanup, Multiplier
 1. **Drop nodes everywhere** (ideal for quota/expiry/website dummy nodes): filter top-level `config.proxies` directly so stage-6 `include-all` expansion never sees them.
 2. **Exclude high-multiplier nodes only from auto-test groups** (keeping them selectable manually): filter existing `group.proxies` entries **and** set or append an `exclude-filter` regex on that group (such as `(?i)([2-9]|[1-9]\d+)(\.\d+)?\s*[x×✕✖]`), which both `include-all` and Mihomo honor.
 
-## Debug builds in 5 steps with Inspect
+## Debug builds with Inspect and the Candidate Configuration window
 
-Instead of guessing why a key changed, inspect the exact pipeline execution graph in **Inspect**:
+Instead of guessing why a key changed—or why a save failed—inspect the exact pipeline execution graph:
 
 <Steps>
 
-1. Open **Inspect** from the **Profiles** sidebar.
-2. Toggle between **Latest build** (including a recently edited or failed attempt) and **Applied to core** (the configuration currently running in the core, labeled with the core name and version).
+1. Open **Inspect** from the **Profiles** sidebar (or click **View this configuration** on an error notification to open the **Candidate configuration** directly in a standalone inspector window).
+2. In **Profiles → Inspect**, toggle between **Latest build** (including a recently edited or failed attempt) and **Applied to core** (the configuration currently running in the core, labeled with the core name and version).
 3. Enable **Only steps that changed something** to collapse no-op stages and focus on steps that mutated the configuration.
 4. Select any step in the pipeline list (grouped into **Source → Profile transforms → Global transforms → Nyanpasu → Result**):
    - **Changes**: highlights the YAML diff against the immediately preceding step.
@@ -78,13 +83,13 @@ Instead of guessing why a key changed, inspect the exact pipeline execution grap
 
 </Steps>
 
-<Aside type="caution" title="Candidate rejection and editing recovery">
+### Kept refused and failed candidates
 
-If a script throws an error, a Lua `filter__` expression fails, or the selected core rejects an unsupported option during stage-7 validation (such as `tun.stack: mixed` under Clash Premium), Nyanpasu rejects the candidate configuration and **keeps the last successfully applied runtime configuration running**.
+Whenever a build halts mid-pipeline, fails stage-7 core validation, or encounters a commit/apply failure, Nyanpasu keeps the refused **Candidate configuration** in memory for on-demand inspection while **keeping the last successfully applied runtime configuration running**:
 
-Snapshots in **Inspect** belong to a single pipeline build rather than file edit history, so the inspector does not roll back source files. To recover from a broken transform, move it back to **Available** in the scoped or global transform list, or fix and save its source in the editor.
-
-</Aside>
+- **Halted step banner**: When a profile read, user transform, or built-in step stops without producing output, a top banner names the exact step that failed and why, while preserving every earlier step's output and diff above it.
+- **Stage indicators**: Distinguishes builds rejected during validation from **Prechecked configurations** (accepted by the core, but saving the change failed) and **Applied, unpublished** configurations (in effect in the core, while publishing derived files failed).
+- **Retention**: Newer failures replace older kept candidates, and kept candidates are cleared when Clash Nyanpasu restarts. Snapshots reflect a single pipeline build rather than file edit history; to recover from a broken transform, move it back to **Available** or fix and save its source in the editor.
 
 ## Quick troubleshooting table
 

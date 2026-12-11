@@ -1,6 +1,6 @@
 ---
 title: "转换引擎语法与脚本迁移"
-description: "YAML Overlay、JavaScript 与 Lua 三种转换引擎的语法约定、内置模块和运行时行为，以及从其他 Clash 客户端迁移脚本的要点。"
+description: "YAML Overlay、JavaScript 内置 nyan:* 模块与 Lua 转换引擎的语法约定和运行时行为，以及从其他 Clash 客户端迁移脚本的要点。"
 sidebar:
   order: 5.1
   label: "转换引擎"
@@ -181,10 +181,13 @@ JavaScript 引擎基于 Boa 运行时，在独立的内存模块上下文中执�
 
 ### 内置模块与可用 Web API
 
-为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内置了非常实用的纯计算 Web API 与专属辅助模块：
+为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内嵌了纯计算 Web API 以及五个零网络依赖的 `nyan:*` 模块（在内置 Monaco 编辑器中均提供完整类型补全）：
 
-- **内置模块**：
+- **内置 `nyan:*` 模块**：
   - `nyan:utils`：提供 `yaml` 模板标签，可在 JS 中直接内联书写多行 YAML 并解析为对象。
+  - `nyan:yaml`：完整内嵌 `yaml` npm 包（支持 `parse`、`stringify` 及 `Document` AST 级操作），适合需要动态序列化或深度处理 YAML 结构的场景。
+  - `nyan:es-toolkit`：完整内嵌高性能工具库 `es-toolkit`（提供 `groupBy`、`uniqBy`、`chunk`、`pick`、`omit`、`merge`、`partition` 等集合与对象工具），离线即可优雅完成节点分组与去重。
+  - `nyan:dedent`：自动去除多行模板字符串的公共前导缩进。
   - `nyan:js-base64`：提供完整的 `Base64` 编解码工具。
 - **全局 Web API**：`structuredClone()`（深拷贝配置）、`URL`（解析 `vless://`、`trojan://`、`socks5://` 等节点分享链接）、`atob()` / `btoa()`、`TextEncoder` / `TextDecoder`、`console.log` / `info` / `warn` / `error`（隔离记录到对应步骤日志）。
 - **ES 模块导入**：支持通过 `import` 加载应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）或远程 `https://` ES 模块（例如 `https://esm.run/...`，下载后本地缓存最长 30 天；请仅导入可信来源）。
@@ -212,6 +215,32 @@ export default function main(config) {
 
   config["proxy-groups"] = [patch.group, ...(config["proxy-groups"] ?? [])];
   config.rules = [...patch.rules, ...(config.rules ?? [])];
+  return config;
+}
+```
+
+</TabItem>
+<TabItem label="使用 nyan:es-toolkit 去重与自动分组">
+
+直接从内置 `nyan:es-toolkit` 导入 `uniqBy` 与 `groupBy`，无需任何外部依赖即可剔除重复端点并按协议生成自动测速组：
+
+```javascript
+import { groupBy, uniqBy } from "nyan:es-toolkit";
+
+export default function main(config) {
+  const unique = uniqBy(config.proxies ?? [], (p) => `${p.server}:${p.port}:${p.type}`);
+  config.proxies = unique;
+
+  const byProtocol = groupBy(unique, (p) => String(p.type ?? "other").toUpperCase());
+  const autoGroups = Object.entries(byProtocol).map(([protocol, nodes]) => ({
+    name: `Auto-${protocol}`,
+    type: "url-test",
+    url: "https://www.gstatic.com/generate_204",
+    interval: 300,
+    proxies: nodes.map((n) => n.name),
+  }));
+
+  config["proxy-groups"] = [...(config["proxy-groups"] ?? []), ...autoGroups];
   return config;
 }
 ```
@@ -248,10 +277,10 @@ export default function main(config) {
 
 Lua 引擎运行在启用 `ALL_SAFE` 标准库预设的 Lua 5.4 环境中：
 
-- 当前配置通过全局变量 `config` 传入，脚本末尾必须 `return config`（且返回值必须是键值映射表，返回纯数组序列会报错）。
+- 当前配置通过全局变量 `config` 传入，将某个键赋值为 `nil` 即可删除该键；脚本末尾必须 `return config`（且返回值必须是键值映射表，返回纯数组序列会报错）。
 - 全局表 `storage`（同时挂载为 `nyan.storage`）提供[脚本作用域存储](#脚本作用域存储scoped-script-storage)，读取出的 JSON 对象会自动转为保序 `OrderedMap` 表。
-- 支持 `console.log`、`console.info`、`console.warn` 与 `console.error` 输出到步骤日志。
-- **保序映射 `OrderedMap`**：标准 Lua `table` 的哈希键遍历是无序的，而 Clash 配置中的 `dns.nameserver-policy`、`rule-providers` 等映射往往对键的先后顺序敏感。Nyanpasu 在底层使用 `OrderedMap` 保留源文件的全部键顺序，并提供 `OrderedMap.insert(map, index, key, value)` 按指定位置（从 `1` 开始）插入新键：
+- 全局 `print(...)` 等同于 `console.log(...)`；`console` 同时支持 `info`、`warn`、`error`、`trace`、`assert`、`count` / `countReset`、`group` / `groupEnd` 以及 `time` / `timeLog` / `timeEnd` 计时输出到步骤日志。
+- **保序映射 `OrderedMap`**：标准 Lua `table` 的哈希键遍历是无序的，而 Clash 配置中的 `dns.nameserver-policy`、`rule-providers` 等映射往往对键的先后顺序敏感。Nyanpasu 在底层使用 `OrderedMap` 保留源文件的全部键顺序，并提供全套位置从 `1` 开始的辅助函数（`OrderedMap.insert(map, pos, key, value)`、`OrderedMap.move(map, key, pos)`、`OrderedMap.remove(map, key)`、`OrderedMap.index_of(map, key)`、`OrderedMap.keys(map)`、`OrderedMap.values(map)`、`OrderedMap.is(val)` 与 `OrderedMap.new(pairs)`）：
 
 ```lua
 config.dns = config.dns or {}

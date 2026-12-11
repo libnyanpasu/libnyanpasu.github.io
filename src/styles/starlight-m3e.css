@@ -33,6 +33,7 @@
 
   --m3e-card-bg: var(--color-surface-container-lowest);
   --m3e-well-bg: var(--color-surface-container);
+  --m3e-diagram-band: var(--color-surface-container-low);
 }
 
 :root[data-theme="dark"],
@@ -45,6 +46,7 @@
 
   --m3e-card-bg: var(--color-surface-container);
   --m3e-well-bg: var(--color-surface-container-high);
+  --m3e-diagram-band: var(--color-surface);
 }
 
 /* Same text rendering as the desktop client (Inter + CJK stack come from @nyanpasu/theme tokens). */
@@ -654,4 +656,23 @@ mobile-starlight-toc nav,
 
 #starlight__mobile-toc .dropdown li {
   border-color: color-mix(in srgb, var(--color-outline-variant) 40%, transparent) !important;
+}
+
+/*
+ * Mermaid diagrams (src/lib/mermaid-m3e.ts draws the SVG from these tokens): a tonal card
+ * in place of the integration's grey wash and shimmer, which are not theme-aware.
+ */
+.sl-markdown-content pre.mermaid,
+.sl-markdown-content pre.mermaid:not([data-processed]),
+.sl-markdown-content pre.mermaid[data-processed] {
+  padding: 1.5rem 1rem;
+  color: var(--color-on-surface);
+  background: var(--m3e-card-bg);
+  border: 0;
+  border-radius: var(--radius-extra-large);
+}
+
+.sl-markdown-content pre.mermaid:not([data-processed]) {
+  background: var(--m3e-well-bg);
+  animation: none;
 }

@@ -9,6 +9,7 @@ import Icons from "unplugin-icons/vite";
 import { sidebar } from "./src/config/sidebar";
 import tailwindcss from "@tailwindcss/vite";
 import { SOCIAL_CARD } from "./src/lib/seo";
+import { mermaidM3e } from "./src/lib/mermaid-m3e";
 
 const site = "https://nyanpasu.org";
 const socialCard = new URL(SOCIAL_CARD.path, site).href;
@@ -86,7 +87,7 @@ export default defineConfig({
     "/zh-cn/others/how-to-ask": "/zh-cn/troubleshooting/how-to-ask/",
   },
   integrations: [
-    mermaid(),
+    mermaid({ ...mermaidM3e, mermaidConfig: { ...mermaidM3e.mermaidConfig } }),
     starlight({
       title: "Clash Nyanpasu",
       favicon: "/favicon.ico",

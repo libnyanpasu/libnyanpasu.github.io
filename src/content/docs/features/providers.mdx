@@ -1,6 +1,6 @@
 ---
 title: "Proxy and Rule Providers"
-description: "Update external proxy sets and rule sets independently, run health checks, monitor provider quotas, and pin resources to the dashboard."
+description: "Update external proxy sets and rule sets independently, inspect rule set contents, run health checks, monitor provider quotas, and pin resources to the dashboard."
 sidebar:
   order: 3
   label: "Providers"
@@ -29,8 +29,13 @@ Each card under **Proxy Providers** displays an external node set loaded by your
 
 Under **Rule Providers**, Nyanpasu lists external domain, IP-CIDR, or classical rule sets (such as Loyalsoldier or MetaCubeX GeoSite/GeoIP rule sets):
 
-- **Behavior & Format**: Displays whether the rule set matches `domain`, `ipcidr`, or `classical` entries, along with the total loaded rule count and last refresh time.
+- **Behavior & Format**: Displays whether the rule set matches `domain`, `ipcidr`, or `classical` entries, its format (`YamlRule`, `TextRule`, or `MrsRule`), total loaded rule count, and last refresh time.
 - **Independent Refresh**: Click **Update** on an individual rule set (or refresh all) whenever an upstream rule repository adds newly discovered domains—no profile restart or manual YAML editing required.
+- **Rule References & Contents Detail**: Open a rule provider card to inspect which `RULE-SET` rules in your active routing table reference it alongside its full **Rule set contents**:
+  - Supports `yaml` and `text` files, `inline` payloads declared directly in the active runtime configuration, and Mihomo `mrs` v1 binary rule sets (`domain` and `ipcidr`).
+  - Lists each entry's payload and 1-based index, plus rule type (such as `DOMAIN-SUFFIX` or `IP-CIDR`) and modifiers (such as `no-resolve`) for `classical` rule sets.
+  - Uses paged backend filtering and a virtualized list so searching and scrolling remain smooth even on rule sets with tens of thousands of entries.
+  - Surfaces explicit status states when a local rule file has not been fetched yet, exceeds the preview limit, uses an unsupported format version, or is viewed from a remote session without `sensitive_read` access.
 
 <Aside type="tip" title="Add rule sets cleanly with Profile Transformations">
 

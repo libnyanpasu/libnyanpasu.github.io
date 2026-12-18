@@ -72,7 +72,7 @@
     "esbuild": "^0.28.2",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^13.0.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.93.0",
     "playwright": "^1.65.1",

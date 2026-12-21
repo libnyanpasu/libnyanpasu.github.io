@@ -106,6 +106,27 @@ Official Linux package availability depends on the release. Current package fami
 <Tabs>
   <TabItem label="Debian / Ubuntu · DEB">
 
+#### Official APT repository (recommended)
+
+Import the repository signing key (fingerprint <code>0151 4E48 F420 316B 6E79 5F49 9004 C2D9 5678 F0BC</code>), add the DEB822 source, and install:
+
+```bash
+curl -fsSL https://repo.nyanpasu.org/gpg/nyanpasu.gpg | sudo tee /usr/share/keyrings/clash-nyanpasu.gpg >/dev/null
+sudo tee /etc/apt/sources.list.d/clash-nyanpasu.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://repo.nyanpasu.org/apt
+Suites: stable
+Components: main
+Architectures: amd64 arm64
+Signed-By: /usr/share/keyrings/clash-nyanpasu.gpg
+EOF
+sudo apt update && sudo apt install clash-nyanpasu
+```
+
+To track prerelease or rolling test builds instead, replace <code>Suites: stable</code> with <code>beta</code> or <code>nightly</code> (<code>stable</code> and <code>beta</code> retain all published versions; <code>nightly</code> retains the latest 3 versions). These suites are populated automatically by the release workflows after publishing.
+
+#### Manual `.deb` install
+
 Download the `.deb` ending in `_amd64.deb` or `_arm64.deb`, then install it from the download directory:
 
 ```bash
@@ -122,6 +143,27 @@ The wildcard assumes that only one matching release package is in the current di
 
   </TabItem>
   <TabItem label="Fedora · RPM">
+
+#### Official RPM repository (recommended)
+
+Add the repository configuration (signed with GPG fingerprint <code>0151 4E48 F420 316B 6E79 5F49 9004 C2D9 5678 F0BC</code>) and install with DNF:
+
+```bash
+sudo tee /etc/yum.repos.d/clash-nyanpasu.repo >/dev/null <<'EOF'
+[clash-nyanpasu]
+name=Clash Nyanpasu (stable)
+baseurl=https://repo.nyanpasu.org/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://repo.nyanpasu.org/gpg/nyanpasu.asc
+EOF
+sudo dnf install clash-nyanpasu
+```
+
+Both package headers (<code>gpgcheck=1</code>) and repository metadata (<code>repo_gpgcheck=1</code>) are GPG-signed. To track prerelease or rolling test builds, replace <code>stable</code> in <code>baseurl</code> with <code>beta</code> or <code>nightly</code> (<code>stable</code> and <code>beta</code> retain all published versions; <code>nightly</code> retains the latest 3 versions).
+
+#### Manual `.rpm` install
 
 Download the `.rpm` ending in `.x86_64.rpm` or `.aarch64.rpm`, then install it with DNF:
 
@@ -253,7 +295,7 @@ If <code>update-desktop-database</code> is unavailable, install your distributio
 
 :::note[Application and core updates]
 
-The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive or update the installed package with its package manager or AUR helper.
+The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive, update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
 
 Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime/).
 

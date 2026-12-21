@@ -105,6 +105,27 @@ Intel Mac 下载文件名以 `_x64.dmg` 结尾的磁盘映像；Apple 芯片 Mac
 <Tabs>
   <TabItem label="Debian / Ubuntu · DEB">
 
+#### 官方 APT 仓库（推荐）
+
+导入仓库签名公钥（指纹 <code>0151 4E48 F420 316B 6E79 5F49 9004 C2D9 5678 F0BC</code>），添加 DEB822 源并安装：
+
+```bash
+curl -fsSL https://repo.nyanpasu.org/gpg/nyanpasu.gpg | sudo tee /usr/share/keyrings/clash-nyanpasu.gpg >/dev/null
+sudo tee /etc/apt/sources.list.d/clash-nyanpasu.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://repo.nyanpasu.org/apt
+Suites: stable
+Components: main
+Architectures: amd64 arm64
+Signed-By: /usr/share/keyrings/clash-nyanpasu.gpg
+EOF
+sudo apt update && sudo apt install clash-nyanpasu
+```
+
+如需跟踪测试版或每夜构建版，可将 <code>Suites: stable</code> 改为 <code>beta</code> 或 <code>nightly</code>（<code>stable</code> 与 <code>beta</code> 保留全部历史版本，<code>nightly</code> 仅保留最近 3 个版本）。<code>beta</code> 与 <code>nightly</code> 通道在发布流程执行后会自动填充。
+
+#### 手动安装 `.deb`
+
 下载文件名以 `_amd64.deb` 或 `_arm64.deb` 结尾的安装包，然后在下载目录中安装：
 
 ```bash
@@ -121,6 +142,27 @@ sudo apt install ./Clash.Nyanpasu_*_arm64.deb
 
   </TabItem>
   <TabItem label="Fedora · RPM">
+
+#### 官方 RPM 仓库（推荐）
+
+添加仓库配置（签名公钥指纹 <code>0151 4E48 F420 316B 6E79 5F49 9004 C2D9 5678 F0BC</code>）并使用 DNF 安装：
+
+```bash
+sudo tee /etc/yum.repos.d/clash-nyanpasu.repo >/dev/null <<'EOF'
+[clash-nyanpasu]
+name=Clash Nyanpasu (stable)
+baseurl=https://repo.nyanpasu.org/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://repo.nyanpasu.org/gpg/nyanpasu.asc
+EOF
+sudo dnf install clash-nyanpasu
+```
+
+RPM 包头（<code>gpgcheck=1</code>）与仓库元数据（<code>repo_gpgcheck=1</code>）均经过 GPG 签名。如需跟踪测试版或每夜构建版，可将 <code>baseurl</code> 中的 <code>stable</code> 改为 <code>beta</code> 或 <code>nightly</code>（<code>stable</code> 与 <code>beta</code> 保留全部历史版本，<code>nightly</code> 仅保留最近 3 个版本）。
+
+#### 手动安装 `.rpm`
 
 下载文件名以 `.x86_64.rpm` 或 `.aarch64.rpm` 结尾的 RPM 包，然后使用 DNF 安装：
 
@@ -252,7 +294,7 @@ EOF
 
 :::note[应用和内核更新]
 
-标准 Windows 安装包、macOS 安装包和 AppImage 支持应用内的**应用更新**。Windows 便携版和 Linux DEB/RPM/AUR 包不使用该更新器：请手动下载较新的便携包，或通过系统包管理器、AUR 助手更新已安装的软件包。
+标准 Windows 安装包、macOS 安装包和 AppImage 支持应用内的**应用更新**。Windows 便携版和 Linux DEB/RPM/AUR 包不使用该更新器：请手动下载较新的便携包，通过官方仓库配合 <code>apt</code> / <code>dnf</code> 更新 DEB/RPM 包，或使用 AUR 助手更新 Arch 包。
 
 受支持的代理内核可在内核管理功能中单独检查和更新。内核更新独立于桌面应用更新；具体可用性取决于所选内核，AUR 包还取决于配方声明的依赖。详见[内核选择与兼容性](../../networking/cores-and-runtime/)。
 

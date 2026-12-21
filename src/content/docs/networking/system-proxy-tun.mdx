@@ -69,6 +69,12 @@ Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual int
 
 </Aside>
 
+<Aside type="note" title="Windows: Run as administrator replaces a running instance">
+
+If Nyanpasu already runs as your normal user (for example, in the tray) and you start it again with **Run as administrator**, the running instance quits through its normal exit path, which stops the core and restores system settings, and the elevated launch takes its place. Starting it normally while an elevated instance runs only brings up the existing window. Service Mode remains the recommended way to use TUN, as it does not need the whole UI to run elevated.
+
+</Aside>
+
 ### Choose a TUN Stack (`Settings → Clash → Ports & Network`)
 
 | TUN Stack                                                      | Characteristics                                                                                                          | Core availability                                                |

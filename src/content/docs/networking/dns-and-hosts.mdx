@@ -28,6 +28,14 @@ Also note that **TUN Mode** resolves DNS through the core, so DNS remains enable
 
 </Aside>
 
+### System DNS on macOS
+
+On macOS, lookups sent to a router on your local network bypass the tunnel, so **TUN Mode** also points the system DNS at the core while the core runs, and restores it when the core stops or TUN is turned off.
+
+- With mihomo, an unset `dns.listen` becomes `127.0.0.1:53`. Other cores need `listen: 127.0.0.1:53` set explicitly.
+- The system DNS stays unchanged when `dns.listen` uses a port other than 53, when a nameserver is `system`, or when another program already holds port 53.
+- Run `scutil --dns` to check: `resolver #1` should show `127.0.0.1`.
+
 ## Fake-IP vs. Redir-Host (Mapping)
 
 When **TUN Mode** or **Transparent Proxy** captures raw IP packets at Layer 3, the OS asks for a DNS answer _before_ opening the TCP/UDP socket. **Enhanced mode** determines how the core maps that IP packet back to its original domain name so `DOMAIN-SUFFIX` and `GEOSITE` rules still match:

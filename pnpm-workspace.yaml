@@ -19,3 +19,5 @@ onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - "esbuild"
   - "sharp"
+overrides:
+  "astro-mermaid>mermaid:peer": "^10.0.0 || ^11.0.0 || ^12.0.0 || ^13.0.0"

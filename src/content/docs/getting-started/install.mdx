@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: "Install Clash Nyanpasu on Windows 10+, macOS 12.6+, or Linux (glibc 2.39+): choose the right package, use the portable build or AUR, and manage updates and channels."
+description: "Install Clash Nyanpasu on Windows, macOS, or Linux: installers and portable builds, winget, Scoop, Homebrew, APT, DNF, and AUR, plus how updates work."
 sidebar:
   order: 1
   label: "Install"
@@ -69,6 +69,37 @@ Clash Nyanpasu natively supports the Mihomo, Clash Rust, and Meow core families,
 <Badge text="x64" />
 <Badge text="ARM64" />
 
+### winget
+
+Install the stable release from the [winget community repository](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu) on x64 or ARM64. It uses the official setup installer:
+
+```powershell
+winget install --id LibNyanpasu.clash-nyanpasu -e
+```
+
+Update later with `winget upgrade --id LibNyanpasu.clash-nyanpasu -e`. New versions go through winget-pkgs review, so they can arrive a little after the release page.
+
+### Scoop
+
+<Badge text="Community maintained" variant="caution" />
+
+The [manifest in Scoop Extras](https://github.com/ScoopInstaller/Extras/blob/master/bucket/clash-nyanpasu.json) is maintained by the community and installs the standard portable archive:
+
+```powershell
+scoop bucket add extras
+scoop install extras/clash-nyanpasu
+```
+
+Update later with `scoop update clash-nyanpasu`. The [portable package notes](#portable-archive) below apply, including the need for an installed WebView2 Runtime.
+
+:::caution[Back up before updating]
+
+The manifest persists `.config/` (profiles and settings) but not `.data/` (app storage, backups, traffic history, and logs). After `scoop update`, the new version does not see the old `.data/`. Back it up first if you need it, and do not run `scoop cleanup` on old versions until you have.
+
+:::
+
+### Manual download
+
 Download the installer ending in `_x64-setup.exe` for most Intel/AMD PCs or `_arm64-setup.exe` for Windows on ARM.
 
 :::note[WebView2 prerequisite]
@@ -96,6 +127,24 @@ The archive includes <code>nyanpasu-service.exe</code>; installing or starting t
 <Badge text="macOS 12.6 or later" />
 <Badge text="Intel · x64" />
 <Badge text="Apple silicon · aarch64" />
+
+### Homebrew
+
+The project's [official tap](https://github.com/libnyanpasu/homebrew-tap) provides stable and nightly casks. Use the fully qualified name: since Homebrew 6, untrusted third-party taps are refused by default, and this form trusts only that cask.
+
+```bash
+brew install --cask libnyanpasu/tap/clash-nyanpasu
+```
+
+For nightly builds, use `libnyanpasu/tap/clash-nyanpasu@nightly`. It conflicts with the stable cask, so install only one. Update the stable cask later with `brew update && brew upgrade --cask clash-nyanpasu`.
+
+:::caution[The app is not signed or notarized by Apple]
+
+It therefore cannot be listed in the official Homebrew cask repository. The casks above clear the app's quarantine attribute during installation, which bypasses the macOS Gatekeeper check.
+
+:::
+
+### Manual download
 
 Download the `.dmg` ending in `_x64.dmg` for an Intel Mac or `_aarch64.dmg` for an Apple-silicon Mac. Open the disk image and drag Clash Nyanpasu to **Applications**. If installation fails, see the [FAQ](../../troubleshooting/faq/).
 
@@ -295,7 +344,7 @@ If <code>update-desktop-database</code> is unavailable, install your distributio
 
 :::note[Application and core updates]
 
-The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive, update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
+The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive (or run `scoop update` for a Scoop install), update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
 
 Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime/).
 

@@ -27,4 +27,12 @@ if (!data) throw new Error(`Unknown Iconify icon: ${name}`);
 const svg = iconToSVG(data, { height: "1em", width: "1em" });
 const body = replaceIDs(svg.body, `${name.replace(":", "-")}-${crypto.randomUUID()}-`);
 ---
-<svg {...svg.attributes} class={className} data-icon={name} aria-hidden="true" focusable="false" set:html={body} />
+
+<svg
+  {...svg.attributes}
+  class={className}
+  data-icon={name}
+  aria-hidden="true"
+  focusable="false"
+  set:html={body}
+/>

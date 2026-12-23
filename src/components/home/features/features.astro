@@ -82,7 +82,8 @@ const icons = Object.fromEntries(
 icons.memoryBadge = glyph("memory-rounded");
 icons.trafficBadge = glyph("bar-chart-4-bars-rounded");
 
-const t = (message: (inputs: undefined, options: typeof opts) => string) => message(undefined, opts);
+const t = (message: (inputs: undefined, options: typeof opts) => string) =>
+  message(undefined, opts);
 // Templated strings keep their `{placeholders}`; the demos fill them in.
 const tags = (value: string) =>
   value
@@ -161,7 +162,10 @@ const labels: FeatureLabels = {
         nyanpasu: t(m.home_demo_inspect_stage_nyanpasu),
         result: t(m.home_demo_inspect_stage_result),
       },
-      position: m.home_demo_inspect_position({ stage: "{stage}", n: "{n}", total: "{total}" }, opts),
+      position: m.home_demo_inspect_position(
+        { stage: "{stage}", n: "{n}", total: "{total}" },
+        opts,
+      ),
       stepStart: t(m.home_demo_inspect_start),
       stepUnchanged: t(m.home_demo_inspect_unchanged),
       stepMatches: t(m.home_demo_inspect_matches),
@@ -169,7 +173,10 @@ const labels: FeatureLabels = {
       fieldsMany: m.home_demo_inspect_fields_many({ count: "{count}" }, opts),
       summaryOne: m.home_demo_inspect_summary_one({ count: "{count}" }, opts),
       summaryMany: m.home_demo_inspect_summary_many({ count: "{count}" }, opts),
-      subPosition: m.home_demo_inspect_sub_position({ type: "{type}", n: "{n}", total: "{total}" }, opts),
+      subPosition: m.home_demo_inspect_sub_position(
+        { type: "{type}", n: "{n}", total: "{total}" },
+        opts,
+      ),
       changes: t(m.home_demo_inspect_changes),
       output: t(m.home_demo_inspect_output),
       logs: t(m.home_demo_inspect_logs),
@@ -182,13 +189,25 @@ const labels: FeatureLabels = {
       noteCore: t(m.home_demo_inspect_note_core),
       steps: {
         file: { title: t(m.home_demo_inspect_file), sub: t(m.home_demo_inspect_file) },
-        scoped: { title: t(m.home_demo_inspect_script_type), sub: t(m.home_demo_inspect_script_type) },
+        scoped: {
+          title: t(m.home_demo_inspect_script_type),
+          sub: t(m.home_demo_inspect_script_type),
+        },
         filter: { title: t(m.home_demo_inspect_filter), sub: t(m.home_demo_inspect_filter_sub) },
         keep: { title: t(m.home_demo_inspect_keep), sub: t(m.home_demo_inspect_keep_sub) },
-        overrides: { title: t(m.home_demo_inspect_overrides), sub: t(m.home_demo_inspect_overrides_sub) },
-        defaults: { title: t(m.home_demo_inspect_defaults), sub: t(m.home_demo_inspect_defaults_sub) },
+        overrides: {
+          title: t(m.home_demo_inspect_overrides),
+          sub: t(m.home_demo_inspect_overrides_sub),
+        },
+        defaults: {
+          title: t(m.home_demo_inspect_defaults),
+          sub: t(m.home_demo_inspect_defaults_sub),
+        },
         builtin: { title: t(m.home_demo_inspect_builtin), sub: t(m.home_demo_inspect_builtin) },
-        finalize: { title: t(m.home_demo_inspect_finalize), sub: t(m.home_demo_inspect_finalize_sub) },
+        finalize: {
+          title: t(m.home_demo_inspect_finalize),
+          sub: t(m.home_demo_inspect_finalize_sub),
+        },
         core: {
           title: t(m.home_demo_inspect_core),
           sub: m.home_demo_inspect_core_sub({ core: "mihomo" }, opts),
@@ -278,7 +297,14 @@ const labels: FeatureLabels = {
 };
 ---
 
-<FeatureSection client:visible labels={labels} icons={icons} schemes={buildSchemes()} base={base} preview={preview} />
+<FeatureSection
+  client:visible
+  labels={labels}
+  icons={icons}
+  schemes={buildSchemes()}
+  base={base}
+  preview={preview}
+/>
 <noscript>
   <style>
     .m3f [style*="opacity"] {

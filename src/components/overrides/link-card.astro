@@ -11,4 +11,10 @@ interface Props {
 const { title, description, href, ...rest } = Astro.props;
 ---
 
-<DocLinkCard href={href} title={title} description={description} rel={rest.rel as string | undefined} arrow />
+<DocLinkCard
+  href={href}
+  title={title}
+  description={description}
+  rel={rest.rel as string | undefined}
+  arrow
+/>

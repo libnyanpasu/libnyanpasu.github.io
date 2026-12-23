@@ -32,20 +32,9 @@ const variantClass: Record<string, string> = {
 };
 
 const uiSize = size === "small" ? "sm" : "md";
-const className = [
-  "align-middle",
-  variantClass[variant],
-  customClass,
-]
-  .filter(Boolean)
-  .join(" ");
+const className = ["align-middle", variantClass[variant], customClass].filter(Boolean).join(" ");
 ---
 
-<UiBadge
-  variant={variantMap[variant] ?? "neutral"}
-  size={uiSize}
-  className={className}
-  {...attrs}
->
+<UiBadge variant={variantMap[variant] ?? "neutral"} size={uiSize} className={className} {...attrs}>
   {text}
 </UiBadge>

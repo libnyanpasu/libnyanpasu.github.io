@@ -29,10 +29,7 @@ const languageValue = isZh ? languageOptions[1].value : languageOptions[0].value
 <ThemeProvider />
 
 <div class="home-header-controls space-x-4">
-  <ThemeModeSelect
-    client:load
-    locale={isZh ? "zh-cn" : "en"}
-  />
+  <ThemeModeSelect client:load locale={isZh ? "zh-cn" : "en"} />
   <LanguageSelect
     client:load
     value={languageValue}

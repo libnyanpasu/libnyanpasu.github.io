@@ -28,6 +28,14 @@ DNS 解析是分流准确度与首屏打开速度的命脉。Clash Nyanpasu 在 
 
 </Aside>
 
+### macOS 的系统 DNS
+
+在 macOS 上，发往局域网路由器的 DNS 查询不会经过隧道，因此 **TUN 模式** 会在内核运行期间把系统 DNS 指向内核，并在内核停止或关闭 TUN 后恢复。
+
+- 使用 mihomo 时，未设置的 `dns.listen` 会写为 `127.0.0.1:53`；其他内核需要自行设置 `listen: 127.0.0.1:53`。
+- 以下情况不会改动系统 DNS：`dns.listen` 使用 53 以外的端口、上游 DNS 中有 `system`，或 53 端口已被其他程序占用。
+- 可运行 `scutil --dns` 检查：`resolver #1` 应显示 `127.0.0.1`。
+
 ## Fake-IP 与 Redir-Host（Mapping）怎么选？
 
 在 **TUN 模式** 或 **透明代理** 等三层/四层接管场景下，应用程序会先向系统请求 DNS 得到 IP，随后才对目标 IP 发起连接。**增强模式**决定了内核如何把目标 IP 还原回域名以匹配 `DOMAIN-SUFFIX`、`GEOSITE` 分流规则：

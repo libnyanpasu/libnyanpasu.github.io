@@ -108,39 +108,53 @@
   margin-top: auto;
   padding-top: 32px;
 }
-/* Both actions share one anatomy: label on the left, an icon chip on the right edge. */
+/* Both actions share one anatomy: label on the left, an icon chip on the right edge.
+   Keep colours here rather than in Tailwind `!` utilities, whose layered !important
+   would beat the current-platform overrides below. */
 .platform-action,
 .platform-guide {
   justify-content: space-between;
   min-height: 56px;
   gap: 12px;
   padding: 0 8px 0 20px;
+  border-radius: 28px;
   font-size: 14px;
 }
-.platform-actions .home-button > span {
+/* M3 Expressive: the pill squares off while pressed. */
+.platform-action:active,
+.platform-guide:active {
+  border-radius: 14px;
+}
+.platform-chip {
   display: grid;
+  flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-size: 20px;
   background: color-mix(in srgb, currentColor 14%, transparent);
   transition:
     border-radius 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 0.25s,
     color 0.25s;
 }
-.platform-actions .home-button > span svg {
+.platform-chip svg {
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 /* The chip squares off like the pill does while pressed; glyphs only turn in place so they stay centred. */
-.platform-actions .home-button:hover > span,
-.platform-actions .home-button:focus-visible > span {
+.platform-action:hover .platform-chip,
+.platform-action:focus-visible .platform-chip,
+.platform-guide:hover .platform-chip,
+.platform-guide:focus-visible .platform-chip {
   border-radius: 14px;
 }
-.platform-guide:hover > span svg,
-.platform-guide:focus-visible > span svg {
+.platform-guide:hover .platform-chip svg,
+.platform-guide:focus-visible .platform-chip svg {
   transform: rotate(-45deg);
+}
+.platform-action {
+  background: var(--home-secondary);
+  color: var(--home-secondary-ink) !important;
 }
 .platform-item[data-current] .platform-action {
   background: var(--home-accent);
@@ -152,7 +166,7 @@
   border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   color: var(--home-muted) !important;
 }
-.platform-guide:hover > span {
+.platform-guide:hover .platform-chip {
   background: var(--home-accent);
   color: var(--home-accent-ink);
 }

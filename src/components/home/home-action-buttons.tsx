@@ -46,21 +46,20 @@ export function PlatformActions({
 }) {
   return (
     <div className="platform-actions">
-      <Button
-        asChild
-        variant="tonal"
-        size="sm"
-        className="platform-action text-on-secondary-container!"
-      >
+      <Button asChild variant="tonal" size="sm" className="platform-action">
         <a href={downloadHref} className="no-underline">
           {downloadLabel}
-          <DownloadRounded className="size-4" aria-hidden />
+          <span className="platform-chip" aria-hidden>
+            <DownloadRounded className="size-5" />
+          </span>
         </a>
       </Button>
-      <Button asChild variant="basic" size="sm" className="text-primary!">
+      <Button asChild variant="basic" size="sm" className="platform-guide">
         <a href={guideHref} className="no-underline">
           {guideLabel}
-          <ArrowForwardRounded className="size-4" aria-hidden />
+          <span className="platform-chip" aria-hidden>
+            <ArrowForwardRounded className="size-5" />
+          </span>
         </a>
       </Button>
     </div>

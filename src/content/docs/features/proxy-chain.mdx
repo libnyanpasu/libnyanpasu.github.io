@@ -64,12 +64,12 @@ flowchart TD
 
 When you want to use multiple subscriptions or self-hosted nodes side by side, there are two common approaches:
 
-| Dimension                     | Nyanpasu Composition Profile                                                                                                                  | Mihomo `proxy-providers`                                                         |
-| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| **When merging happens**      | At build time inside Clash Nyanpasu                                                                                                           | At runtime inside the proxy core                                                 |
-| **Core compatibility**        | **Works across all supported cores** (Mihomo, Clash Rust, Meow, etc.)                                                                         | Requires core support for `proxy-providers` (primarily Mihomo and Clash Premium) |
-| **Name collisions & cleanup** | Native per-contributor **Prefix** + **Rename / Drop** collision policy, plus optional per-member **scoped transforms** before merging         | Relies on Mihomo-specific `override.additional-prefix` or `filter`               |
-| **Inspectability**            | Merged node snapshots, collision warnings, and step diffs are directly visible in **Inspect**, and member quotas show on the Composition card | Nodes live in external provider cache files outside top-level `proxies`          |
+| Dimension                     | Nyanpasu Composition Profile                                                                                                                  | Mihomo `proxy-providers`                                                |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
+| **When merging happens**      | At build time inside Clash Nyanpasu                                                                                                           | At runtime inside the proxy core                                        |
+| **Core compatibility**        | **Works across all supported cores** (Mihomo, Clash Rust, Meow, etc.)                                                                         | Requires core support for `proxy-providers` (primarily Mihomo)          |
+| **Name collisions & cleanup** | Native per-contributor **Prefix** + **Rename / Drop** collision policy, plus optional per-member **scoped transforms** before merging         | Relies on Mihomo-specific `override.additional-prefix` or `filter`      |
+| **Inspectability**            | Merged node snapshots, collision warnings, and step diffs are directly visible in **Inspect**, and member quotas show on the Composition card | Nodes live in external provider cache files outside top-level `proxies` |
 
 In a **Composition** profile, execution follows a strict layered order:
 

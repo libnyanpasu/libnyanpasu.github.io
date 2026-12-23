@@ -127,9 +127,9 @@ API 监听地址，可以将 127.0.0.1 改为 0.0.0.0 以监听所有 IP。
 
 eBPF 重定向到 TUN 是一种拦截特定网络接口上的所有网络流量并将其重定向到 TUN 接口的功能。此功能需要内核支持。
 
-支持的内核：`Mihomo` `Clash Premium`
+支持的内核：`Mihomo`
 
-[Clash 文档](https://clash.wiki/premium/ebpf.html)
+[Clash Premium 历史文档](https://clash.wiki/premium/ebpf.html)
 
 ### hosts
 
@@ -139,14 +139,11 @@ eBPF 重定向到 TUN 是一种拦截特定网络接口上的所有网络流量�
 
 ### script
 
-:::caution[仅支持 Premium 内核。]
-
-建议优先使用 Nyanpasu 的内置脚本功能。
+:::caution[该字段已失效]
+`script` 仅由 Clash Premium 支持，而该内核[已被移除](../cores-and-runtime/#clash-premium-已移除)。请改用 Nyanpasu 的[转换脚本](../../features/transform-engines/)。
 :::
 
-Clash Premium 实现了基于 Python3 的脚本功能，允许用户动态灵活地为数据包选择策略。
-
-[Clash 文档](https://clash.wiki/premium/script.html)
+[Clash Premium 历史文档](https://clash.wiki/premium/script.html)
 
 ### profile
 
@@ -168,7 +165,7 @@ Payload 作为 rule-providers 的内容。
 
 ### auto-redir
 
-[Clash 文档](https://clash.wiki/premium/ebpf.html)
+[Clash Premium 历史文档](https://clash.wiki/premium/ebpf.html)
 
 ### experimental
 

@@ -77,11 +77,11 @@ If Nyanpasu already runs as your normal user (for example, in the tray) and you 
 
 ### Choose a TUN Stack (`Settings → Clash → Ports & Network`)
 
-| TUN Stack                                                      | Characteristics                                                                                                          | Core availability                                                |
-| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| **System**                                                     | Uses the OS kernel TCP/IP stack for high throughput and low CPU overhead.                                                | Mihomo, Clash Rust, Meow, Clash Premium (check platform support) |
-| **gVisor**                                                     | User-space network stack developed by Google; strong isolation and broad compatibility across quirky OS network drivers. | Mihomo, Clash Rust, Meow, Clash Premium                          |
-| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | Handles TCP via the fast `System` stack and UDP via `gVisor`, balancing download speed with reliable UDP NAT handling.   | Mihomo (not supported on Clash Premium)                          |
+| TUN Stack                                                      | Characteristics                                                                                                          | Core availability                                 |
+| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------ |
+| **System**                                                     | Uses the OS kernel TCP/IP stack for high throughput and low CPU overhead.                                                | Mihomo, Clash Rust, Meow (check platform support) |
+| **gVisor**                                                     | User-space network stack developed by Google; strong isolation and broad compatibility across quirky OS network drivers. | Mihomo, Clash Rust, Meow                          |
+| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | Handles TCP via the fast `System` stack and UDP via `gVisor`, balancing download speed with reliable UDP NAT handling.   | Mihomo                                            |
 
 Where supported by the core, you can also configure the **TCP Congestion Controller** (or keep **Core default**) in the same section.
 

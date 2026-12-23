@@ -80,7 +80,7 @@ Instead of guessing why a key changed, inspect the exact pipeline execution grap
 
 <Aside type="caution" title="Candidate rejection and editing recovery">
 
-If a script throws an error, a Lua `filter__` expression fails, or the selected core rejects an unsupported option during stage-7 validation (such as `tun.stack: mixed` under Clash Premium), Nyanpasu rejects the candidate configuration and **keeps the last successfully applied runtime configuration running**.
+If a script throws an error, a Lua `filter__` expression fails, or the selected core rejects an unsupported option during stage-7 validation (such as an unrecognized `tun.stack` value under Mihomo), Nyanpasu rejects the candidate configuration and **keeps the last successfully applied runtime configuration running**.
 
 Snapshots in **Inspect** belong to a single pipeline build rather than file edit history, so the inspector does not roll back source files. To recover from a broken transform, move it back to **Available** in the scoped or global transform list, or fix and save its source in the editor.
 

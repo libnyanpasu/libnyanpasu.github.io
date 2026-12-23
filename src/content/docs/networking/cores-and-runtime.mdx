@@ -1,6 +1,6 @@
 ---
 title: "Cores, Control Channel, and Runtime Fields"
-description: "Compare Mihomo, Clash Rust, Meow, and Clash Premium engines, secure IPC vs. HTTP control channels, and master Nyanpasu's runtime field precedence."
+description: "Compare Mihomo, Clash Rust, and Meow engines, secure IPC vs. HTTP control channels, and master Nyanpasu's runtime field precedence."
 sidebar:
   order: 4
   label: "Cores & Runtime"
@@ -20,7 +20,18 @@ Open **Settings → Clash → Core Manager** to check versions, click **Check Up
 | **Mihomo** (formerly Clash.Meta) | `Mihomo`, `Mihomo Alpha`         | Broadest modern protocol support (VLESS Reality, Hysteria2, TUIC, WireGuard, Tailscale, AnyTLS in newer builds), full **Rules** & **Providers** views, `Mixed` TUN stack, Linux **Transparent Proxy**, and Sniffer. | Most modern subscriptions target Mihomo; enable **Expand “include-all” fields** if switching away from it.                                            |
 | **Clash Rust** (`clash-rs`)      | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture.                                                                                                                                                     | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
 | **Meow** (`meow-rs`)             | `Meow`, `Meow Alpha`             | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**.                                                                                    | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets.                             |
-| **Clash Premium**                | `Clash Premium`                  | Legacy archived Premium compatibility (`script` Python policy mode, `ebpf`).                                                                                                                                        | Upstream archived; lacks modern protocols (VLESS Reality, Hysteria2) and `Mixed` TUN stack.                                                           |
+
+### Clash Premium has been removed
+
+Clash Premium is closed source and unmaintained. It has been removed from the Clash Nyanpasu `main` branch, so Nightly builds no longer ship, download, or update it. The 2.0.x stable releases still include it as a deprecated core; do not rely on it for new setups.
+
+On a build without Clash Premium:
+
+- A stored Clash Premium selection is migrated to **Mihomo** automatically.
+- The `script` routing mode, which only worked on Clash Premium, is removed too. A stored `script` mode becomes `rule`, and its hotkey is dropped.
+- JavaScript and Lua [transforms](../../features/transform-engines/) are a separate feature and keep working.
+
+If you still use a 2.0.x release, switch to Mihomo before upgrading and check any configuration that depends on Premium-only features.
 
 <Aside type="caution" title="Pre-check safety when switching cores">
 

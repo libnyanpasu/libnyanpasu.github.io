@@ -83,6 +83,6 @@ flowchart TD
    - **Clash Field Filter** strips optional top-level YAML keys that you did not allow.
    - **Managed Guard Fields** (`IPv6`, `Unified Delay`, `TCP Concurrent`) either follow your profile (`Follow profile`) or enforce `Always on` / `Always off`.
    - **Forced Host Settings** apply Nyanpasu-managed listener ports (`mixed-port`, controller, secret), `Allow LAN`, active **TUN Mode**, and optional **Nyanpasu DNS / Hosts Takeover**.
-4. **Validation & Inspector**: The candidate YAML is pre-checked against the selected core (**Mihomo**, **Clash Rust**, **Meow**, or **Clash Premium**). If validation fails, the running configuration stays untouched, and you can inspect every step's diff and logs under **Profiles → Inspect**.
+4. **Validation & Inspector**: The candidate YAML is pre-checked against the selected core (**Mihomo**, **Clash Rust**, or **Meow**). If validation fails, the running configuration stays untouched, and you can inspect every step's diff and logs under **Profiles → Inspect**.
 
 Continue to [Profiles, Subscriptions, and Compositions](../../features/profiles-and-subscriptions/) to organize your configurations, or read [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/) for exact field precedence rules.

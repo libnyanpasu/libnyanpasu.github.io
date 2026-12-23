@@ -28,7 +28,6 @@ interface Core {
 
 const CORES: Core[] = [
   { id: "mihomo-alpha", name: "Mihomo Alpha", version: "alpha-94b13ae", image: "mihomo-96" },
-  { id: "clash", name: "Clash Premium", version: "n2023-09-05-gdcc8d87", image: "clash" },
   { id: "mihomo", name: "Mihomo", version: "v1.19.32", image: "mihomo-96" },
   { id: "clash-rs", name: "Clash Rust", version: "0.10.10", image: "clash-rs" },
   {

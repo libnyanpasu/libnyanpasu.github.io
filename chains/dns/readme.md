@@ -12,6 +12,8 @@ Before applying a custom DNS transform, check two app settings (see [Pipeline Pr
 - If **Clash Field Filter** is enabled under **Clash Settings**, make sure `dns` (and `hosts` if used) is allowed.
 - Optional fields such as `respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, and `cache-algorithm` depend on the selected core; see [Cores and configuration compatibility](/networking/cores-and-runtime/).
 
+> **DNSPod is no longer recommended:** DNSPod has [announced that its free DoH and DoT services are no longer publicly offered over IP addresses](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/) (in Chinese). The examples on this page use AliDNS (`223.5.5.5`, `223.6.6.6`) instead. If your profile still lists `1.12.12.12`, `120.53.53.53`, or other DNSPod addresses, replace them too.
+
 ## Simple
 
 Encrypted DoT/DoH resolvers with `redir-host`. A lightweight baseline that avoids plaintext DNS queries without Fake-IP side effects.
@@ -28,18 +30,18 @@ override__dns:
   use-system-hosts: false
 
   default-nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
+    - tls://223.6.6.6
 
   nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
-    - https://dns.pub/dns-query
+    - tls://223.6.6.6
+    - https://223.5.5.5/dns-query
     - https://dns.alidns.com/dns-query
 
   proxy-server-nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
+    - tls://223.6.6.6
 
   enhanced-mode: redir-host
 ```
@@ -63,7 +65,7 @@ override__dns:
   # Bootstrap plain-IP resolvers used only to resolve the DoH/DoT hostnames below.
   default-nameserver:
     - 223.5.5.5
-    - 119.29.29.29
+    - 223.6.6.6
     - 1.1.1.1
 
   # Main encrypted resolvers (evaluated through proxy rules when respect-rules is true).
@@ -74,19 +76,19 @@ override__dns:
   # Dedicated domestic resolvers for proxy server hostnames (avoids bootstrap deadlocks).
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
 
   # Dedicated domestic resolvers for DIRECT outbound traffic.
   direct-nameserver:
     - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
   direct-nameserver-follow-policy: false
 
   # Route domestic & private domains to domestic DoH, and non-CN domains to international DoH.
   nameserver-policy:
     "geosite:cn,private":
       - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
+      - https://223.5.5.5/dns-query
     "geosite:geolocation-!cn":
       - https://cloudflare-dns.com/dns-query
       - https://dns.google/dns-query
@@ -154,8 +156,8 @@ override__dns:
     - https://mozilla.cloudflare-dns.com/dns-query
 
   proxy-server-nameserver:
-    - https://1.12.12.12/dns-query
-    - https://120.53.53.53/dns-query
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
 
   fallback:
     - https://9.9.9.9/dns-query
@@ -195,17 +197,17 @@ Uncomment and mix any of the resolvers below into `nameserver`, `fallback`, `pro
 ```yaml
 # ===== Plaintext (bootstrap / default-nameserver only) =====
 # - 223.5.5.5                     # AliDNS
-# - 119.29.29.29                  # DNSPod
+# - 223.6.6.6                     # AliDNS
 # - 1.1.1.1                       # Cloudflare
 # - 8.8.8.8                       # Google
 # - 9.9.9.9                       # Quad9
 
 # ===== Domestic DoH / DoT =====
 # - https://dns.alidns.com/dns-query       # AliDNS
-# - https://doh.pub/dns-query              # DNSPod
-# - https://1.12.12.12/dns-query           # DNSPod (IP)
+# - https://223.5.5.5/dns-query            # AliDNS (IP)
+# - https://223.6.6.6/dns-query            # AliDNS (IP)
 # - tls://223.5.5.5                        # AliDNS (IP)
-# - tls://119.29.29.29                     # DNSPod (IP)
+# - tls://223.6.6.6                        # AliDNS (IP)
 
 # ===== International DoH / DoT / DoQ =====
 # - https://cloudflare-dns.com/dns-query   # Cloudflare

@@ -12,6 +12,8 @@ order: 6
 - 若在 **Clash 设置** 中开启了 **Clash 字段过滤**，请确认白名单中已勾选放行 `dns`（以及使用到的 `hosts`）。
 - `respect-rules`、`proxy-server-nameserver`、`direct-nameserver` 与 `cache-algorithm` 等扩展项依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。
 
+> **不再推荐使用 DNSPod：** DNSPod [已公告免费版 DoH、DoT 不再公开 IP 接入](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/)。本页示例已改用阿里 AliDNS（`223.5.5.5`、`223.6.6.6`）。如果你的配置里仍有 `1.12.12.12`、`120.53.53.53` 或其他 DNSPod 地址，建议一并替换。
+
 ## 简单（Simple）
 
 使用加密 DoT/DoH 解析器搭配 `redir-host` 模式，避免明文 UDP 53 抢答污染，同时不引入 Fake-IP 虚拟地址。
@@ -28,18 +30,18 @@ override__dns:
   use-system-hosts: false
 
   default-nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
+    - tls://223.6.6.6
 
   nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
-    - https://dns.pub/dns-query
+    - tls://223.6.6.6
+    - https://223.5.5.5/dns-query
     - https://dns.alidns.com/dns-query
 
   proxy-server-nameserver:
-    - tls://119.29.29.29
     - tls://223.5.5.5
+    - tls://223.6.6.6
 
   enhanced-mode: redir-host
 ```
@@ -63,7 +65,7 @@ override__dns:
   # 仅用于解析下方 DoH/DoT 服务器自身域名（必须填纯 IP）。
   default-nameserver:
     - 223.5.5.5
-    - 119.29.29.29
+    - 223.6.6.6
     - 1.1.1.1
 
   # 主加密解析器（开启 respect-rules 后遵循代理分流规则出站，防止境外域名向国内 DNS 泄露）。
@@ -74,19 +76,19 @@ override__dns:
   # 专门用于解析机场代理服务器节点域名的国内加密 DNS，避免引导死锁。
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
 
   # 命中 DIRECT 规则的流量所使用的国内加密 DNS，确保国内 CDN 解析到就近节点。
   direct-nameserver:
     - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - https://223.5.5.5/dns-query
   direct-nameserver-follow-policy: false
 
   # 按域名归属分流解析器。
   nameserver-policy:
     "geosite:cn,private":
       - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
+      - https://223.5.5.5/dns-query
     "geosite:geolocation-!cn":
       - https://cloudflare-dns.com/dns-query
       - https://dns.google/dns-query
@@ -154,8 +156,8 @@ override__dns:
     - https://mozilla.cloudflare-dns.com/dns-query
 
   proxy-server-nameserver:
-    - https://1.12.12.12/dns-query
-    - https://120.53.53.53/dns-query
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
 
   fallback:
     - https://9.9.9.9/dns-query
@@ -195,17 +197,17 @@ override__dns:
 ```yaml
 # ===== 明文 IP（仅用于引导 / default-nameserver） =====
 # - 223.5.5.5                     # 阿里 AliDNS
-# - 119.29.29.29                  # 腾讯 DNSPod
+# - 223.6.6.6                     # 阿里 AliDNS
 # - 1.1.1.1                       # Cloudflare
 # - 8.8.8.8                       # Google
 # - 9.9.9.9                       # Quad9
 
 # ===== 国内 DoH / DoT =====
 # - https://dns.alidns.com/dns-query       # AliDNS
-# - https://doh.pub/dns-query              # DNSPod
-# - https://1.12.12.12/dns-query           # DNSPod (纯 IP)
+# - https://223.5.5.5/dns-query            # AliDNS (纯 IP)
+# - https://223.6.6.6/dns-query            # AliDNS (纯 IP)
 # - tls://223.5.5.5                        # AliDNS (纯 IP)
-# - tls://119.29.29.29                     # DNSPod (纯 IP)
+# - tls://223.6.6.6                        # AliDNS (纯 IP)
 
 # ===== 国际 DoH / DoT / DoQ =====
 # - https://cloudflare-dns.com/dns-query   # Cloudflare

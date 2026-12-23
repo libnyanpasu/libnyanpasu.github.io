@@ -26,9 +26,7 @@ function decodeAttribute(value: string): string {
 
 const source = await Astro.slots.render("default");
 const panels = Array.from(
-  source.matchAll(
-    /<starlight-tab-item\b([^>]*)>([\s\S]*?)<\/starlight-tab-item>/gi,
-  ),
+  source.matchAll(/<starlight-tab-item\b([^>]*)>([\s\S]*?)<\/starlight-tab-item>/gi),
 ).map((match, index) => {
   const attrs = match[1] ?? "";
   const label = decodeAttribute(
@@ -48,18 +46,16 @@ const panelsHtml = panels
   .join("");
 ---
 
-{
-  panels.length > 0 ? (
-    <div data-slot="nyanpasu-tabs" data-sync-key={syncKey}>
-      <TabsBar
-        client:load
-        labels={panels.map((panel) => panel.label)}
-        instanceIndex={instanceIndex}
-        syncKey={syncKey}
-      />
-      <div data-slot="nyanpasu-tabs-panels" set:html={panelsHtml} />
-    </div>
-  ) : (
-    <Fragment set:html={source} />
-  )
-}
+{panels.length > 0 ? (
+  <div data-slot="nyanpasu-tabs" data-sync-key={syncKey}>
+    <TabsBar
+      client:load
+      labels={panels.map((panel) => panel.label)}
+      instanceIndex={instanceIndex}
+      syncKey={syncKey}
+    />
+    <div data-slot="nyanpasu-tabs-panels" set:html={panelsHtml} />
+  </div>
+) : (
+  <Fragment set:html={source} />
+)}

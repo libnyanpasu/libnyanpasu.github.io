@@ -32,10 +32,7 @@ function toItem(entry: SidebarLinkEntry): SidebarNavItem {
   };
 }
 
-function collectSubgroups(
-  entry: SidebarGroupEntry,
-  entries: SidebarNavEntry[],
-) {
+function collectSubgroups(entry: SidebarGroupEntry, entries: SidebarNavEntry[]) {
   for (const child of entry.entries) {
     if (child.type !== "group") continue;
     const items = child.entries.filter(isLinkEntry).map(toItem);
@@ -62,15 +59,12 @@ for (const entry of sidebar) {
 
 // The Transform Examples section renders its own focused sidebar: only the
 // examples group, without the rest of the documentation tree.
-const normalizeHref = (href: string) =>
-  href.replace(/^\/zh-cn(?=\/|$)/, "").replace(/\/+$/, "");
+const normalizeHref = (href: string) => href.replace(/^\/zh-cn(?=\/|$)/, "").replace(/\/+$/, "");
 
 const transformEntries = globalEntries.filter(
   (entry): entry is Extract<SidebarNavEntry, { type: "group" }> =>
     entry.type === "group" &&
-    entry.items.some((item) =>
-      normalizeHref(item.href).startsWith("/transform-examples/"),
-    ),
+    entry.items.some((item) => normalizeHref(item.href).startsWith("/transform-examples/")),
 );
 
 // The Docs tab must not list the transform examples; each top tab owns its own scope.

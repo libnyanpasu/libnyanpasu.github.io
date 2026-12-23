@@ -5,10 +5,8 @@ import TocScroll from "./toc-scroll";
 const { toc } = Astro.locals.starlightRoute;
 ---
 
-{
-  toc && (
-    <TocScroll client:load>
-      <DefaultToc />
-    </TocScroll>
-  )
-}
+{toc && (
+  <TocScroll client:load>
+    <DefaultToc />
+  </TocScroll>
+)}

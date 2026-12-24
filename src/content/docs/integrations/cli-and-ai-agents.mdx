@@ -20,8 +20,9 @@ Clash Nyanpasu 2.0 ships with **`nyanpasu-cli`** and native **AI Agent Skills** 
 1. Open **Settings → Nyanpasu → Integrations**.
 2. Turn **On** **Allow command-line connections (`允许命令行连接`)**. Only processes running under your current OS user account can connect to this local socket; AI agents also rely on it.
 3. Verify `nyanpasu-cli` is on your `PATH`:
-   - **Linux DEB/RPM packages & Windows Installer**: Placed on `PATH` automatically (when the PATH option is selected on Windows).
-   - **macOS & Linux AppImage**: Click **Install** under **Command-line tool** in **Integrations** (or run `/path/to/nyanpasu-cli install --check` to inspect callable status without modifying `PATH`).
+   - **Windows** — If the installer skipped this step or you use the portable app, click **Add to PATH** under **Command-line tool**. This adds the app folder to your user `PATH`. **Remove from PATH** removes it for your account. An entry on the system `PATH` stays in place. Reopen your terminal after a change. For the PowerShell command, expand **Set up PATH manually**.
+   - **Linux DEB/RPM** — The package places the tool on `PATH`.
+   - **macOS & Linux AppImage**: Click **Install** under **Command-line tool** in **Integrations** (or run `/path/to/nyanpasu-cli install --check` to inspect callable status without modifying `PATH`). If the terminal still cannot find the tool, expand **Set up PATH manually** for the shell commands.
 4. Test the connection and generate optional shell completions:
 
    ```bash

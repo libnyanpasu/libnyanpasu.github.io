@@ -20,8 +20,9 @@ Clash Nyanpasu 2.0 在 **设置 → Nyanpasu → 集成** 中原生提供了命�
 1. 打开 **设置 → Nyanpasu → 集成**。
 2. 打开 **允许命令行连接** 开关（开启后仅当前登录的操作系统用户进程可接入，AI 智能体同样依赖此通道）。
 3. 确认 `nyanpasu-cli` 已加入终端 `PATH`：
-   - **Linux DEB/RPM 包与勾选了 PATH 的 Windows 安装包**：默认已自动就绪。
-   - **macOS 与 Linux AppImage**：在 **集成 → 命令行工具** 卡片中点击 **安装**（也可通过完整路径运行 `nyanpasu-cli install --check` 无副作用检查是否可直接按名称调用）。
+   - **Windows** — 如果安装时没有勾选加入 PATH，或正在使用便携版，请在 **命令行工具** 下点击 **加入 PATH**，将应用目录加入当前用户的 `PATH`。点击 **移出 PATH** 只会移除当前用户的条目，系统 `PATH` 保持不变。更改后请重新打开终端。如需 PowerShell 命令，展开 **手动配置 PATH**。
+   - **Linux DEB/RPM 包** — 安装时自动加入 `PATH`。
+   - **macOS 与 Linux AppImage**：在 **集成 → 命令行工具** 卡片中点击 **安装**（也可通过完整路径运行 `nyanpasu-cli install --check` 无副作用检查是否可直接按名称调用）。若终端仍找不到该工具，展开 **手动配置 PATH** 查看命令。
 4. 在终端测试连接，并按需生成 Shell 自动补全脚本：
 
    ```bash

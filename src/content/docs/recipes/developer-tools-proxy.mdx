@@ -153,7 +153,7 @@ In classic WSL2 NAT mode, `127.0.0.1` inside Linux refers to the VM itself, so W
 
 1. In Clash Nyanpasu, open **Settings → Clash → Ports & Network**:
    - Set **Mixed Port** to **Fixed** (`7890`).
-   - Turn **On** **Allow LAN (`允许局域网连接`)** (you can click **LAN Addresses** to verify bound interfaces).
+   - Turn **On** **Allow LAN (`允许局域网连接`)** (click the left side of that row to open **LAN Addresses** and verify bound interfaces).
 2. Allow inbound traffic through **Windows Defender Firewall** for the `vEthernet (WSL)` interface (or allow the active core binary / port `7890` on Private/Public profiles so Windows does not silently drop packets from WSL2).
 3. Inside WSL2 `~/.bashrc` or `~/.zshrc`, resolve the Windows host IP dynamically:
 

@@ -64,6 +64,12 @@ Windows maintains separate proxy registry entries per dial-up/VPN adapter alongs
 - **Empty nodes or `HTTP 403` on subscription sync**: Open the profile's detail panel in **Profiles**, edit **User-Agent (`UA`)** to `clash-meta`, and if the subscription host itself is blocked directly, toggle **Update profile via Clash proxy** (once you have any working bootstrap node) or check **Sync History** for the exact HTTP status code.
 - **Candidate config refused on save/switch**: Open **Profiles → Inspect** (or click **View this configuration** on the candidate notice). Check which step failed or whether **Clash Field Filter** (`Settings → Clash → Runtime Config`) stripped a required top-level key, and verify your selected engine supports the proxy types in your file ([Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/)).
 
+## An activity looks out of date or a system reminder is missing
+
+Reopen **Activity** to refresh the list. If the app lost its connection, wait for it to reconnect before retrying an action. After a download failure, **Retry** downloads the package again. Install it separately when ready. After a core crash, open the logs for the reported time before restarting.
+
+If you see the incident in Activity but received no banner, check whether the main window was visible, whether the app stayed running and whether system notifications are allowed. A quick recovery or a problem you already read can cancel a pending reminder.
+
 ## 7. Startup failure recovery and exporting clean diagnostics
 
 If Clash Nyanpasu cannot start (for example, WebView2 Runtime is missing on Windows, a relocated external drive in `storage-location.yaml` is unplugged, or a database migration fails) or crashes unexpectedly, it opens a **native software-rendered Slint recovery window** that needs no WebView:

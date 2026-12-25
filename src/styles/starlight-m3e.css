@@ -659,20 +659,86 @@ mobile-starlight-toc nav,
 }
 
 /*
- * Mermaid diagrams (src/lib/mermaid-m3e.ts draws the SVG from these tokens): a tonal card
- * in place of the integration's grey wash and shimmer, which are not theme-aware.
+ * Mermaid diagrams (src/lib/mermaid-m3e.ts holds the layout options): a tonal card in place
+ * of the integration's grey wash and shimmer, which are not theme-aware. The `--mermaid-*`
+ * variables are Mermaid's host-page theming API and colour the SVG. `:root` outranks the
+ * stylesheet the integration injects at runtime, whatever the load order.
  */
-.sl-markdown-content pre.mermaid,
-.sl-markdown-content pre.mermaid:not([data-processed]),
-.sl-markdown-content pre.mermaid[data-processed] {
+:root .sl-markdown-content pre.mermaid,
+:root .sl-markdown-content pre.mermaid:not([data-processed]),
+:root .sl-markdown-content pre.mermaid[data-processed] {
   padding: 1.5rem 1rem;
   color: var(--color-on-surface);
   background: var(--m3e-card-bg);
   border: 0;
   border-radius: var(--radius-extra-large);
+
+  --mermaid-fontFamily: var(--font-sans);
+  --mermaid-mainBkg: var(--color-surface-container-high);
+  --mermaid-nodeBorder: var(--color-outline);
+  --mermaid-nodeTextColor: var(--color-on-surface);
+  --mermaid-lineColor: var(--color-outline);
+  --mermaid-arrowheadColor: var(--color-outline);
+  --mermaid-strokeWidth: 2px;
+  --mermaid-clusterBkg: var(--m3e-diagram-band);
+  --mermaid-titleColor: var(--color-on-surface-variant);
+  --mermaid-edgeLabelBackground: var(--color-secondary-container);
+  --mermaid-flowchartEdgeLabelColor: var(--color-on-secondary-container);
 }
 
-.sl-markdown-content pre.mermaid:not([data-processed]) {
+:root .sl-markdown-content pre.mermaid:not([data-processed]) {
   background: var(--m3e-well-bg);
   animation: none;
+}
+
+/* Nodes: tonal and rounded with no outline, like an idle step of the inspect graph. */
+.sl-markdown-content pre.mermaid .node > :not(text, polygon, [fill="none"]) {
+  stroke: none;
+}
+
+.sl-markdown-content pre.mermaid .node > rect:not([rx]) {
+  rx: var(--radius-medium);
+}
+
+.sl-markdown-content pre.mermaid .node text {
+  font-weight: 500;
+}
+
+/*
+ * Decisions: the primary container. A round-joined stroke rounds the corners, and the scale
+ * takes back the space it adds so the arrowheads still touch the edge.
+ */
+.sl-markdown-content pre.mermaid .node > polygon {
+  fill: var(--color-primary-container);
+  stroke: var(--color-primary-container);
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  transform: scale(0.93);
+}
+
+.sl-markdown-content pre.mermaid .node > polygon ~ text {
+  fill: var(--color-on-primary-container);
+}
+
+/* Edge labels: a pill in the secondary container. */
+.sl-markdown-content pre.mermaid .edgeLabel > rect {
+  stroke: none;
+  rx: 13px;
+}
+
+.sl-markdown-content pre.mermaid .edgeLabel text {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Subgraphs: a stage band. */
+.sl-markdown-content pre.mermaid .cluster > rect {
+  stroke: none;
+  rx: var(--radius-large-increased);
+}
+
+.sl-markdown-content pre.mermaid .cluster-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }

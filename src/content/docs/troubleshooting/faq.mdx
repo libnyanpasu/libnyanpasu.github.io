@@ -117,7 +117,7 @@ Some providers select the response based on the request's User-Agent. By default
 
 ### What are the application and core directories?
 
-The application/core directory contains bundled resources and core files. Open it from the tray menu or **Settings**. The app also provides system-service installation and management under **Settings → System Service**; follow that flow instead of manually installing service binaries. Most users do not need to edit files in the application directory.
+The installation directory contains bundled programs and resources. **Open core directory** in the tray or settings opens `core-bin` in the app data directory. Core Manager checks managed copies here before using a bundled version. To repair a damaged copy, reinstall it through Core Manager. Files placed directly in the data directory are ignored. Manage the service under **Settings → System Service**.
 
 ## Using the app
 

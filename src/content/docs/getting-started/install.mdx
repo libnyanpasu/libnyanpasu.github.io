@@ -346,7 +346,7 @@ If <code>update-desktop-database</code> is unavailable, install your distributio
 
 The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive (or run `scoop update` for a Scoop install), update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
 
-Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime/).
+Supported proxy cores can be checked and updated separately through core management. An app update can pause until the selected core is compatible with both versions. On AUR, check the recipe's dependencies too. See [Core selection and compatibility](../../networking/cores-and-runtime/).
 
 :::
 

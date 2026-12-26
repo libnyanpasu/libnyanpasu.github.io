@@ -29,7 +29,9 @@ Open **Settings → Clash → Core Manager** to see the installed versions and c
 
 Stable downloads use checksums from the signed catalog. An Alpha checksum retrieved from the upstream release only confirms that download. Alpha builds require separate approval for the app version. If none is listed as compatible, use an approved stable build.
 
-When an app update pauses, install a core compatible with both app versions, then check the app update again and confirm installation. If no common version is available, keep your current app. Service mode requires a compatible v3 service and its own verified copy. A core migrated from the app bundle does not automatically gain service access.
+When an app update pauses because of a core, open **Core Manager** from the activity center. Switch to or install a core compatible with both app versions. The app rechecks the pending update locally, even when offline. Return to the update page to confirm installation. The app will not downgrade a stable core. If no compatible version is available, keep your current app.
+
+Service mode requires a compatible v3 service and its own verified copy. A core migrated from the app bundle does not automatically gain service access.
 
 To use an existing local core with the service, start the updated service, open **Core Manager**, check for updates and expand the core. With service mode off, choose **Install and register with the service** for a variant with a signed checksum. This downloads the offered version and asks the service to verify it independently. Enable service mode after registration succeeds.
 

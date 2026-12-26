@@ -13,13 +13,27 @@ Clash Nyanpasu 2.0 is a true multi-core manager. Because each proxy engine imple
 
 ## 1. Compare built-in proxy cores
 
-Open **Settings → Clash → Core Manager** to check versions, click **Check Updates** (or **Click to update** / **Reinstall core**), and switch between Stable and rolling Alpha tracks:
+Open **Settings → Clash → Core Manager** to see the installed versions and choose a core. Stable and Alpha have separate selections. Availability depends on your platform and the builds verified for this app.
 
 | Core series                      | Release tracks                   | Key strengths & Nyanpasu view support                                                                                                                                                                               | Things to watch                                                                                                                                       |
 | :------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Mihomo** (formerly Clash.Meta) | `Mihomo`, `Mihomo Alpha`         | Broadest modern protocol support (VLESS Reality, Hysteria2, TUIC, WireGuard, Tailscale, AnyTLS in newer builds), full **Rules** & **Providers** views, `Mixed` TUN stack, Linux **Transparent Proxy**, and Sniffer. | Most modern subscriptions target Mihomo; enable **Expand “include-all” fields** if switching away from it.                                            |
 | **Clash Rust** (`clash-rs`)      | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture.                                                                                                                                                     | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
 | **Meow** (`meow-rs`)             | `Meow`, `Meow Alpha`             | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**.                                                                                    | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets.                             |
+
+### Choose a build and repair a core
+
+1. In the desktop app, use **Check Updates** to refresh the signed catalog. Opening Core Manager reads local data and the last verified catalog. In the Web UI, use the desktop app on the host to manage downloads.
+2. Expand a core to compare variants. Leave the base build selected unless you know your CPU and system libraries meet a variant's requirements. Each device remembers its own choice. Saving a choice affects the next download. Reinstall to change variants at the same version.
+3. Download the missing core or reinstall a damaged copy. If your selected core is missing, you can also switch to Mihomo. This changes your saved selection. Review your profile for features specific to your previous core.
+
+Stable downloads use checksums from the signed catalog. An Alpha checksum retrieved from the upstream release only confirms that download. Alpha builds require separate approval for the app version. If none is listed as compatible, use an approved stable build.
+
+When an app update pauses because of a core, open **Core Manager** from the activity center. Switch to or install a core compatible with both app versions. The app rechecks the pending update locally, even when offline. Return to the update page to confirm installation. The app will not downgrade a stable core. If no compatible version is available, keep your current app.
+
+Service mode requires a compatible v3 service and its own verified copy. A core migrated from the app bundle does not automatically gain service access.
+
+To use an existing local core with the service, start the updated service, open **Core Manager**, check for updates and expand the core. With service mode off, choose **Install and register with the service** for a variant with a signed checksum. This downloads the offered version and asks the service to verify it independently. Enable service mode after registration succeeds.
 
 ### Clash Premium has been removed
 

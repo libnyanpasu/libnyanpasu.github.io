@@ -345,7 +345,7 @@ EOF
 
 标准 Windows 安装包、macOS 安装包和 AppImage 支持应用内的**应用更新**。Windows 便携版和 Linux DEB/RPM/AUR 包不使用该更新器：请手动下载较新的便携包（Scoop 安装用 `scoop update`），通过官方仓库配合 <code>apt</code> / <code>dnf</code> 更新 DEB/RPM 包，或使用 AUR 助手更新 Arch 包。
 
-受支持的代理内核可在内核管理功能中单独检查和更新。内核更新独立于桌面应用更新；具体可用性取决于所选内核，AUR 包还取决于配方声明的依赖。详见[内核选择与兼容性](../../networking/cores-and-runtime/)。
+受支持的代理内核可在内核管理功能中单独检查和更新。如果所选内核无法同时兼容新旧版本，应用更新会暂停。使用 AUR 包时还需检查配方声明的依赖。详见[内核选择与兼容性](../../networking/cores-and-runtime/)。
 
 :::
 

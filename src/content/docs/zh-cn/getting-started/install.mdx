@@ -250,6 +250,14 @@ TUN 取决于所选内核，并需要相应的网络权限。请通过**系统�
 
 应用内置的登录启动选项位于**设置 → 系统 → 启动设置 → 随系统启动**。如果手动创建桌面启动项，请将 AppImage 保存在固定的绝对路径，并将 <code>VERSION</code> 替换为实际文件名。应用菜单启动器应放在 <code>applications</code> 目录；登录自启动则使用独立的 <code>autostart</code> 目录。<code>Autostart=true</code> 不是标准的桌面条目键，<code>update-desktop-database</code> 也只刷新应用程序目录。请在应用内设置和手动自启动项中选择一种，以免应用重复启动。
 
+:::note[Linux 自启动路径与 `Exec=` 引号转义]
+
+在 Linux 上，内置设置会写入 `$XDG_CONFIG_HOME/autostart/<可执行文件名>.desktop`（当 `XDG_CONFIG_HOME` 未设置、为空或为相对路径时，回退到 `$HOME/.config/autostart/`），并按 Desktop Entry 规范对 `Exec=` 中的可执行文件路径加引号和转义，避免带空格的路径（例如 `/usr/bin/Clash Nyanpasu` 或位于含空格目录中的 AppImage）启动失败。
+
+如果你在旧版本中开启过**随系统启动**，且因 `Exec=` 缺少引号导致开机启动失败（例如 `Exec=/usr/bin/Clash Nyanpasu`），请在应用内关闭再重新开启**随系统启动**以重写该文件，或手动给 `Exec=` 路径加上双引号。
+
+:::
+
 <Tabs>
   <TabItem label="用户目录">
 

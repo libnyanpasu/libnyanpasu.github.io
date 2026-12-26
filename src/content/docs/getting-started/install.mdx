@@ -251,6 +251,14 @@ If you encounter another AppImage issue, include your Linux distribution, archit
 
 The built-in login setting is under **Settings → System → Startup Settings → Start on system startup**. If you create a desktop entry manually, keep the AppImage at a fixed absolute path and replace <code>VERSION</code> with its actual filename. A launcher belongs in an <code>applications</code> directory; automatic login uses a separate <code>autostart</code> directory. <code>Autostart=true</code> is not a standard desktop-entry key, and <code>update-desktop-database</code> refreshes the applications directory only. Use either the built-in setting or the manual autostart entry to avoid launching the app twice.
 
+:::note[Linux autostart path and quoted `Exec=`]
+
+On Linux, the built-in setting writes `$XDG_CONFIG_HOME/autostart/<executable-name>.desktop` (falling back to `$HOME/.config/autostart/` when `XDG_CONFIG_HOME` is unset, empty, or relative) and quotes/escapes the executable path in `Exec=` according to the Desktop Entry specification so paths with spaces (such as `/usr/bin/Clash Nyanpasu` or an AppImage inside a directory with spaces) launch properly.
+
+If you enabled **Start on system startup** on an earlier version and login launch fails because `Exec=` lacks quotes (for example, `Exec=/usr/bin/Clash Nyanpasu`), toggle **Start on system startup** off and back on to rewrite the file, or wrap the `Exec=` path in double quotes manually.
+
+:::
+
 <Tabs>
   <TabItem label="User directories">
 

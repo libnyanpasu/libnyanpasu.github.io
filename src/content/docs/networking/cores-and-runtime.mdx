@@ -29,6 +29,14 @@ Alpha builds with an upstream checksum run locally only. Turn off service mode b
 | **Clash Rust** (`clash-rs`)      | `Clash Rust`, `Clash Rust Alpha` | Memory-safe Rust implementation with clean modern architecture.                                                                                                                                                     | **Connections**, **Rules**, or **Providers** pages and certain Meta-specific YAML extensions may differ or appear empty depending on core API parity. |
 | **Meow** (`meow-rs`)             | `Meow`, `Meow Alpha`             | Rust engine integrated with Nyanpasu's **Meow Traffic Ledger**, structured **Event Logbook**, and `meow-cli` **AI Agent Skill**.                                                                                    | `Rules` and `Providers` pages may appear empty; `Current group only` connection drop does not close nested-group sockets.                             |
 
+### Repair a core and unblock app updates
+
+- **Catalog and Web UI**: Opening **Core Manager** reads local state and the last verified catalog; click **Check Updates** in the desktop app to refresh it. In the Web UI, manage core downloads in the desktop app on the host.
+- **Variant choice**: Stable and Alpha keep separate selections, and each device remembers its own variant choice. Leave the base build selected unless you know your CPU and system libraries meet a variant's requirements.
+- **Missing or damaged core**: Download a missing core or reinstall a damaged copy. If your selected core is missing, you can also switch to Mihomo (which changes your saved selection—review your profile for features specific to your previous core).
+- **Paused app updates**: When an app update pauses because of a core, open **Core Manager** from **Activity** and switch to or install a core compatible with both app versions. The app rechecks the pending update locally, even offline, then lets you confirm installation on the update page. The app does not downgrade a stable core; if no compatible version exists, keep your current app.
+- **Service mode copies**: Service mode requires a compatible v3 service and its own verified copy. The service can verify bundled stable cores from the protected installation directory. If the service lacks a core you downloaded locally, switch to an available bundled core, enable service mode, and reinstall the build with a signed checksum.
+
 ### Clash Premium has been removed
 
 Clash Premium is closed source and unmaintained. It has been removed from the Clash Nyanpasu `main` branch, so Nightly builds no longer ship, download, or update it. The 2.0.x stable releases still include it as a deprecated core; do not rely on it for new setups.

@@ -32,7 +32,7 @@ The **Dashboard** is a responsive drag-and-drop widget grid tailored to your dai
    - **Quick controls**: **Proxy status** (System Proxy / TUN toggles with vertical or horizontal button layout), **Routing mode** (`Focus card` or `Elastic tiles`), and **Core status** (shows Local vs. Service host, control channel, uptime, one-click restart, and **contextual abnormal-state recovery actions** that classify crash exits, service fallback, or channel errors and link straight to **Core Logs**, **Service Logs**, **Control Channel**, or **Update / Start Service**).
    - **Subscriptions & resources**: **Service status & quota** (shows the remaining quota as a **Water level**, **Wavy progress bar**, or **Water tank**, chosen under **Display style** in its gear menu, with expiry/quota warning thresholds; each card can target a specific subscription in its gear menu, so you can place **multiple quota widgets side by side** to monitor primary and backup providers at once), **Profile updates** schedule & run history, and **Proxy and rule providers**.
    - **Network info**: Public IPv4/IPv6 readout via STUN or opt-in lookup providers.
-3. Drag cards to reorder, pull edges to resize across grid columns, click a card's gear icon to customize time windows or privacy options (such as **Hide names** / **Hide targets** / **Hide addresses** for clean screenshots), then click **Save**.
+3. Drag cards to reorder, pull edges to resize across grid columns, click a card's gear icon to customize time windows or privacy options (such as **Hide names** / **Hide targets** / **Hide addresses** for clean screenshots), then click **Done**. Changes are kept as you make them, and removing a widget can be undone from the notice that appears. When the grid is full, enlarge the window or remove a widget before adding another.
 
 </Steps>
 
@@ -43,7 +43,8 @@ Open **Connections** to inspect sockets passing through the running core:
 - **Scope Tabs**: Switch between **Active** (live open sockets), **Closed** (historical completed connections stored by traffic history), and **All**.
 - **Outbound Sidebar & Search**: Filter connections by outbound proxy in the left rail, or type in the search bar to match process name, network type (`TCP`/`UDP`), destination host/IP, or proxy chain.
 - **Table vs. Card Views**: Customize visible columns in table view (host, chains, download/upload bytes, live speed, rule, process path, inbound port, source IP, destination IP, duration) while windows narrower than 900 px show cards. There, the **Filter and sort** button opens a bottom drawer with the status, outbound, and sort choices.
-- **Jump to Rules & Close Sockets**: Open any connection's action menu to **View Details**, **Locate Rule** (jumps directly to the exact line in **Rules** that matched it), **View Rule Usage** in **Traffic**, or **Close Connection** (use the toolbar button to **Close All Connections**).
+- **Jump to Rules & Close Sockets**: Open any connection's action menu to **View Details**, **Locate Rule** (jumps directly to the exact line in **Rules** that matched it), **View Rule Usage** in **Traffic**, or **Close Connection**.
+- **Close several at once**: The toolbar button closes the connections currently listed, after asking. With a search or filter active it closes only the matches; choose **Close all instead** in the dialog to close every connection.
 
 <Aside type="tip" title="Missing process names in Connections?">
 

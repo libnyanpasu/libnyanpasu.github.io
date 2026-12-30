@@ -57,7 +57,7 @@ A delay test only measures how fast a tiny HTTP `204` response returns. Congesti
 
 A classic Clash surprise: you switch from a US node to a Japan node, refresh your browser, and the website still sees your US IP! Why? Modern browsers, apps, and HTTP/2 or QUIC pools reuse **existing persistent TCP/UDP connections** that remain bound to the old outbound node until closed.
 
-Instead of manually clicking **Close All Connections** every time, configure automatic connection dropping under **Settings → Clash → Core Settings**:
+Instead of manually closing all connections every time, configure automatic connection dropping under **Settings → Clash → Core Settings**:
 
 1. **Close active connections on proxy switch**:
    - **Off**: Existing connections continue through their original node; only newly opened sockets use the new node.

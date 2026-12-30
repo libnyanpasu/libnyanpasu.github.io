@@ -16,10 +16,11 @@ In Clash Nyanpasu 2.0, **Profiles** separates configuration inputs (**Single** f
 <Tabs>
 <TabItem label="Remote subscription">
 
-Use **Remote** when your service provider supplies an HTTP(S) subscription URL.
+Use **Remote** when your service provider supplies an HTTP(S) subscription URL. The add button on **Profiles** opens a menu of sources; **Remote** opens **Import from URL**.
 
 - **Smart URL Probing**: When you paste a link into **Import from URL** or the top quick-import bar, Nyanpasu downloads and analyzes it automatically—detecting whether it is a full Clash profile, a YAML Merge overlay, or a script, and reading server-reported quota, title, and suggested update interval.
 - **One-off vs. Managed Import**: Leave **Update from link** on to keep the URL for scheduled updates, or turn it off to keep only this download as a local profile. In the dialog you can also change the link without starting over, retry a failed download via the system proxy, and change the detected type; further links wait their turn.
+- **Advanced options**: Expand this row to set the User-Agent, update interval, or download proxy before the first download. They are saved on the profile.
 - **Update Interval**: Leaving the interval blank uses the server-suggested interval when provided, or Nyanpasu's `120`-minute default.
 
 </TabItem>
@@ -100,6 +101,7 @@ When you manage many subscriptions and scripts, group them into folders:
 
 Open any remote profile card's detail view to fine-tune how updates are fetched and diagnose failures:
 
+- **Subscription URL**: Click the link to replace it, then **Download and save**. Nyanpasu downloads the new link before saving it, so if the download fails, the old link and its content stay in place.
 - **User-Agent (`UA`)**: Defaults to `clash-nyanpasu/v<version>`. If a provider returns an empty node list or `HTTP 403`, set User-Agent to `clash-meta` or the client identifier recommended by your provider.
 - **Proxy-assisted updates**:
   - **Update profile via system proxy**: Routes the subscription HTTP request through the OS system proxy currently configured on your machine.
@@ -116,6 +118,7 @@ Clicking **Edit** on a profile or transform opens an independent **Monaco Editor
   - `Ctrl/Cmd + S` (**Apply**): Saves the file and immediately triggers a runtime rebuild and live reload when active.
   - `Ctrl/Cmd + Shift + S` (**Save**): Writes changes to disk without triggering an immediate rebuild—helpful when editing multiple interdependent transforms in sequence.
   - `Shift + Alt + F` (`Ctrl + Shift + I` on Linux): Formats the document; `Alt/Opt + Z` toggles word wrap; `F1` opens the Monaco Command Palette; `Ctrl/Cmd + W` closes the editor window.
+- **Unsaved changes**: Closing an editor with unsaved changes asks whether to save them, however you close the window. If a save fails, the reason stays above the footer until you fix or dismiss it.
 - **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain/) so scheduled refreshes never wipe out your edits.
 - **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.
 
@@ -124,5 +127,5 @@ Clicking **Edit** on a profile or transform opens an independent **Monaco Editor
 For JavaScript and Lua transform profiles, choose **Manage Script Storage** from the card's action menu (or the transform detail page header) to configure persistent JSON parameters without modifying the script file itself:
 
 - **Switch between Script Scope and Profile Scope**: Store defaults shared across every profile under **Script Scope**, or pick a **Target Profile** under **Profile Scope** to tailor values for one specific subscription or composition.
-- **Live quota meters**: Track per-script **Keys** (`256` max), **Script Size** (`1 MiB` max), and **Global Script Storage** (`16 MiB` max) while adding, editing, deleting, or clearing JSON entries (`64 KiB` max per entry).
+- **Quota usage**: Track per-script **Keys** (`256` max), **Script Size** (`1 MiB` max), and **Global Script Storage** (`16 MiB` max) while adding, editing, deleting, or clearing JSON entries (`64 KiB` max per entry).
 - **Automatic rebuilds & access control**: Saving or clearing entries immediately triggers runtime reconciliation if an active configuration uses that script. In remote browser sessions, viewing entries requires `Profile` read access and editing or clearing requires `Profile` write access (see [Scoped Script Storage](../transform-engines/#scoped-script-storage)).

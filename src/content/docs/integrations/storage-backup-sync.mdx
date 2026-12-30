@@ -83,11 +83,14 @@ Once sync is on, the status card at the top shows what sync is doing, when it la
 - **Vault subdirectory & AWS credential isolation**:
   - Every provider stores its vault inside a dedicated `nyanpasu-sync/` subdirectory beneath the root path you select, so pointing Sync at an existing OneDrive, iCloud, Syncthing, or WebDAV folder never lists, touches, or deletes your other files.
   - S3 connections explicitly disable ambient AWS config loading (`disable_config_load`), authenticating strictly with the key entered in Settings rather than host `AWS_*` variables or `~/.aws/credentials`.
+- **Sync boundaries & active-configuration protection**:
+  - **64 MiB object size limit**: Individual synced files larger than **64 MiB** are held back as blocked items rather than exhausting memory or stalling other items in the cycle.
+  - **Active profile, composition & external-binding safety**: Remote deletions never silently remove this device's active profile or a member of its active composition (raising a conflict that waits for your confirmation instead). Synced updates to profiles in the active closure are validated against the core before replacing the working file on disk. Externally bound profiles preserve their local link or file when remote content changes, and remote profile deletion cleans up only the managed entry inside `profiles/` without touching your external file.
 
 ### Snapshots and conflict resolution
 
 - **Conflicts**: With the **Ask me** policy, an item that changed both on this device and in the vault waits for your choice, and the status card shows **Resolve conflicts**. The conflicts page lists each item with this device's value and the vault's. Pick a side for each, or use **Use this device for all** or **Use the vault for all**, then click **Apply**; all the choices take effect in one sync.
-- **Snapshots**: Before sync replaces a local item, Nyanpasu keeps a snapshot of it on this device. Click **Restore** on a snapshot to put those items back; the next sync sends them to your other devices.
+- **Snapshots**: Before sync replaces a local item, Nyanpasu keeps a snapshot of it on this device. Nyanpasu retains at least the **latest 20 sync snapshots** and every snapshot from the **last 30 days**, pruning older ones only after both limits are exceeded. Click **Restore** on a snapshot to apply those portable settings and profiles back through the live configuration owners while preserving device-local fields and bindings; the next sync sends them to your other devices.
 
 <Aside type="caution" title="Unencrypted remote vault notice">
 

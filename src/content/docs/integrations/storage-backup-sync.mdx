@@ -120,6 +120,14 @@ Before Nyanpasu publishes a merge to the vault, the local components responsible
 
 Before replacing local items, Nyanpasu saves a **snapshot** on this device. It keeps the newest **20 snapshots** and all snapshots from the last **30 days**. Click **Restore** to recover portable settings and profiles while preserving device-specific fields and bindings. The next sync pushes the restored changes to the vault.
 
+Only V3 sync snapshots appear in the list. You cannot restore older sync snapshots (V1 or V2).
+
+A V3 snapshot can restore a deleted link automatically when this installation verifies its origin. Nyanpasu reads the current external file and rebuilds the mirror or symlink. A snapshot from another installation can restore the entry but cannot grant access to a local path.
+
+Existing local links and their file locations take priority. A subscription restored to a new location or with a different URL needs a refresh before use. Check the active profile after recovery, especially if your previous selection was removed.
+
+New syncs exclude linked paths and contents. Your storage provider may still retain earlier copies. Review its version history separately if you previously synced a linked file.
+
 ### Storage and credential safeguards
 
 - Each provider uses a dedicated `nyanpasu-sync/` subdirectory under the selected root. Sync leaves files outside that subdirectory alone.

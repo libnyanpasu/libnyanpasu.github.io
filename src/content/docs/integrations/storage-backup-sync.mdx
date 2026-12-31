@@ -65,6 +65,14 @@ Before making risky batch edits or upgrading releases, take advantage of built-i
 
 **Configuration sync** shares profiles, transforms, and preferences across devices through a vault on storage you control.
 
+<Aside type="note" title="Your local configuration comes first">
+
+Sync never replaces or deletes your local configuration without your explicit confirmation. Preserving your local configuration takes priority over keeping sync available.
+
+When you enable sync, you confirm how Nyanpasu should handle changes. It can then apply those changes automatically. For example, if you keep **Use vault values**, the first sync can replace local values without asking again.
+
+</Aside>
+
 <Aside type="caution" title="Choose private storage">
 
 The vault stores synced data in **plain text**, including subscription URLs that may contain access tokens. End-to-end encryption is not available yet. Use a private location you trust and grant the sync account access only to the files it needs.
@@ -90,6 +98,18 @@ The vault stores synced data in **plain text**, including subscription URLs that
 | **Review conflicts**           | Nyanpasu merges compatible changes and asks you to resolve each conflict. |
 
 Before enabling sync or rejoining a vault, Nyanpasu saves a **full local configuration backup** under **Storage → Backups**, labeled **Before sync**. An exclusive file lock prevents other processes from creating a backup at the same time. If the backup fails, the operation stops.
+
+### Keep another copy and switch storage
+
+Only the **Primary** syncs in both directions. Under **Storage**, choose **Add storage**, select a role and enter a separate location. Use the server's base URL without credentials, query parameters or fragments. Enter credentials in their own fields. If an older connection needs repair, you can stop syncing without losing the stored password. Check the base URL and re-enter the credentials before enabling sync again. Restrict access to every copy because it may contain private subscription links.
+
+- A **Mirror** receives the latest confirmed generation in the background. A failed copy leaves primary sync intact. Check the error on the mirror row, then choose **Mirror now** to retry.
+- A **Standby** receives a copy only when you choose **Mirror now**. **Test connection** checks access. A successful test does not repair a failed copy.
+- Each copy includes the current files and manifest. Local recovery snapshots and the full history stay separate. A long-offline copy can catch up if the primary still has enough verified history. If histories diverge or the link cannot be verified, copy to a new empty folder. Keep the old copy for recovery.
+
+If the primary goes offline, stop editing on all devices. Choose **Set as primary** on a reachable copy and confirm. The previous primary becomes a standby. For a copy of the same vault, the current manifest must match this device’s last synced baseline or be a verified descendant of it. All files referenced by the current manifest must be complete. If it is behind or incomplete, restore access to the primary and retry the copy before switching. An empty or unrelated vault may require a separate review on the next sync.
+
+Switch each device separately before resuming edits. With sync off, you can still test, promote or remove saved copies. Promotion updates the setup form and leaves sync off. Check the selected primary and remaining mirrors before enabling sync again. **Remove** clears the local connection and credentials and leaves remote files intact.
 
 ### When sync runs
 

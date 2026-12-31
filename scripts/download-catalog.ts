@@ -124,7 +124,7 @@ function parseAsset(
   let m: RegExpExecArray | null;
   if (
     (m = new RegExp(
-      `^Clash\\.Nyanpasu_${v}_(x86_64|aarch64)(_fixed-webview)?_portable\\.zip$`,
+      `^Clash\\.Nyanpasu_${v}_(x86_64|aarch64)(_fixed-webview)?_portable\\.(zip|7z)$`,
     ).exec(name))
   ) {
     return {
@@ -132,12 +132,12 @@ function parseAsset(
       name,
       os: "windows",
       arch: m[1] === "x86_64" ? "x64" : "arm64",
-      format: "zip",
+      format: m[3] === "7z" ? "7z" : "zip",
       ...(m[2] ? { variant: "fixed-webview" as const } : {}),
       size: asset.size,
     };
   }
-  if ((m = new RegExp(`^Clash\\.Nyanpasu_${v}_(x64|arm64)-setup\\.exe$`).exec(name)))
+  if ((m = new RegExp(`^Clash\\.Nyanpasu_${v}_(x64|arm64)-(?:installer|setup)\\.exe$`).exec(name)))
     return {
       id: name,
       name,
@@ -146,7 +146,11 @@ function parseAsset(
       format: "exe",
       size: asset.size,
     };
-  if ((m = new RegExp(`^Clash\\.Nyanpasu_${v}_fixed-webview-(x64|arm64)-setup\\.exe$`).exec(name)))
+  if (
+    (m = new RegExp(
+      `^Clash\\.Nyanpasu_${v}_fixed-webview-(x64|arm64)-(?:installer|setup)\\.exe$`,
+    ).exec(name))
+  )
     return {
       id: name,
       name,

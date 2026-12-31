@@ -71,11 +71,13 @@ Clash Nyanpasu natively supports the Mihomo, Clash Rust, and Meow core families,
 
 ### winget
 
-Install the stable release from the [winget community repository](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu) on x64 or ARM64. It uses the official setup installer:
+Install the stable release from the [winget community repository](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu) on x64 or ARM64. WinGet supports only the standard Windows installer. To upgrade an older fixed WebView2 installation, [download the matching fixed installer](#manual-download) for the same architecture and keep the original installation scope.
 
 ```powershell
 winget install --id LibNyanpasu.clash-nyanpasu -e
 ```
+
+For releases with the new installer, add `--scope user` to install for the current user or `--scope machine` to install for everyone. Machine-wide installation requires administrator approval.
 
 Update later with `winget upgrade --id LibNyanpasu.clash-nyanpasu -e`. New versions go through winget-pkgs review, so they can arrive a little after the release page.
 
@@ -100,19 +102,21 @@ The manifest persists `.config/` (profiles and settings) but not `.data/` (app s
 
 ### Manual download
 
-Download the installer ending in `_x64-setup.exe` for most Intel/AMD PCs or `_arm64-setup.exe` for Windows on ARM.
+Download the installer ending in `_x64-installer.exe` for most Intel/AMD PCs or `_arm64-installer.exe` for Windows on ARM.
+
+Older installers end in `-setup.exe`. During manual installation you can choose the current user or all users, which shortcuts to create, whether to add the CLI to PATH and whether to launch at sign-in.
 
 :::note[WebView2 prerequisite]
 
 The standard installer uses the Microsoft WebView2 bootstrapper. If the WebView2 Runtime is missing, the installer can set it up; this may require an internet connection. You can also install the [WebView2 Runtime from Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2) first.
 
-If you need the runtime included with the app, choose the larger installer containing `fixed-webview` in its name, such as `_fixed-webview-x64-setup.exe` or `_fixed-webview-arm64-setup.exe`.
+If you need the runtime included with the app, choose the larger installer containing `fixed-webview` in its name, such as `_fixed-webview-x64-installer.exe` or `_fixed-webview-arm64-installer.exe`.
 
 :::
 
 ### Portable archive
 
-Windows releases also provide `_x86_64_portable.zip` and `_aarch64_portable.zip`. Extract the archive and run the app executable. Fixed-WebView portable archives are also available and include the WebView2 runtime.
+Windows releases also provide `_x86_64_portable.zip` and `_aarch64_portable.zip`. Extract the archive and run the app executable. The `_fixed-webview_portable.7z` archive includes the WebView2 runtime.
 
 :::caution[Portable package notes]
 
@@ -352,7 +356,7 @@ If <code>update-desktop-database</code> is unavailable, install your distributio
 
 :::note[Application and core updates]
 
-The in-app **application** updater is available for standard Windows installers, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive (or run `scoop update` for a Scoop install), update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
+The in-app **application** updater is available for standard and fixed WebView2 Windows installations, macOS packages, and AppImage. Windows portable builds and Linux DEB/RPM/AUR packages do not use that updater: download a newer portable archive (or run `scoop update` for a Scoop install), update DEB/RPM packages via the official repository with <code>apt</code> / <code>dnf</code>, or update Arch packages with your AUR helper.
 
 Supported proxy cores can be checked and updated separately through core management. Core updates are independent of the desktop-app updater; availability can depend on the core and, for AUR packages, the recipe's dependencies. See [Core selection and compatibility](../../networking/cores-and-runtime/).
 
@@ -411,7 +415,7 @@ AUR recipes are maintained separately from the official release bundles and can 
 
 ## In-app updates, channels, and download mirrors
 
-On supported desktop installations (standard Windows installer, macOS DMG, and Linux AppImage), open **Settings → About → Updates** to manage application updates:
+On supported desktop installations (standard or fixed WebView2 Windows installer, macOS DMG, and Linux AppImage), open **Settings → About → Updates** to manage application updates:
 
 - **Release Channel**: Switch between **Stable** (recommended for daily use), **Beta** (release candidates), and **Nightly** (rolling test builds).
 - **Update Package Download Sources**: Choose and drag to reorder **Nyanpasu Mirror**, **GitHub Releases**, **GHFast Mirror**, and **SourceForge Mirror**. Keep at least one source enabled; if a download or signature check fails, Nyanpasu automatically tries the next enabled mirror in your priority list.

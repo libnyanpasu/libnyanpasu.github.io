@@ -70,11 +70,13 @@ Clash Nyanpasu 原生支持 Mihomo、Clash Rust 和 Meow 内核系列，并在�
 
 ### winget
 
-从 [winget 社区仓库](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu)安装稳定版，支持 x64 与 ARM64，使用的就是官方安装程序：
+从 [winget 社区仓库](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu)安装稳定版，支持 x64 与 ARM64。WinGet 仅适用于 Windows 标准版。升级旧版固定 WebView2 安装时，请[手动下载同架构的固定版安装包](#手动下载)，并保持原有的安装范围（当前用户或所有用户）。
 
 ```powershell
 winget install --id LibNyanpasu.clash-nyanpasu -e
 ```
+
+使用新版安装程序时，可以加上 `--scope user` 仅为当前用户安装，或加上 `--scope machine` 为所有用户安装。全机安装需要管理员权限。
 
 之后用 `winget upgrade --id LibNyanpasu.clash-nyanpasu -e` 更新。新版本需要经过 winget-pkgs 审核，可能比发布页稍晚。
 
@@ -99,19 +101,21 @@ scoop install extras/clash-nyanpasu
 
 ### 手动下载
 
-大多数 Intel/AMD 电脑下载文件名以 `_x64-setup.exe` 结尾的安装程序；Windows on ARM 下载 `_arm64-setup.exe`。
+大多数 Intel/AMD 电脑下载文件名以 `_x64-installer.exe` 结尾的安装程序；Windows on ARM 下载 `_arm64-installer.exe`。
+
+旧版本的安装包以 `-setup.exe` 结尾。手动安装时可选择为当前用户或所有用户安装，还可选择是否创建快捷方式、将 CLI 加入 PATH 和开机启动。
 
 :::note[WebView2 运行时]
 
 标准安装程序使用 Microsoft WebView2 Bootstrapper。如果系统尚未安装 WebView2 Runtime，安装程序可以协助安装；此过程可能需要联网。也可以先从 [Microsoft 官方网站](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2)单独安装 WebView2 Runtime。
 
-如果希望随应用一起安装 WebView2 Runtime，请选择文件名中带 `fixed-webview` 的较大安装包，例如 `_fixed-webview-x64-setup.exe` 或 `_fixed-webview-arm64-setup.exe`。
+如果希望随应用一起安装 WebView2 Runtime，请选择文件名中带 `fixed-webview` 的较大安装包，例如 `_fixed-webview-x64-installer.exe` 或 `_fixed-webview-arm64-installer.exe`。
 
 :::
 
 ### 便携版压缩包
 
-Windows 版本还提供 `_x86_64_portable.zip` 和 `_aarch64_portable.zip`。解压后运行应用程序即可。另有包含 WebView2 Runtime 的 Fixed-WebView 便携版。
+Windows 版本还提供 `_x86_64_portable.zip` 和 `_aarch64_portable.zip`。解压后运行应用程序即可。以 `_fixed-webview_portable.7z` 结尾的便携版包含 WebView2 Runtime。
 
 :::caution[便携版说明]
 
@@ -351,7 +355,7 @@ EOF
 
 :::note[应用和内核更新]
 
-标准 Windows 安装包、macOS 安装包和 AppImage 支持应用内的**应用更新**。Windows 便携版和 Linux DEB/RPM/AUR 包不使用该更新器：请手动下载较新的便携包（Scoop 安装用 `scoop update`），通过官方仓库配合 <code>apt</code> / <code>dnf</code> 更新 DEB/RPM 包，或使用 AUR 助手更新 Arch 包。
+Windows 标准版和固定 WebView2 版安装包、macOS 安装包和 AppImage 支持应用内的**应用更新**。Windows 便携版和 Linux DEB/RPM/AUR 包不使用该更新器：请手动下载较新的便携包（Scoop 安装用 `scoop update`），通过官方仓库配合 <code>apt</code> / <code>dnf</code> 更新 DEB/RPM 包，或使用 AUR 助手更新 Arch 包。
 
 受支持的代理内核可在内核管理功能中单独检查和更新。内核更新独立于桌面应用更新；具体可用性取决于所选内核，AUR 包还取决于配方声明的依赖。详见[内核选择与兼容性](../../networking/cores-and-runtime/)。
 
@@ -410,7 +414,7 @@ AUR 配方由社区单独维护，可能使用系统内核包，与官方发布�
 
 ## 应用内更新、发布频道与下载镜像源
 
-在支持应用内更新的桌面安装包（Windows 标准安装程序、macOS DMG 与 Linux AppImage）中，可前往 **设置 → 关于 → 更新** 管理版本升级：
+在支持应用内更新的桌面安装包（Windows 标准版和固定 WebView2 版安装包、macOS DMG 与 Linux AppImage）中，可前往 **设置 → 关于 → 更新** 管理版本升级：
 
 - **发布频道**：可在 **稳定版**（推荐日常使用）、**测试版**（候选发布版本）与 **每夜版**（滚动构建测试版）之间选择。
 - **更新包下载源**：支持勾选并拖拽调整 **Nyanpasu 镜像**、**GitHub Releases**、**GHFast 镜像** 与 **SourceForge 镜像** 的优先级（至少保留一个）。当首选源下载超时或验签失败时，应用会按列表顺序自动回退到下一个镜像源。

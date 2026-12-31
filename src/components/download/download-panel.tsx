@@ -76,7 +76,9 @@ function assetLabel(asset: DownloadAsset, locale: Locale) {
   );
   const detail = [
     format,
-    asset.format === "zip" ? m.download_portable(undefined, opts) : undefined,
+    asset.format === "zip" || asset.format === "7z"
+      ? m.download_portable(undefined, opts)
+      : undefined,
     asset.variant === "fixed-webview" ? m.download_fixed_webview(undefined, opts) : undefined,
     `${size} MB`,
   ]

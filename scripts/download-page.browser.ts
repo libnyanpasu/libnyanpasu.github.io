@@ -87,7 +87,7 @@ test("forced device and mirror are reflected in the real installer URL and can b
     const action = page.locator('[data-slot="download-action"]');
     assert.match(
       (await action.getAttribute("href"))!,
-      /^https:\/\/downloads\.sourceforge\.net\/.+arm64-setup\.exe$/,
+      /^https:\/\/downloads\.sourceforge\.net\/.+arm64-(?:installer|setup)\.exe$/,
     );
     const device = page.locator('[data-slot="device-selector"]');
     const source = page.locator('[data-slot="source-selector"]');
@@ -319,7 +319,7 @@ test("page navigations retain theme, selection, and back history", async () => {
     await page.locator('[data-slot="download-panel"][data-initialized="true"]').waitFor();
     assert.match(
       (await page.locator('[data-slot="download-action"]').getAttribute("href"))!,
-      /^https:\/\/github\.com\/.+x64-setup\.exe$/,
+      /^https:\/\/github\.com\/.+x64-(?:installer|setup)\.exe$/,
     );
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
     assert.match((await themeSelect.textContent()) ?? "", /深色/);

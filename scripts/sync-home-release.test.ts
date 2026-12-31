@@ -32,6 +32,14 @@ function release(tag: string, overrides: Partial<GitHubRelease> = {}): GitHubRel
   };
 }
 
+test("accepts paired Windows installers but rejects partial cutovers", () => {
+  const current = release("v2.0.1");
+  current.assets[0].name = current.assets[0].name.replace("-setup.exe", "-installer.exe");
+  assert.equal(isCompleteRelease(current), false);
+  current.assets[1].name = current.assets[1].name.replace("-setup.exe", "-installer.exe");
+  assert.equal(isCompleteRelease(current), true);
+});
+
 test("orders versions numerically and promotes stable over prereleases", () => {
   const tags = [
     "v2.0.0-rc.2",

@@ -69,6 +69,29 @@ const sfEntry = (name: string, size: number, sha256: string, pathName = name) =>
   sha256,
 });
 
+test("lists Windows installers and fixed portable archives without updater payloads", async () => {
+  const assets = names.map((name) =>
+    name
+      .replace("-setup.exe", "-installer.exe")
+      .replace("fixed-webview_portable.zip", "fixed-webview_portable.7z"),
+  );
+  const updater = `Clash.Nyanpasu_${version}_x64-updater.zip`;
+  const excluded = [updater, `${updater}.sig`, `${updater}.core-compat.json`];
+  assets.push(...excluded);
+  const catalog = await buildDownloadCatalog(release(assets), {
+    fetchMetadata: async () => sourceMetadata,
+  });
+  assert.equal(catalog.assets.filter((asset) => asset.format === "exe").length, 4);
+  assert.equal(catalog.assets.find((asset) => asset.format === "7z")?.variant, "fixed-webview");
+  for (const name of excluded) {
+    assert.equal(
+      catalog.assets.some((asset) => asset.name === name),
+      false,
+      name,
+    );
+  }
+});
+
 test("selects exact-version installers, portable and fixed-WebView variants, RPMs, and legacy formats", async () => {
   const catalog = await buildDownloadCatalog(
     release(["download-probe.png", ...names, "download-sources.json"]),

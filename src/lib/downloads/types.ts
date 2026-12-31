@@ -1,6 +1,6 @@
 export type DownloadOs = "windows" | "macos" | "linux";
 export type DownloadArch = "x64" | "arm64";
-export type DownloadFormat = "exe" | "zip" | "dmg" | "deb" | "rpm" | "appimage";
+export type DownloadFormat = "exe" | "zip" | "7z" | "dmg" | "deb" | "rpm" | "appimage";
 export type DownloadSourceId = "nyanpasu" | "sourceforge" | "ghfast" | "github";
 
 export interface DownloadAsset {

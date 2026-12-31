@@ -19,14 +19,7 @@ interface SyncOptions {
 }
 const tagPattern =
   /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$/;
-const packages = [
-  "_x64-setup.exe",
-  "_arm64-setup.exe",
-  "_amd64.deb",
-  "_arm64.deb",
-  "_x64.dmg",
-  "_aarch64.dmg",
-];
+const packages = ["_amd64.deb", "_arm64.deb", "_x64.dmg", "_aarch64.dmg"];
 
 function version(release: GitHubRelease) {
   const match = tagPattern.exec(release.tag_name);
@@ -55,10 +48,13 @@ export function compareReleases(left: GitHubRelease, right: GitHubRelease) {
 export function isCompleteRelease(release: GitHubRelease) {
   if (release.draft || !version(release)) return false;
   const assets = release.assets.filter((asset) => asset.state === "uploaded" && asset.size > 0);
-  return packages.every((suffix) =>
-    assets.some(
-      (asset) => asset.name === `Clash.Nyanpasu_${release.tag_name.replace(/^v/, "")}${suffix}`,
-    ),
+  const prefix = `Clash.Nyanpasu_${release.tag_name.replace(/^v/, "")}`;
+  const hasPackage = (suffix: string) => assets.some((asset) => asset.name === prefix + suffix);
+  return (
+    packages.every(hasPackage) &&
+    ["installer", "setup"].some(
+      (kind) => hasPackage(`_x64-${kind}.exe`) && hasPackage(`_arm64-${kind}.exe`),
+    )
   );
 }
 

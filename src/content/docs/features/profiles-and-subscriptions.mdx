@@ -37,11 +37,11 @@ Use **Linked file** when an external Git repository, dotfile manager, or editor 
 
 Keep linked files at a stable, readable absolute path so the profile remains loadable across restarts.
 
-One device owns each link. Sync shares the profile name, link mode, and owner ID. The absolute path and file contents stay on the owner, including the copy used by Mirror. On another device, the **Inactive** label shows the owner ID. You cannot activate or edit that file there. Compositions and transforms keep their references and cannot run until the link is available.
+One device owns each link. Sync shares the profile name, link mode, and owner ID. The absolute path and file contents stay on the owner, including the copy used by Mirror. On another device, the **Inactive** label shows the owner’s device name when available. You cannot activate or edit that file there. A profile that depends on the link cannot run until the link is available. A global transform stays in the shared list, and devices without access skip it.
 
 - Return to the owner and reconnect the drive to use the existing link again.
-- To transfer ownership, open the profile details on the new device, select **Link a file on this device**, and choose a local file. The previous owner stops using the link after sync. Switch away from a running profile first if it blocks the change.
-- To share the contents, select **Convert to a managed copy** on the owner. The copy can sync across devices. The original stays where it is.
+- To transfer ownership, open the profile details on the new device, select **Link a file on this device**, and choose a local file. The previous owner stops using the link after sync. If the previous owner blocks the change, switch profiles or remove the affected global transform there, then sync again.
+- To share the contents, select **Convert to a managed copy** on the owner. The copy can sync across devices. The original stays where it is. If the binding changes while you confirm either action, reopen the details and review the new link.
 
 </TabItem>
 </Tabs>

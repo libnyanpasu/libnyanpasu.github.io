@@ -58,44 +58,72 @@ Lower-priority sources that still point elsewhere are reported as shadowed locat
 Before making risky batch edits or upgrading releases, take advantage of built-in local snapshots:
 
 - **One-click manual backup**: Click **Back up now** to snapshot all current profiles, transforms, app settings, and state databases.
-- **Automatic retention policy**: Nyanpasu automatically keeps the **latest 3 Manual backups** and the **latest 3 Pre-upgrade backups** (created automatically before version migrations), pruning older manual snapshots on the next run.
+- Nyanpasu keeps the **three newest backups of each kind** separately. Manual backups, pre-upgrade backups, and **Before sync** backups each have their own limit.
 - **Security & state boundary**: Local config backups deliberately **exclude remote access keys/tokens, raw log files, and separate runtime state databases (`script-storage.redb`)** so sensitive secrets and ephemeral runtime state are not duplicated into shared-tree config archives (while offline directory relocation moves and byte-verifies `script-storage.redb` intact). Click **Open backups folder** to copy an archive onto external cold storage.
 
-## 3. Multi-Device Cloud Sync (`Settings → Sync`) <Badge text="Desktop App" variant="note" />
+## 3. Multi-Device Cloud Sync (`Settings → Configuration sync`) <Badge text="Desktop App" variant="note" />
 
-When you use Clash Nyanpasu across a desktop PC and a laptop, **Configuration sync** keeps profiles, transforms, and preferences aligned through a vault on storage you control: WebDAV, S3-compatible object storage, or a folder such as a cloud drive or network share (whichever your build offers).
+**Configuration sync** shares profiles, transforms, and preferences across devices through a vault on storage you control.
+
+<Aside type="caution" title="Choose private storage">
+
+The vault stores synced data in **plain text**, including subscription URLs that may contain access tokens. End-to-end encryption is not available yet. Use a private location you trust and grant the sync account access only to the files it needs.
+
+</Aside>
+
+### Set up this device
 
 <Steps>
 
-1. Open **Settings → Configuration sync**. While sync is off, the page shows the setup steps below the status card.
-2. Choose where the vault lives (**WebDAV**, **S3-compatible storage**, or **Folder**), fill in the connection fields (endpoint, bucket, region, root directory, and credentials), and pick how sync reaches the storage under **Network**: **Direct**, **System proxy**, or **Through the core**.
-3. Click **Test connection**. Nyanpasu reports whether the location is empty, in which case this device creates the vault, or already holds a vault, and which device wrote to it last.
-4. Under **This device**, set a recognizable **Device name** and choose what happens **When both sides changed**: **Ask me**, **This device**, or **Vault**.
-5. Click **Enable sync** to save the settings and run the first sync.
+1. Open **Settings → Configuration sync**. Choose **WebDAV**, **S3-compatible storage**, or **Folder** (such as a cloud drive or network share), depending on your build. Enter the connection details.
+2. For WebDAV or S3, choose **Network**. **System proxy** (the default) reads the current OS settings. **Direct** bypasses proxies. **Through the core** follows the running core's current mixed proxy port each time sync connects. If that port is unavailable, the connection fails.
+3. Click **Test connection**. Check whether the location is empty or already contains a vault, and which device last wrote to it.
+4. Under **This device**, enter a recognizable **Device name**. Choose how to handle differences on **First sync** and how to resolve later conflicts under **When both sides changed**.
+5. Click **Enable sync**. Nyanpasu backs up your local configuration before it starts syncing.
 
 </Steps>
 
-Once sync is on, the status card at the top shows what sync is doing, when it last synced, and what the last sync sent, received, and merged; **Sync now** starts a sync immediately. Below it:
+| First sync                     | What happens when values differ                                           |
+| :----------------------------- | :------------------------------------------------------------------------ |
+| **Use vault values** (default) | Vault values replace local values.                                        |
+| **Keep local values**          | This device overwrites the corresponding values in the vault.             |
+| **Review conflicts**           | Nyanpasu merges compatible changes and asks you to resolve each conflict. |
 
-- **Sync** sets how often the device syncs on its own (**Sync automatically**: off, or every 15 to 180 minutes), whether it syncs after local changes, and the conflict policy.
+Before enabling sync or rejoining a vault, Nyanpasu saves a **full local configuration backup** under **Storage → Backups**, labeled **Before sync**. An exclusive file lock prevents other processes from creating a backup at the same time. If the backup fails, the operation stops.
+
+### When sync runs
+
+With sync enabled, Nyanpasu syncs once after each startup. The status card shows the last sync time and how many items were sent, received, and merged. Click **Sync now** to run it immediately.
+
+- **Sync automatically** checks the vault every **15 minutes** by default. You can also choose 30, 60, or 180 minutes. **Off** disables periodic checks only. An existing **Off** setting stays off.
+- **Sync after local changes** is on by default. Nyanpasu waits **5 seconds** after the last edit so a burst of changes triggers one sync. Applying changes from the vault does not trigger another sync. Manually restoring a snapshot counts as a local change.
 - **Devices** lists every device that has synced with the vault, when it last did, and which one is **This device**.
 - **Storage** shows the connection; click it to edit the connection, or click **Stop syncing** to turn sync off. Stopping leaves the vault and this device's configuration as they are.
-- **Vault subdirectory & AWS credential isolation**:
-  - Every provider stores its vault inside a dedicated `nyanpasu-sync/` subdirectory beneath the root path you select, so pointing Sync at an existing OneDrive, iCloud, Syncthing, or WebDAV folder never lists, touches, or deletes your other files.
-  - S3 connections explicitly disable ambient AWS config loading (`disable_config_load`), authenticating strictly with the key entered in Settings rather than host `AWS_*` variables or `~/.aws/credentials`.
-- **Sync boundaries & active-configuration protection**:
-  - **64 MiB object size limit**: Individual synced files larger than **64 MiB** are held back as blocked items rather than exhausting memory or stalling other items in the cycle.
-  - **Active profile, composition & external-binding safety**: Remote deletions never silently remove this device's active profile or a member of its active composition (raising a conflict that waits for your confirmation instead). Synced updates to profiles in the active closure are validated against the core before replacing the working file on disk. Externally bound profiles preserve their local link or file when remote content changes, and remote profile deletion cleans up only the managed entry inside `profiles/` without touching your external file.
+
+### When sync pauses
+
+Click **Review** on the **Sync paused** card. If the location or the proposed changes look wrong, cancel and check the storage settings before proceeding.
+
+- **Different vault** (`VaultMismatch`). Check the target vault ID. Under **How to rejoin**, choose which side takes precedence or review conflicts individually, then click **Join this vault**.
+- **Missing vault marker** (`VaultCleared`). A missing `format.json` does not mean the vault is empty. Check the latest remaining commit before clicking **Rebuild vault**. If the vault and this device share history, sync merges changes since their last common version. If only unrelated history remains, choose **How to rejoin**. If no history remains, this device uploads its current configuration.
+- **Bulk deletion**. Sync pauses if it would delete **more than 50%** of the local files it manages. For example, deleting 6 of 10 files triggers this check, while deleting 5 does not. Review each path and click **Delete files** only if you intend to remove every listed file.
+
+**How to rejoin** offers the same choices as **First sync** for this attempt only. Rejoining may still require a separate deletion review. Approval applies once to the exact plan shown. If the vault, local content, or deletion list changes, close the dialog and review the updated plan. Automatic sync cannot approve deletions for you.
 
 ### Snapshots and conflict resolution
 
-- **Conflicts**: With the **Ask me** policy, an item that changed both on this device and in the vault waits for your choice, and the status card shows **Resolve conflicts**. The conflicts page lists each item with this device's value and the vault's. Pick a side for each, or use **Use this device for all** or **Use the vault for all**, then click **Apply**; all the choices take effect in one sync.
-- **Snapshots**: Before sync replaces a local item, Nyanpasu keeps a snapshot of it on this device. Nyanpasu retains at least the **latest 20 sync snapshots** and every snapshot from the **last 30 days**, pruning older ones only after both limits are exceeded. Click **Restore** on a snapshot to apply those portable settings and profiles back through the live configuration owners while preserving device-local fields and bindings; the next sync sends them to your other devices.
+**When both sides changed** applies to later conflicts. Choose **Ask me** to decide manually, **This device** to prefer local values, or **Vault** to prefer remote values. Keeping both copies (`KeepBoth`) is no longer supported. Unresolved conflicts stay open across syncs.
 
-<Aside type="caution" title="Unencrypted remote vault notice">
+Open **Resolve conflicts** and compare the two values for each item. Pick a side for each, or select **Use this device for all** or **Use the vault for all**, then click **Apply**.
 
-The sync repository is stored **unencrypted** on your chosen storage provider — including subscription URLs inside synced profiles.
+Before Nyanpasu publishes a merge to the vault, the local components responsible for each setting validate the result. Changes that affect the active profile also go through the core's configuration check. If validation fails, sync leaves the vault and local configuration unchanged and keeps both pending conflicts and your choices. Correct the blocked item and click **Sync now** to retry.
 
-Only use a private bucket or server that you personally control and trust, with least-privilege storage credentials.
+Before replacing local items, Nyanpasu saves a **snapshot** on this device. It keeps the newest **20 snapshots** and all snapshots from the last **30 days**. Click **Restore** to recover portable settings and profiles while preserving device-specific fields and bindings. The next sync pushes the restored changes to the vault.
 
-</Aside>
+### Storage and credential safeguards
+
+- Each provider uses a dedicated `nyanpasu-sync/` subdirectory under the selected root. Sync leaves files outside that subdirectory alone.
+- On Windows, Nyanpasu restricts the local credential file and its parent directory to the current user. It uses the user's security identifier (SID) from `TokenUser` to set a protected discretionary access control list (DACL) on both. These permissions apply only to local storage.
+- S3 uses the access keys entered in Settings. It ignores `AWS_*` environment variables and `~/.aws/credentials`.
+- Sync skips individual files larger than **64 MiB** and lists them as blocked.
+- Deleting the active profile or a member of its active composition remotely raises a conflict for you to confirm. Sync checks updates to active profiles against the core before replacing local files. For externally bound profiles, sync preserves the local link or file on updates. A remote deletion removes only the managed entry under `profiles/`, leaving the external file intact.

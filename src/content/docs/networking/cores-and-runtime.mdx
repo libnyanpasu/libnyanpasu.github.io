@@ -11,9 +11,13 @@ import { Aside, Badge } from "@astrojs/starlight/components";
 
 Clash Nyanpasu 2.0 is a true multi-core manager. Because each proxy engine implements different YAML extensions, control transports, and telemetry APIs—and because Nyanpasu layers its own runtime guard and port settings on top of your profile—understanding how cores and runtime fields interact prevents configuration surprises.
 
-## 1. Compare built-in proxy cores
+## 1. Choose and install a proxy core
 
-Open **Settings → Clash → Core Manager** to check versions, click **Check Updates** (or **Click to update** / **Reinstall core**), and switch between Stable and rolling Alpha tracks:
+Desktop packages using the signed v2 catalog include **Mihomo Stable** only (x86-64-v2 on x64). The first upgrade to this layout selects Mihomo Stable once. Later changes to your selection persist. Old executables left in the installation folder do not count as installed cores.
+
+Open **Settings → Clash → Core Manager** and click **Check Updates**. To use ClashRS, Meow or an Alpha build, open **Variants** on its row. Choose a build your CPU supports, click **Save selection** if you changed it, then click **Install selected variant**. Select the installed row to switch cores.
+
+Alpha builds with an upstream checksum run locally only. Turn off service mode before switching to one. For service mode, choose a compatible build with a signed checksum.
 
 | Core series                      | Release tracks                   | Key strengths & Nyanpasu view support                                                                                                                                                                               | Things to watch                                                                                                                                       |
 | :------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------- |

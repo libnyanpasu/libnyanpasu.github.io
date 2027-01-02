@@ -1,6 +1,6 @@
 # Documentation style
 
-Rules for prose, structure, and bilingual consistency across the Clash Nyanpasu documentation site (`src/content/docs/` and `chains/*/readme*.md`). The style aligns with **Linear Docs** and **GitHub Docs**: concise, restrained, scannable, and free of filler.
+Rules for prose, structure, Chinese typography, and bilingual consistency across the Clash Nyanpasu documentation site (`src/content/docs/` and `chains/*/readme*.md`). The style aligns with **Linear Docs** and **GitHub Docs** (concise, restrained, scannable, and free of filler), and incorporates the [Chinese Copywriting Guidelines (`sparanoid/chinese-copywriting-guidelines`)](https://github.com/sparanoid/chinese-copywriting-guidelines) for Simplified Chinese typography.
 
 [中文](style.zh-cn.md)
 
@@ -30,6 +30,26 @@ Rules for prose, structure, and bilingual consistency across the Clash Nyanpasu 
 - **Callouts (`<Aside>` / `:::`).** Reserve callouts for genuine warnings, irreversible side effects, permission requirements, or hard constraints. Do not wrap ordinary explanations in callouts.
 - **Footnotes.** Use standard GFM footnote syntax (`[^1]` inline, `[^1]: ...` grouped at the end of the document). Keep each footnote to 1–2 sentences and link to an authoritative page when deeper reading helps.
 
+## Chinese typography
+
+Simplified Chinese pages follow the [Chinese Copywriting Guidelines (`sparanoid/chinese-copywriting-guidelines`)](https://github.com/sparanoid/chinese-copywriting-guidelines), adapted for Markdown/MDX and kept compatible with the repository's `oxfmt` (`pnpm fmt:check`) and `oxlint` (`pnpm lint`) rules.
+
+- **Spacing.**
+  - Add one half-width space between Chinese characters and Latin letters (`在 Windows 和 macOS 上运行 Clash Nyanpasu`) and between Chinese characters and digits (`保留最近 30 天记录`).
+  - Add one half-width space between digits and units (`10 MiB`, `500 ms`, `10 Gbps`), except `%` and `°` (`15%`, `90°`).
+  - Do not add spaces adjacent to full-width punctuation (`，。：；？！、（）《》“”‘’`). Place trailing punctuation outside bold spans (`**规则模式**：`, not `**规则模式：** `); when a bold span itself ends with full-width punctuation before CJK or Latin text (such as `**简单（Simple）** 档位`), keep a single space after the closing `**` so CommonMark parses emphasis reliably.
+  - Treat inline code spans like Latin text: add a space next to Chinese characters (``开启 `allow-lan` 后``), and no space next to full-width punctuation (``配置键（`mixed-port`）``).
+  - For Markdown links, follow the visible boundary characters: add a space when Chinese text meets a link that starts or ends with Latin letters, digits, or inline code (`参见 [Clash 配置字段参考](../field-reference/)`), and omit spaces when Chinese text meets Chinese link text (`详见[安装](../getting-started/install/)`) or full-width punctuation.
+  - Use unspaced full-width em-dashes (`——`) and ellipses (`……`) in Chinese prose, and an unspaced en-dash (`–`) for numeric ranges (`1–365`, `30–60 秒`). Do not use `--` or `...` in Chinese prose.
+- **Punctuation.**
+  - Use full-width Chinese punctuation (`，。：；？！、（）《》`) in Chinese prose, including parentheses (`（默认）`, not `(默认)`). Keep half-width punctuation only inside code spans, standard technical notation (`HTTP(S)`), complete embedded English sentences or titles, and verbatim app UI labels.
+  - Never repeat punctuation (`！！`, `？？`, `。。`), and avoid exclamation marks in technical prose.
+  - **Quotation marks**: standardize on full-width curly quotes (`“”`, nested `‘’`) in Simplified Chinese prose (matching GB/T 15834; `chinese-copywriting-guidelines` lists `「」`/`『』` vs `“”`/`‘’` as a preference). Keep corner quotes (`「」`) only when quoting an exact app UI label that uses them (such as **展开「include-all」字段**).
+- **Numbers.** Always use half-width Arabic numerals (`0–9`), never full-width numerals (`１０００`).
+- **Proper nouns and abbreviations.**
+  - Match official capitalization for brands, products, protocols, and standards: `GitHub`, `macOS`, `iOS`, `Windows`, `Linux`, `WebDAV`, `YAML`, `JSON`, `JavaScript`, `TypeScript`, `Lua`, `SOCKS5`, `HTTP`, `HTTPS`, `DNS`, `DoH`, `DoT`, `IPv4`, `IPv6`, `TCP`, `UDP`, `TLS`, `QUIC`, `eBPF`, `Wi-Fi`, `WinGet`, `AppImage`, `OpenWrt`, `PowerShell`, `WebView2`, `Markdown`, `Emoji`, `Clash Nyanpasu`, `Mihomo`, `Clash Rust`, `Meow`.
+  - Avoid informal abbreviations in running prose (write `JavaScript` rather than `JS`, `TypeScript` rather than `TS`, `Shadowsocks` rather than `SS`; compact abbreviations are acceptable only in tight tables or diagrams).
+
 ## Exceptions
 
 - **Verbatim third-party documents** (such as `troubleshooting/how-to-ask.mdx`) keep their original text.
@@ -43,4 +63,5 @@ Before opening a pull request that adds or edits documentation:
 - Common technical terms are named directly rather than explained from scratch.
 - Non-obvious background details use cross-references or Markdown footnotes instead of interrupting the main path.
 - English and Chinese pages stay aligned in structure, facts, links, and restraint, with no stray cross-locale parentheticals.
+- Simplified Chinese pages follow the Chinese typography rules above (CJK/Latin/digit/unit spacing, full-width punctuation, curly quotes, half-width numerals, and official proper-noun casing).
 - All links follow [Search and AI-agent output](seo.md), and `pnpm check`, `pnpm lint`, `pnpm fmt:check`, `pnpm test:llm`, `pnpm exec astro build`, and `pnpm check:site` pass.

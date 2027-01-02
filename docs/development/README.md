@@ -4,12 +4,12 @@ These are the current rules for human contributors and coding agents. Read them 
 
 ## Choose a guide
 
-| When you are working on                                 | Read                                                 |
-| ------------------------------------------------------- | ---------------------------------------------------- |
-| Documentation prose, tone, links, and footnotes         | [Documentation style](style.md)                      |
-| Chain examples under `chains/` and their tutorial pages | [Chain examples](chains.md)                          |
-| Commits and verification for content changes            | [Chain examples](chains.md#verification-and-commits) |
-| Links, redirects, page descriptions, crawler files      | [Search and AI-agent output](seo.md)                 |
+| When you are working on                                             | Read                                                 |
+| ------------------------------------------------------------------- | ---------------------------------------------------- |
+| Documentation prose, tone, Chinese typography, links, and footnotes | [Documentation style](style.md)                      |
+| Chain examples under `chains/` and their tutorial pages             | [Chain examples](chains.md)                          |
+| Commits and verification for content changes                        | [Chain examples](chains.md#verification-and-commits) |
+| Links, redirects, page descriptions, crawler files                  | [Search and AI-agent output](seo.md)                 |
 
 ## Maintaining these rules
 

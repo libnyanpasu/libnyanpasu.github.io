@@ -202,7 +202,7 @@ JavaScript 引擎基于 Boa 运行时，在独立的内存 ES 模块上下文中
 <Tabs>
 <TabItem label="结合 defineTransform 与 nyan:utils">
 
-利用 `defineTransform` 暴露可配置字段，并配合 `yaml` 模板字面量在 JS 中优雅拼装策略组与规则：
+利用 `defineTransform` 暴露可配置字段，并配合 `yaml` 模板字面量在 JavaScript 中拼装策略组与规则：
 
 ```javascript
 import { defineTransform } from "nyan:sdk";
@@ -269,7 +269,7 @@ export default function main(config) {
 </TabItem>
 <TabItem label="使用 URL 解析节点分享链接">
 
-利用内置 `URL` 接口在脚本中直接将单条 Socks5 / Trojan 分享链接转换为 Clash 节点对象：
+利用内置 `URL` 接口在脚本中直接将单条 SOCKS5 / Trojan 分享链接转换为 Clash 节点对象：
 
 ```javascript
 export default function main(config) {
@@ -350,7 +350,7 @@ return ctx.config
 
 - **布局容器**：`VerticalLayout`、`HorizontalLayout` 与 `Group`（`{ type: "Group", label: "常规设置", description?: "...", elements: [...] }`）。
 - **字段控件**：`{ type: "Control", scope: "#/properties/<字段名>", label?, description?, options?: { placeholder?, multi?, format?: "password" }, rule? }`。
-- **声明式联动规则 `rule`**：`{ effect: "SHOW" | "HIDE" | "ENABLE" | "DISABLE", condition: { scope: "#/properties/<目标字段>", schema: { const: <值> } | { enum: [<候选值>] } } }`。严禁在 `schema` 或 `uiSchema` 中传入 JS 回调函数，确保渲染表单时绝不执行不可信脚本逻辑。
+- **声明式联动规则 `rule`**：`{ effect: "SHOW" | "HIDE" | "ENABLE" | "DISABLE", condition: { scope: "#/properties/<目标字段>", schema: { const: <值> } | { enum: [<候选值>] } } }`。严禁在 `schema` 或 `uiSchema` 中传入 JavaScript 回调函数，确保渲染表单时绝不执行不可信脚本逻辑。
 
 ### 离线沙箱提取、安全配额与升级回退保护
 
@@ -438,7 +438,7 @@ export default defineTransform({
 ```
 
 </TabItem>
-<TabItem label="脱敏住宅 Socks5 链接 + 链式落地">
+<TabItem label="脱敏住宅 SOCKS5 链接 + 链式落地">
 
 通过带遮罩保护的密码框粘贴单条静态住宅 IP 分享链接（`socks5://user:pass@ip:port#名称`），搭配 JSON Forms `Group` 与 `SHOW` 联动规则，自动通过 `dialer-proxy` 串联到机场前置组（Mihomo 内核）并分流指定 AI 域名列表：
 
@@ -688,6 +688,6 @@ return ctx.config
 | **JS 入口导出**                     | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`；新编写的可配置脚本推荐升级为 `defineTransform({ schema, transform(ctx) })`                                                                    |
 | **脚本顶部常量与 `$arguments`**     | 在代码开头手改 `const PREFIX = ...` 或使用 Sub-Store `$arguments` 参数 | 在 `defineTransform({ schema })` 中声明 JSON Schema，直接通过 **配置选项** 图形表单维护参数（`ctx.options`），远程脚本自动更新不再冲掉个人配置                                                 |
 | **按订阅名分支**                    | `function main(config, profileName)` 判断第 2 个参数                   | 传统 `main(config, ctx)` 第 2 个参数为 `ctx`（`{ config, storage, options }`）而非订阅名字符串；请挂载为**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
-| **Verge `Merge.yaml` 数组覆盖习惯** | 因 Verge 的 Merge 写 `rules:` 会覆盖整张规则表而被迫写 JS 脚本         | 直接创建轻量 **YAML Overlay** 并使用 `prepend__rules:` 与 `append__proxy-groups:`，无损保留订阅原有规则与策略组                                                                                |
+| **Verge `Merge.yaml` 数组覆盖习惯** | 因 Verge 的 Merge 写 `rules:` 会覆盖整张规则表而被迫写 JavaScript 脚本 | 直接创建轻量 **YAML Overlay** 并使用 `prepend__rules:` 与 `append__proxy-groups:`，无损保留订阅原有规则与策略组                                                                                |
 | **拉取远程规则文本**                | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块                                                                 |
 | **CFW `parsers` 指令**              | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可                                                                              |

@@ -8,7 +8,7 @@ order: 3
 
 将 `dialer-proxy` 绑定到独立的 `Chain-Transit` 策略组而非单个节点，可随时切换或测速前置跳点：
 
-- `Residential-Exit`：静态住宅 SOCKS5（或 HTTP / SS / VLESS / WireGuard）落地节点，通过 `dialer-proxy: "Chain-Transit"` 指定前置入口。
+- `Residential-Exit`：静态住宅 SOCKS5（或 HTTP / Shadowsocks / VLESS / WireGuard）落地节点，通过 `dialer-proxy: "Chain-Transit"` 指定前置入口。
 - `Residential-IP`：供分流规则引用的出口策略组（可回退至 `Proxies` 或 `DIRECT`）。
 - `Chain-Transit`：指向订阅主分组 `Proxies` 的前置中转组。
 

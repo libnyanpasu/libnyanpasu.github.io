@@ -33,13 +33,13 @@ flowchart LR
 
 ### 通过 YAML 合并转换添加落地链
 
-使用 **合并脚本 (YAML)** 注入落地节点，订阅刷新后不会覆盖：
+使用 **合并脚本（YAML）** 注入落地节点，订阅刷新后不会覆盖：
 
 <Steps>
 
 1. 在 **设置 → Clash → 内核管理** 确认当前内核为 **Mihomo**（或 **Mihomo Alpha**）。
 2. 确认订阅中前置代理组的准确名称（如 `Proxy`）。
-3. 在 **配置** 中新建 **合并脚本 (YAML)** 转换：
+3. 在 **配置** 中新建 **合并脚本（YAML）** 转换：
 
    ```yaml
    append__proxies:
@@ -68,8 +68,8 @@ flowchart LR
 </Steps>
 
 <Aside type="tip" title="图形表单版本">
-  参见[链式代理：机场前置与静态住宅 IP](../../transform-examples/dialer-proxy-chain/)中的 JavaScript
-  `defineTransform` 示例，可通过 **配置选项** 表单填写带遮罩的 `format: "password"`
+  参见[链式代理：机场前置与静态住宅 IP](../../transform-examples/dialer-proxy-chain/) 中的
+  JavaScript `defineTransform` 示例，可通过 **配置选项** 表单填写带遮罩的 `format: "password"`
   凭据、前置代理组与分流域名列表。
 </Aside>
 

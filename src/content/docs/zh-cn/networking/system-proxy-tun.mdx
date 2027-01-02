@@ -13,9 +13,9 @@ Clash Nyanpasu 提供三种入站接管方式，与出站**路由模式**（`规
 
 ```mermaid
 flowchart LR
-    App["本机或局域网应用"] -->|遵循系统设置| SP["系统代理 (混合端口)"]
+    App["本机或局域网应用"] -->|遵循系统设置| SP["系统代理（混合端口）"]
     App -->|虚拟网卡路由接管| TUN["TUN 模式"]
-    App -->|Linux redir / TPROXY| TP["透明代理 (Linux + Mihomo)"]
+    App -->|Linux redir / TPROXY| TP["透明代理（Linux + Mihomo）"]
     SP --> Core["所选代理内核"]
     TUN --> Core
     TP --> Core
@@ -80,7 +80,7 @@ flowchart LR
 在 Linux 上配合 **Mihomo** 与 **服务模式**，无需 TUN 虚拟网卡即可在内核态接管本机或下游局域网流量：
 
 <Tabs>
-<TabItem label="配置步骤 (端口与网络)">
+<TabItem label="配置步骤（端口与网络）">
 
 1. 确认 **服务模式** 已开启、**TUN 模式** 已关闭（两者互斥）。
 2. 在 **设置 → Clash → 端口与网络** 启用 **Redirect 端口**（`7893`，仅 TCP）或 **TPROXY 端口**（`7894`，TCP + UDP）。
@@ -90,7 +90,7 @@ flowchart LR
    - 按需开启 **IPv6**。
 
 </TabItem>
-<TabItem label="状态诊断 (系统 → 代理)">
+<TabItem label="状态诊断（系统 → 代理）">
 
 打开 **设置 → 系统 → 代理 → 透明代理诊断** 查看内核实时状态：
 

@@ -22,11 +22,11 @@ chains/<name>/
 
 每个转换都提供三种脚本变体，且三者必须生成相同的配置：
 
-| 文件          | 标签名     | 形式                                                                                                                                                |
-| ------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `script.yaml` | Merge      | 覆写 DSL，使用 `prepend-*`、`append-*`、`override__*`、`filter__*` 指令。参见 [代理链教程](../../src/content/docs/zh-cn/tutorial/proxy-chain.mdx)。 |
-| `script.js`   | JavaScript | `export default function main(config) { ...; return config; }`                                                                                      |
-| `script.lua`  | Lua        | 修改全局 `config` 表，并以 `return config` 结束。                                                                                                   |
+| 文件          | 标签名     | 形式                                                                                                                                               |
+| ------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `script.yaml` | Merge      | 覆写 DSL，使用 `prepend-*`、`append-*`、`override__*`、`filter__*` 指令。参见[代理链教程](../../src/content/docs/zh-cn/tutorial/proxy-chain.mdx)。 |
+| `script.js`   | JavaScript | `export default function main(config) { ...; return config; }`                                                                                     |
+| `script.lua`  | Lua        | 修改全局 `config` 表，并以 `return config` 结束。                                                                                                  |
 
 规则：
 
@@ -43,7 +43,7 @@ chains/<name>/
 ## Readme
 
 - 以 front matter 开头并设置 `title:`、`description:`，以及可选的数字 `order:`。描述是一句话，英文约 160 个字符以内、中文约 80 个字符以内，会成为页面的 meta description。`readme.md` 使用英文标题与描述，`readme.zh-cn.md` 使用中文标题与描述。
-- 说明转换改变了什么、需要什么（例如支持某种代理类型的内核），并在相关处链接 [选择与切换内核](../../src/content/docs/zh-cn/tutorial/cores-and-compatibility.mdx)。
+- 说明转换改变了什么、需要什么（例如支持某种代理类型的内核），并在相关处链接[选择与切换内核](../../src/content/docs/zh-cn/tutorial/cores-and-compatibility.mdx)。
 - 两份 readme 必须描述相同的档位和相同的脚本行为。
 
 ## 文档同步
@@ -62,7 +62,7 @@ chains/<name>/
 4. `pnpm check`、`pnpm lint`、`pnpm exec oxfmt --check chains` 和 `pnpm exec astro build` 全部通过。
 5. 如果构建生成了 `project.inlang/cache`，将其删除。
 
-提交遵循仓库的 git 规则：
+提交遵循仓库的 Git 规则：
 
 - 只暂存明确的路径，然后检查 `git diff --cached --stat`。
 - 每个示例一个提交，使用 `docs(chains): <祈使句摘要>`（例如 `docs(chains): add DNS configuration examples`）。主题不超过 72 个字符，结尾不加句号。

@@ -15,7 +15,7 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 flowchart TD
     Join["设备接入或切换网络"] --> Match{"按从上到下顺序匹配已启用的网络规则"}
     Match -->|命中第一条规则| ApplyRule["执行该规则设定的系统代理 / TUN / 透明代理开关动作"]
-    Match -->|未命中任何规则| ApplyDefault["执行「其他网络」默认操作"]
+    Match -->|未命中任何规则| ApplyDefault["执行“其他网络”默认操作"]
     ApplyRule --> Manual["中途手动改动的开关将保持到下次网络变化为止"]
     ApplyDefault --> Manual
 ```

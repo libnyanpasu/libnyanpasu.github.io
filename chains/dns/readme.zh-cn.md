@@ -12,7 +12,7 @@ order: 6
 - 启用 **Clash 字段过滤** 时，放行 `dns`（及使用到的 `hosts`）。
 - `respect-rules`、`proxy-server-nameserver`、`direct-nameserver`、`cache-algorithm` 依赖所选内核，参见[多内核、控制通道与运行时字段治理](/zh-cn/networking/cores-and-runtime/)。
 
-> **不再推荐使用 DNSPod：** DNSPod [已公告免费版 DoH、DoT 不再公开 IP 接入](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/)。以下示例改用阿里 AliDNS（`223.5.5.5`、`223.6.6.6`）；现有配置中的 `1.12.12.12`、`120.53.53.53` 也应替换。
+> **不再推荐使用 DNSPod**：DNSPod [已公告免费版 DoH、DoT 不再公开 IP 接入](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/)。以下示例改用阿里 AliDNS（`223.5.5.5`、`223.6.6.6`）；现有配置中的 `1.12.12.12`、`120.53.53.53` 也应替换。
 
 ## 简单（Simple）
 

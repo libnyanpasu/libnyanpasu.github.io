@@ -16,7 +16,7 @@ flowchart LR
     subgraph Inbound["1. 入站流量接管"]
       SP["系统代理"]
       TUN["TUN 模式"]
-      TP["透明代理 (Linux)"]
+      TP["透明代理（Linux）"]
     end
     subgraph Outbound["2. 出站路由模式"]
       RM{"内核路由模式"}
@@ -65,9 +65,9 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    S["1. 配置来源 (单个配置文件 或 多源组合配置)"] --> PT["2. 配置专属转换 (YAML / JS / Lua)"]
-    PT --> GT["3. 全局转换 (YAML / JS / Lua)"]
-    GT --> FF["4. Nyanpasu 运行时处理 (字段过滤、受管字段、强制端口与 DNS 接管)"]
+    S["1. 配置来源（单个配置文件或多源组合配置）"] --> PT["2. 配置专属转换（YAML / JS / Lua）"]
+    PT --> GT["3. 全局转换（YAML / JS / Lua）"]
+    GT --> FF["4. Nyanpasu 运行时处理（字段过滤、受管字段、强制端口与 DNS 接管）"]
     FF --> EC["5. 所选内核预检校验并应用生效"]
 ```
 
@@ -76,7 +76,7 @@ flowchart TD
 3. **Nyanpasu 运行时阶段**：依次应用 **Clash 字段过滤**、受管守卫字段[^2]、宿主强制设置（`mixed-port`、控制器、`allow-lan`、**TUN 模式**）以及可选的 **DNS 与 Hosts** 接管。
 4. **预检校验**：候选配置交由当前内核校验；失败时保持原配置运行，可在 **配置 → 检查** 查看每步差异。
 
-继续阅读：[配置、订阅与组合配置](../../features/profiles-and-subscriptions/) 或 [内核、控制通道与运行时字段](../../networking/cores-and-runtime/)。
+继续阅读：[配置、订阅与组合配置](../../features/profiles-and-subscriptions/)或[内核、控制通道与运行时字段](../../networking/cores-and-runtime/)。
 
 [^1]: 在 Linux 内核态（`nftables` / `ip rule`）接管流量，无需 TUN 虚拟网卡。详见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)。
 

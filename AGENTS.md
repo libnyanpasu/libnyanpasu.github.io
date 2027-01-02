@@ -13,7 +13,7 @@ Before changing repository content, read [docs/development/README.md](docs/devel
 - Stage explicit paths only; never `git add .`, `-A`, `--all`, or `*`.
 - Commit subjects are imperative, at most 72 characters, without a trailing period. One commit does one example or one fix.
 - Keep English and Chinese documents in sync: `X.md` and `X.zh-cn.md` change together, in the same commit.
-- Follow the Linear/GitHub Docs style: keep prose concise and restrained, skip explaining common technical knowledge, and offload supplementary concepts via cross-references or Markdown footnotes (`[^1]`). See [Documentation style](docs/development/style.md).
+- Follow the Linear/GitHub Docs style and the Chinese Copywriting Guidelines (`sparanoid/chinese-copywriting-guidelines`) for Simplified Chinese typography: keep prose concise and restrained, skip explaining common technical knowledge, offload supplementary concepts via cross-references or Markdown footnotes (`[^1]`), and follow CJK spacing, full-width punctuation, half-width numerals, and proper-noun casing rules. See [Documentation style](docs/development/style.md).
 - Touch only what the request needs. Do not reformat or rewrite neighboring examples.
 - Link pages by their current path with a trailing slash, never through a path listed in `redirects`, and give every docs page a `description`. See [Search and AI-agent output](docs/development/seo.md).
 

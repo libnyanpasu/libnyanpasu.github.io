@@ -39,7 +39,7 @@ Turn on **Browser access** to open Clash Nyanpasu in any desktop or mobile web b
 
 Unless **Reachable from** is restricted to **This computer** with sign-in made optional, every remote browser or HTTP caller signs in with an **Access Token**:
 
-- **Role presets & custom permissions**: Create short-lived tokens scoped to **Viewer** (read-only), **Operator** (switch proxies/modes without altering system/remote settings), or custom read/write matrices across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`.
+- **Role presets & custom permissions**: Create short-lived tokens scoped to **Viewer** (read-only), **Operator** (switch proxies/modes without altering system/remote settings), or custom read/write matrices across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`. New tokens expire after 30 days unless you choose another period or **Never**.
 - **Browser Sessions**: Inspect active signed-in browser sessions under **Remote Access** and revoke any unfamiliar or expired device immediately.
 - **Visitor CLI onboarding & headless deployments**: Opening **Settings → Nyanpasu → Integrations** inside a remote browser tab presents a visitor-tailored view with ready-to-copy `nyanpasu-cli context add` commands and manual AI skill instructions for your client machine. On headless Linux servers without a desktop UI, you can host this same stack with `nyanpasu-server --http --assets` and administer tokens via `nyanpasu-cli remote` (see [Command-Line and AI Agent Skills](../cli-and-ai-agents/)).
 
@@ -62,6 +62,6 @@ If you also enjoy lightweight community Clash panels such as **Metacubexd**, **Z
 1. Open **Settings → Clash → Control Channel**.
 2. Confirm **Disable HTTP controller in IPC mode** is turned **Off**—otherwise the core shuts down its HTTP port whenever IPC is active, leaving external Web UIs unable to connect.
 3. Review **External Controller** (e.g., `127.0.0.1:9090`) and **Core Secret**. _(If you want another LAN device to open the external core controller directly, change the controller listen host from `127.0.0.1` to `0.0.0.0` and set a strong **Core Secret**.)_
-4. Under **Web UI**, click **Add new** and enter the dashboard URL using host/port/secret placeholders as prompted in the live preview, then click open to launch it in your browser with connection parameters pre-filled.
+4. Under **Web UI**, click **Add new** and enter the dashboard URL using host/port/secret placeholders as prompted in the live preview, then click open to launch it in your browser with connection parameters pre-filled. The address must start with `http://` or `https://`; `localhost` and IP addresses are accepted.
 
 </Steps>

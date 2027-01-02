@@ -18,15 +18,15 @@ Once your profiles and rules are running smoothly, you rarely need to keep the m
   - **WebView Menu**: Opens a compact themed Nyanpasu popup panel with rich proxy-group browsing and live visual indicators.
 - **Left Click & Window Close Behavior**: Choose whether left-clicking the tray icon opens the main window or opens the tray menu (on Linux with **System Menu**, left-click behavior is controlled by your desktop panel), and configure what happens when closing the main window.
 - **Pages in their own windows**: Right-click a page in the navigation bar and choose **Open in New Window** to give it a separate window. The page leaves the main window's navigation bar and returns when you close its window. Links to that page bring its window to the front.
-  - **Navigation Pages** sets what a click does. **Main Window** opens pages in place, and **As Last Time** also brings back the pages that were in their own windows when you quit.
-  - Each page can override the default. A page set to **New Window** stays in the navigation bar, marked with a small badge on its icon, until you click it. To open it in place once, right-click it and choose **Open in Main Window**.
+  - **Page Windows** sets what a click does. **Main Window** opens pages in place, and **As Last Time** also brings back the pages that were in their own windows when you quit.
+  - Under **Set pages individually**, each page can override the default. A page set to **New Window** stays in the navigation bar, marked with a small badge on its icon, until you click it. To open it in place once, right-click it and choose **Open in Main Window**.
   - Pages in their own windows stay open when you close the main window.
 - **Automatic low-memory background throttling (Windows)**: Whenever the main window is closed to the tray or minimized out of sight, Nyanpasu marks the WebView hidden (throttling background animations and high-frequency UI timers while core state stays live) and switches WebView2 to its low memory target level, restoring normal memory priority immediately when you reopen the window. Pairing tray residency with **System Menu** gives the lightest idle footprint.
 - **Tray Proxy Groups Display**: Show proxy groups at the **Top-level** of the tray menu, nest them under a **Collapsed** submenu, or keep them **Hidden** for a minimal tray.
 - **Status Text**: Optionally display live proxy state text beside the tray icon where supported by your OS bar.
 - **Tray Icon Styles & Custom State Icons**:
   - Pick from built-in presets: **Minimal cat** (`Cat (automatic)` adapting to light/dark bars, `White cat`, or `Black cat`) or **Mascot** (full illustrated set), complete with live taskbar/menu-bar/panel previews.
-  - Choose **Custom** to drag built-in icons—or upload your own local images—onto each distinct state (**No Proxy**, **System Proxy**, **TUN Mode**, and **Transparent Proxy**) so a single glance at your taskbar tells you which capture layer is active.
+  - Choose **Custom** to drag built-in icons—or upload your own local images—onto each distinct state (**No Proxy**, **System Proxy**, **TUN Mode**, and **Transparent Proxy**) so a single glance at your taskbar tells you which capture layer is active. Choosing a preset afterwards deletes your custom icons, so Nyanpasu asks first.
 
 <Aside type="note" title="Linux GNOME tray icon extension">
 

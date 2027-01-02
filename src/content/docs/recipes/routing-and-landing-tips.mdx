@@ -9,37 +9,37 @@ sidebar:
 
 import { Aside, Badge, Steps } from "@astrojs/starlight/components";
 
-Two advanced routing scenarios come up constantly in the Clash community: **preventing region-detection mismatches** on streaming or AI platforms, and **chaining a fast transit node into a clean residential/self-hosted landing IP (`dialer-proxy`)**.
+Prevent region-detection leaks on streaming or AI services, and chain a transit proxy into a dedicated landing node using `dialer-proxy`.
 
-## 1. Fix region-detection drift and DNS / IPv6 leaks
+## Fix region drift and DNS or IPv6 leaks
 
-If you select a supported region node in **Proxies**, yet an AI service, streaming site, or IP checker still flags your local country or an unexpected region, run through these four checks in Clash Nyanpasu:
+If a site reports the wrong country despite selecting a supported proxy node, check four settings:
 
-1. **Turn off IPv6 when your nodes are IPv4-only**: If your local ISP provides native IPv6 while your proxy node only handles IPv4, dual-stack websites may connect directly over IPv6 or leak local IPv6 DNS records. Set **IPv6** under **Settings → Clash → Ports & Network** to **Always off** (and keep **IPv6 answers** off under **DNS & Hosts**).
-2. **Route DNS through rules**: Under **Settings → Clash → DNS & Hosts**, enable **Respect rules** (when using Nyanpasu DNS takeover) so foreign resolver queries travel through your proxy exit rather than leaking your local ISP's DNS egress.
-3. **Drop stale persistent connections on switch**: Enable **Close active connections on proxy switch → Current group only** under **Settings → Clash → Core Settings** so switching nodes immediately terminates old HTTP/2 and QUIC sockets.
-4. **Verify every sub-domain in Connections**: Many modern web apps load login tokens, telemetry, or API calls from separate domains (for example `auth.*`, `api.*`, `cdn.*`). Open **Connections**, type the service keyword while loading the page, and confirm every related host hits the same target proxy group rather than splitting across `DIRECT` and `MATCH`.
+1. **Disable IPv6 for IPv4-only nodes**: Set **IPv6** under **Settings → Clash → Ports & Network** to **Always off**, and keep **IPv6 answers** off under **DNS & Hosts**, so dual-stack sites do not bypass the proxy over local IPv6.
+2. **Route DNS through rules**: Under **Settings → Clash → DNS & Hosts**, enable **Respect rules** (when using Nyanpasu DNS takeover) so foreign resolver queries use the proxy exit.
+3. **Close stale connections on switch**: Set **Close active connections on proxy switch** to **Current group only** under **Settings → Clash → Core Settings** to terminate reused HTTP/2 and QUIC sockets on switch.
+4. **Verify auxiliary subdomains in Connections**: Filter **Connections** while loading the service and confirm related hosts (`auth.*`, `api.*`, `cdn.*`) hit the same proxy group rather than splitting across `DIRECT` and `MATCH`.
 
-## 2. Chained / Landing Proxies (`dialer-proxy`) <Badge text="Mihomo Core" variant="note" />
+## Chained landing proxies (`dialer-proxy`) <Badge text="Mihomo Core" variant="note" />
 
-A **chained proxy** (multi-hop relay) sends your traffic through a fast low-latency **entry/transit proxy** (such as an IEPL subscription group) first, and instructs that transit proxy to dial your own **landing/exit proxy** (such as a self-hosted VPS, residential static IP, or corporate bastion host):
+A chained proxy routes traffic through a transit group first, then dials a dedicated landing proxy (such as a self-hosted VPS or residential static IP) from that transit node:
 
 ```mermaid
 flowchart LR
     Device["Clash Nyanpasu"] -->|1. Encrypted hop| Transit["Transit Group / Subscription Node"]
     Transit -->|2. dialer-proxy| Landing["Self-hosted / Residential Landing Node"]
-    Landing -->|3. Clean Exit IP| Target["Target Service"]
+    Landing -->|3. Exit IP| Target["Target Service"]
 ```
 
-### Build a persistent landing chain with a YAML Merge transform
+### Add a landing chain with a YAML Merge transform
 
-Because **Mihomo** supports the `dialer-proxy` field natively on any proxy definition, you can inject your landing node cleanly via a **YAML Merge** transform in **Profiles** so subscription updates never overwrite it:
+Inject the landing node via a **Merge (YAML)** transform so subscription refreshes preserve it:
 
 <Steps>
 
 1. Confirm your active core under **Settings → Clash → Core Manager** is **Mihomo** (or **Mihomo Alpha**).
-2. Check the exact name of the transit proxy group in your active subscription (for example `Transit-Group` or `Proxy`).
-3. In **Profiles**, create a new **Merge (YAML)** transform that appends your landing node with `dialer-proxy` pointing to that transit group, creates a dedicated selector group, and routes target domains to it:
+2. Note the exact transit group name in your subscription (for example `Proxy`).
+3. Create a **Merge (YAML)** transform under **Profiles**:
 
    ```yaml
    append__proxies:
@@ -63,21 +63,21 @@ Because **Mihomo** supports the `dialer-proxy` field natively on any proxy defin
      - DOMAIN-SUFFIX,example.com,Clean-Exit
    ```
 
-4. Enable this transform on your subscription profile and apply changes.
+4. Enable the transform on your profile (or **Global Transforms**) and apply changes.
 
 </Steps>
 
-<Aside type="tip" title="Prefer a graphical configuration form instead of editing YAML?">
-  See the [Proxy Chaining with Residential IP
-  (`dialer-proxy`)](../../transform-examples/dialer-proxy-chain/) recipe for a ready-to-use
-  JavaScript `defineTransform` version that generates a **Configure Options** dialog with masked
-  `format: "password"` credentials, upstream transit-group input, and an editable domain chip list.
+<Aside type="tip" title="Graphical form version">
+  See [Proxy Chaining with Residential IP
+  (`dialer-proxy`)](../../transform-examples/dialer-proxy-chain/) for a JavaScript `defineTransform`
+  version with a **Configure Options** form, masked `format: "password"` credentials, transit-group
+  input, and domain list.
 </Aside>
 
-### Verify and troubleshoot a chained proxy
+### Verify and troubleshoot
 
-- **Confirm both hops in Connections**: Visit `example.com` and check **Connections**—the **Chains** column displays the full multi-hop path confirming traffic traversed both hops.
-- **Latency accumulation & failures**: A chained node's latency equals `Transit RTT + Transit-to-Landing RTT`, and throughput is capped by the slower link. If **Latency Test** on `Landing-Home-SOCKS` reports `Failed` / `Timeout`:
-  1. Test the upstream `Proxy` group node first—if the transit node is dead or blocks your landing server's port, the entire chain fails.
-  2. Check **Logs → Core** for authentication, TLS, or `connect error` messages on the landing hop.
-  3. Remember to URL-encode special characters if importing credentials via URI tools, or quote strings explicitly in YAML as shown above.
+- **Check multi-hop chains**: Visit `example.com` and inspect the **Chains** column in **Connections** to confirm traffic passes through both hops.
+- **Latency and failures**: Total latency equals transit RTT plus transit-to-landing RTT, and throughput is capped by the slower hop. If **Latency Test** reports `Failed` or `Timeout`:
+  1. Test the upstream `Proxy` node first; an unreachable transit node or blocked destination port breaks the entire chain.
+  2. Check **Logs → Core** for authentication, TLS, or connection errors on the landing hop.
+  3. Quote credential strings in YAML (or URL-encode special characters when using URI tools).

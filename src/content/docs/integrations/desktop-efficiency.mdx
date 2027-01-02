@@ -9,54 +9,54 @@ sidebar:
 
 import { Aside } from "@astrojs/starlight/components";
 
-Once your profiles and rules are running smoothly, you rarely need to keep the main Clash Nyanpasu window open. Three desktop tools let you monitor speeds and switch modes from anywhere on your screen.
+Control routing modes, capture layers, and traffic monitoring without keeping the main window open using the system tray, floating widget, and global shortcuts.
 
-## 1. System Tray customization (`Settings → Nyanpasu → Tray & Windows`)
+## System tray
+
+Configure tray behavior under **Settings → Nyanpasu → Tray & Windows**:
 
 - **Tray Menu Mode**:
-  - **System Menu**: Uses your operating system's native context menu—instant opening, zero extra memory, and native platform styling.
-  - **WebView Menu**: Opens a compact themed Nyanpasu popup panel with rich proxy-group browsing and live visual indicators.
-- **Left Click & Window Close Behavior**: Choose whether left-clicking the tray icon opens the main window or opens the tray menu (on Linux with **System Menu**, left-click behavior is controlled by your desktop panel), and configure what happens when closing the main window.
-- **Pages in their own windows**: Right-click a page in the navigation bar and choose **Open in New Window** to give it a separate window. The page leaves the main window's navigation bar and returns when you close its window. Links to that page bring its window to the front.
-  - **Page Windows** sets what a click does. **Main Window** opens pages in place, and **As Last Time** also brings back the pages that were in their own windows when you quit.
-  - Under **Set pages individually**, each page can override the default. A page set to **New Window** stays in the navigation bar, marked with a small badge on its icon, until you click it. To open it in place once, right-click it and choose **Open in Main Window**.
-  - Pages in their own windows stay open when you close the main window.
-- **Automatic low-memory background throttling (Windows)**: Whenever the main window is closed to the tray or minimized out of sight, Nyanpasu marks the WebView hidden (throttling background animations and high-frequency UI timers while core state stays live) and switches WebView2 to its low memory target level, restoring normal memory priority immediately when you reopen the window. Pairing tray residency with **System Menu** gives the lightest idle footprint.
-- **Tray Proxy Groups Display**: Show proxy groups at the **Top-level** of the tray menu, nest them under a **Collapsed** submenu, or keep them **Hidden** for a minimal tray.
-- **Status Text**: Optionally display live proxy state text beside the tray icon where supported by your OS bar.
-- **Tray Icon Styles & Custom State Icons**:
-  - Pick from built-in presets: **Minimal cat** (`Cat (automatic)` adapting to light/dark bars, `White cat`, or `Black cat`) or **Mascot** (full illustrated set), complete with live taskbar/menu-bar/panel previews.
-  - Choose **Custom** to drag built-in icons—or upload your own local images—onto each distinct state (**No Proxy**, **System Proxy**, **TUN Mode**, and **Transparent Proxy**) so a single glance at your taskbar tells you which capture layer is active. Choosing a preset afterwards deletes your custom icons, so Nyanpasu asks first.
+  - **System Menu**: Uses the OS native context menu with zero extra WebView overhead.
+  - **WebView Menu**: Opens a compact themed popup with proxy-group browsing and live indicators.
+- **Left click and window close behavior**: Choose whether left-clicking the tray icon opens the main window or the tray menu (on Linux with **System Menu**, left-click behavior is controlled by your desktop panel), and configure whether closing the main window hides it to the tray or quits.
+- **Pages in their own windows**: Right-click a page in the navigation bar and choose **Open in New Window** to detach it. The page leaves the main window's navigation bar and returns when its window closes. Links to that page focus its window.
+  - **Page Windows** sets default click behavior: **Main Window** opens pages in place; **As Last Time** also restores pages that were detached when you quit.
+  - Under **Set pages individually**, override the default per page. A page set to **New Window** stays in the navigation bar with a small icon badge until clicked. To open it in place once, right-click it and choose **Open in Main Window**.
+  - Detached windows stay open when you close the main window.
+- **Background low-memory throttling (Windows)**: When the main window is closed to the tray or minimized, Nyanpasu hides the WebView (pausing background animations and UI timers while the core keeps running) and sets WebView2 to its low-memory target level, restoring normal priority when reopened. Pairing tray residency with **System Menu** gives the lowest idle footprint.
+- **Tray Proxy Groups Display**: Show proxy groups at the **Top-level** of the tray menu, under a **Collapsed** submenu, or **Hidden**.
+- **Status Text**: Display live proxy state text beside the tray icon where the OS bar supports it.
+- **Tray icon styles and custom state icons**:
+  - Built-in presets: **Minimal cat** (`Cat (automatic)`, `White cat`, `Black cat`) and **Mascot**, with light/dark bar previews.
+  - **Custom**: Drag built-in icons or upload local images onto each state (**No Proxy**, **System Proxy**, **TUN Mode**, **Transparent Proxy**). Switching back to a preset deletes custom icons after confirmation.
 
-<Aside type="note" title="Linux GNOME tray icon extension">
+<Aside type="note" title="Linux GNOME tray icons">
 
-Clash Nyanpasu exposes a standard `StatusNotifierItem` tray icon.
-
-KDE Plasma, XFCE, Cinnamon, and most Wayland bars display it automatically; vanilla **GNOME Shell** hides tray icons unless you install the **AppIndicator and KStatusNotifierItem Support** GNOME extension.
+Clash Nyanpasu exposes a standard `StatusNotifierItem` tray icon. KDE Plasma, XFCE, Cinnamon, and most Wayland bars display it automatically; standard **GNOME Shell** requires the **AppIndicator and KStatusNotifierItem Support** extension.
 
 </Aside>
 
 ### Activity while the window is closed
 
-Open **Activity** to see unresolved issues, running tasks and recent history. If you close the window and leave Nyanpasu running in the tray, core restarts, sync results and download progress stay available when you reopen it. Quitting the app ends that history. The app keeps up to 200 history entries, counting a task and its subtasks as one entry.
+Open **Activity** to inspect unresolved issues, running tasks, and recent history. While Nyanpasu stays in the tray, core restarts, sync results, and download progress remain recorded until you quit the app. History keeps up to 200 entries (a task and its subtasks count as one entry).
 
-**Mark all as read** clears the unread indicator. An unresolved problem stays on the list until it recovers. **Clear all history** skips active problems and their linked tasks. You can undo the latest clear once from the same window within 60 seconds. Newer activity stays in place.
+- **Mark all as read** clears the unread indicator; unresolved issues remain listed until they recover.
+- **Clear all history** skips active problems and their linked tasks. You can undo the latest clear once from the same window within 60 seconds without losing newer entries.
+- **Send system notifications when the window is hidden** is enabled by default (including when minimized) for persistent problems or user-started tasks finishing after at least 10 seconds. Windows portable builds skip system notifications, and OS notification settings may suppress them. Reopen Nyanpasu and select **Activity** for details.
 
-**Send system notifications when the window is hidden** is on by default. It also applies to minimized windows. You may receive a brief reminder for a persistent problem or a user-started task that finishes after at least 10 seconds. The Windows portable build skips these reminders. Your operating system can suppress them. To see details, reopen Nyanpasu and select **Activity**.
+## Floating network statistic widget
 
-## 2. Floating Network Statistic Widget (`Settings → Nyanpasu → Widget`)
+Configure under **Settings → Nyanpasu → Widget**:
 
-Need an always-on-top live speed and status monitor on your desktop?
+- Set **Network Statistic Widget** to **Compact**, **Detailed**, or **Disabled**.
+- Colors follow your [theme](../theme-and-css/) (source color, scheme style, contrast, and color spec).
+- Under **Widget Logo**:
+  - Enable **Follow Proxy State** to switch the emblem across **No Proxy**, **System Proxy**, and **TUN Mode**.
+  - Set **Icon Source** to **Same as tray** or **Separate set**.
 
-- Set **Network Statistic Widget** to **Compact** (minimal speed pill) or **Detailed** (richer throughput readout), or **Disabled** to hide it.
-- The widget takes its colors from your [theme](../theme-and-css/): source color, scheme style, contrast and color spec.
-- Configure **Widget Logo**:
-  - Enable **Follow Proxy State** so the floating widget's emblem changes dynamically across **No Proxy**, **System Proxy**, and **TUN Mode** just like your tray icon.
-  - Set **Icon Source** to **Same as tray** or pick a **Separate set** specifically for the desktop widget.
+## Global keyboard shortcuts
 
-## 3. Global Keyboard Shortcuts (`Settings → Nyanpasu → Keyboard Shortcuts`)
-
-Bind system-wide hotkeys that respond even when Clash Nyanpasu is minimized to the tray:
+Bind system-wide hotkeys under **Settings → Nyanpasu → Keyboard Shortcuts** (active while the desktop app is running):
 
 | Category              | Bindable actions                                                                                     |
 | :-------------------- | :--------------------------------------------------------------------------------------------------- |
@@ -66,4 +66,4 @@ Bind system-wide hotkeys that respond even when Clash Nyanpasu is minimized to t
 | **TUN Mode**          | **Toggle TUN Mode**, **Enable TUN Mode**, or **Disable TUN Mode**                                    |
 | **Transparent Proxy** | **Toggle Transparent Proxy**, **Enable Transparent Proxy**, or **Disable Transparent Proxy** (Linux) |
 
-Click any row, press your desired key combination (avoiding combinations already claimed by your OS or window manager), and confirm no registration warning appears. Note that global shortcuts are only active while Clash Nyanpasu is running in the desktop app.
+Click a row, press your key combination, and confirm no registration warning appears (avoid shortcuts already claimed by your OS or window manager).

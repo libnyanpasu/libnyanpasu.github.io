@@ -1,6 +1,6 @@
 ---
-title: "Multi-Source Logs and Event Logbook"
-description: "Filter Core, Application, and Service logs, inspect Meow event logbooks, tune Zstandard log compression, and export auto-redacted diagnostic bundles."
+title: "Logs and Event Logbook"
+description: "Query Core, Application, and Service logs, use the Meow event logbook, configure rotation and Zstandard compression, and export redacted diagnostics."
 sidebar:
   order: 5
   label: "Logs"
@@ -9,63 +9,54 @@ sidebar:
 
 import { Aside, Badge } from "@astrojs/starlight/components";
 
-Unlike single-stream Clash clients that only display recent core console lines in memory, Clash Nyanpasu 2.0 provides unified, persistent log indexing across all three runtime components under **Logs**:
+**Logs** indexes persistent logs across three runtime components:
 
-| Log source           | What it records                                                                                                                                   | When to check it                                                                                           |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------- |
-| **Core (`内核`)**    | Outbound dialing errors (`EOF`, TLS handshake timeouts), DNS cache hits/queries, Sniffer host extraction, rule matches, and provider pull errors. | Websites fail to load, nodes time out, or rules behave unexpectedly.                                       |
-| **App (`应用程序`)** | Desktop UI lifecycle, subscription sync runs, profile transform compilation, settings commits, and local RPC/HTTP server events.                  | A subscription fails to import, hotkeys fail to register, or a setting warns of degradation.               |
-| **Service (`服务`)** | Elevated `nyanpasu-service` daemon lifecycle, core process spawning under `SYSTEM`/`root`, and Linux transparent proxy nftables/iproute setup.    | **Service Mode** falls back to local execution, TUN lacks privileges, or transparent proxy fails to apply. |
+| Source      | What it records                                                                 | When to inspect                                                          |
+| :---------- | :------------------------------------------------------------------------------ | :----------------------------------------------------------------------- |
+| **Core**    | Outbound dial errors (`EOF`, TLS timeouts), DNS, Sniffer, rule hits, providers. | Sites fail to load, nodes time out, or rules misroute.                   |
+| **App**     | UI lifecycle, subscription syncs, transform builds, settings commits, RPC/HTTP. | Imports fail, hotkeys fail to register, or settings warn of degradation. |
+| **Service** | `nyanpasu-service` daemon lifecycle, elevated core spawns, Linux TPROXY setup.  | **Service Mode** falls back to local execution or TUN fails to start.    |
 
-<Aside type="note" title="Service log availability">
+Querying **Service** logs requires an up-to-date installed service. If prompted, update it under **Settings → System → Service & Startup**.
 
-Querying **Service** logs requires an up-to-date installed system service.
+## Query, filter, and inspect JSON
 
-If the page prompts that the current service version does not support log queries, update the service under **Settings → System → Service & Startup**.
+- **Level rail**: Filter by `All Levels`, `Trace`, `Debug`, `Info`, `Warning`, `Error`, or `Fatal`.
+- **Time window and target**: Narrow results by local **Start time** / **End time**, literal substring, or exact internal **Target** module.
+- **Rotation selector**: Switch between **Current file (follows rotation)** and archived files, or click **Load older records**.
+- **Auto-scroll**: Scrolling up pauses tailing; click **Resume live follow** to re-attach.
+- **Raw payload**: Click **View JSON** or **Copy** on any row to inspect the full untruncated record.
 
-</Aside>
+## Meow Event Logbook
 
-## Search, filter, and inspect raw JSON
+<Badge text="Meow Core Only" variant="note" /> With **Meow** or **Meow Alpha** active, **Logs**
+exposes a structured **Logbook** view filterable by event category.
 
-The **Logs** toolbar and sidebar give you structured query controls over live and historical log files:
+## Levels, rotation, and storage limits
 
-- **Log Level Rail**: Filter instantly by `All Levels`, `Trace`, `Debug`, `Info`, `Warning`, `Error`, or `Fatal`.
-- **Time Window & Exact Target**: Narrow large log files using **Start time** and **End time** (in local time), literal message substring search, or exact internal **Target** module matching.
-- **File Rotation Selector**: Switch between **Current file (follows rotation)** and archived historical log files, or click **Load older records** when searching back in time.
-- **Pause & Resume Live Follow**: Scrolling up pauses auto-scroll so lines do not jump away while you read; click **Resume live follow** to jump back to real-time tailing.
-- **View JSON**: Long log lines show a clean preview in the list—click **View JSON** (or **Copy**) on any entry to inspect its full untruncated payload and structured metadata fields.
+Configure log collection under **Settings → Nyanpasu → Logs & History**:
 
-## Meow Event Logbook (`事件簿`)
+- **Application log level**: `trace`, `debug`, `info`, `warn`, `error`, or `silent`.
+- **Core log level**: `silent`, `error`, `warning`, `info`, or `debug` (keep `info` or `warning` daily; use `debug` only while diagnosing).
+- **Core log compression**: **Off**, **Built-in dictionary** (Zstandard dictionary tuned for Clash/Mihomo logs), or **Trained from logs** (builds a dictionary from your local shards).
 
-<Badge text="Meow Core Only" variant="note" /> When the active engine is **Meow** or **Meow Alpha**,
-**Logs** unlocks a dedicated **Logbook** view tailored to Meow's structured event stream, allowing
-you to filter directly by event category without wading through raw text lines.
-
-## Configure log levels, rotation, and compression
-
-Open **Settings → Nyanpasu → Logs & History** to balance diagnostic detail against disk usage:
-
-- **Application Log Level**: Choose `trace`, `debug`, `info`, `warn`, `error`, or `silent`, along with **Max log files** and **Max single log file size**.
-- **Core Log Level**: Set the verbosity reported by the proxy core (`silent`, `error`, `warning`, `info`, `debug`). Keep daily usage on `info` or `warning`; switch to `debug` temporarily when diagnosing DNS or TLS issues.
-- **Core Log Storage & Compression**:
-  - Adjust **Core log shard size** (rotation threshold) and **Core log max storage** cap.
-  - Enable **Core log compression**: choose **Off**, **Built-in dictionary** (fast Zstandard dictionary tuned for Clash/Mihomo log patterns), or **Trained from logs** (builds a custom compression dictionary from your own log shards to shrink storage footprint dramatically).
-
-Click a file count or size to see all presets. Pick one to save it immediately, or type a whole number and press **Enter** or move focus away. If the value is outside the range, **Enter** shows the error and leaving the field restores the previous value. **Esc** closes the list. Press it again to cancel the edit.
+Click a file count or size to open its presets. Pick a preset to save immediately, or type a whole number and press **Enter** or blur the field. Out-of-range values show an error on **Enter** and revert on blur. Press **Esc** once to close the list and again to cancel the edit.
 
 | Setting                | Range                               | Default |
-| ---------------------- | ----------------------------------- | ------- |
+| :--------------------- | :---------------------------------- | :------ |
 | Max Log Files          | 1–365                               | 7       |
 | Max Log File Size      | 1–1024 MiB                          | 10 MiB  |
 | Core Log Rotation Size | 4–256 MiB                           | 16 MiB  |
 | Core Log Storage Limit | Twice the rotation size to 4096 MiB | 64 MiB  |
 
-The storage limit must fit at least two core log files. Increasing the rotation size to 45 MiB raises a 64 MiB limit to 90 MiB automatically. Presets below the current minimum are disabled.
+The storage limit must fit at least two core log files. Raising rotation size to 45 MiB automatically raises a 64 MiB limit to 90 MiB; presets below the current minimum are disabled.
 
-## Diagnostic archive (`Help → Collect Logs`) and terminal `collect`
+## Diagnostic archive (`Help → Collect Logs`)
 
-When preparing a bug report, choose **Help → Collect Logs** from the top menu bar (in remote browser sessions, this downloads `/bridge/logs/archive` directly):
+Choose **Help → Collect Logs** from the top menu bar (in remote browser sessions, downloads `/bridge/logs/archive` directly):
 
-- **Native Slint reporter window**: On desktop, Nyanpasu opens a WebView-independent native reporter showing step-by-step collection progress, selectable host and environment facts, one-click clipboard copy, a pre-filled GitHub Issue button, and a button to reveal the generated `.zip` file. **Nothing is uploaded automatically.**
-- **3-day / `16 MiB` cap & automatic redaction**: The archive (`logs/diagnostics/clash-nyanpasu-diagnostics-*.zip` inside your Data directory) includes host/WebView facts and the **last 3 days** of application and core logs (capped at **`16 MiB`**), passing text through built-in path and credential redaction (`redact_text`). Always double-check and scrub custom private domains, server IPs, or subscription URLs before attaching the archive publicly (see [Symptom-Based Troubleshooting](../../troubleshooting/symptom-guide/)).
-- **Terminal inspection when the GUI cannot open**: Run `clash-nyanpasu -v` to print build commit and toolchain metadata, or `clash-nyanpasu collect` to print the full host, path, and WebView environment report directly to standard output without launching the GUI.
+- **Native reporter**: Opens a WebView-independent Slint window showing collection progress, host/environment facts, clipboard copy, a pre-filled GitHub Issue link, and a button to reveal the `.zip`. Nothing is uploaded automatically.
+- **Scope and redaction**: Writes `logs/diagnostics/clash-nyanpasu-diagnostics-*.zip` in your Data directory with host/WebView metadata and the **last 3 days** of app and core logs (up to **`16 MiB`**), passed through `redact_text`[^1].
+- **Terminal fallback**: If the GUI cannot open, run `clash-nyanpasu -v` for build metadata or `clash-nyanpasu collect` to print the host and WebView report to stdout.
+
+[^1]: `redact_text` strips home paths and common credentials, but review the archive and remove private domains, server IPs, or subscription URLs before posting publicly. See [Troubleshooting](../../troubleshooting/symptom-guide/).

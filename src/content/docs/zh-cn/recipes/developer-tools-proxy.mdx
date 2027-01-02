@@ -1,6 +1,6 @@
 ---
-title: "终端、Git、WSL2 与 Docker 代理实战"
-description: "结合 Clash Nyanpasu 的端口策略与托盘一键复制环境变量功能，打通命令行终端、Git HTTPS/SSH、WSL2、Docker 及各类包管理器代理。"
+title: "终端、Git、WSL2 与 Docker 代理配置"
+description: "通过 Clash Nyanpasu 混合端口或 TUN 模式为终端、Git HTTPS/SSH、WSL2、Docker 与包管理器配置代理。"
 sidebar:
   order: 1
   label: "开发工具"
@@ -9,26 +9,25 @@ sidebar:
 
 import { Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-终端命令行程序（`curl`、`git`、`ssh`、`npm`、`pip`、`cargo`）、**WSL2** 子系统与 **Docker** 守护进程默认**不会读取**操作系统的“系统代理”设置。在 Clash Nyanpasu 中打通开发环境有两种主流方案：
+命令行工具（`curl`、`git`、`ssh`、`npm`、`pip`、`cargo`）、**WSL2** 与 **Docker** 默认忽略操作系统 **系统代理**。两种方式可覆盖它们：
 
-1. **零配置全局接管**：启用 **服务模式 + TUN 模式**（详见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)），在虚拟网卡层无感接管终端与本地子系统流量。
-2. **显式连接混合端口**：让开发工具按需连接 Nyanpasu 的**混合端口（Mixed Port）**——无需常驻管理员服务，指哪打哪、互不干扰。
+1. **设备级接管**：启用 **服务模式** 与 **TUN 模式**（参见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)）。
+2. **显式指向混合端口**：将单个工具指向 Nyanpasu 的 **混合端口**，无需开启 TUN。
 
-## 第 0 步：确认生效混合端口与善用“复制环境变量”
+## 确认当前混合端口
 
-许多网上教程一律让你填 `7890` 端口，但在 Nyanpasu 2.0 中动手前请先核对端口策略：
+写入 `7890` 前，先查看 **设置 → Clash → 端口与网络 → 端口设置 → 混合端口**：
 
-- 打开 **设置 → Clash → 端口与网络 → 端口设置 → 混合端口**。
-- 如果端口策略处于 **允许回退** 或 **随机**，一旦起始端口被其他软件占用，实际监听端口会顺延变化（卡片上会显示 `当前 <实际端口>`），导致写死端口的脚本连接被拒绝！
-- **需要写入长期配置文件（如 `.ssh/config`、WSL2、Docker）时**：请先将**混合端口**策略改为 **固定**（例如固定在 `7890`）。
-- **仅在当前终端窗口临时走代理时**：直接右键点击 Nyanpasu **托盘图标 → 复制环境变量**，按终端类型选择 **Shell 环境变量**、**Cmd 环境变量** 或 **Pwsh 环境变量**——应用会自动带入**当前真实生效的混合端口**，粘贴到终端回车即用！
+- 策略为 **允许回退** 或 **随机** 时，起始端口被占用后实际端口（`当前 <端口>`）会变化。
+- **长期配置文件**（`.ssh/config`、WSL2、Docker）：将 **混合端口** 策略设为 **固定**（例如 `7890`）。
+- **单次终端会话**：右键 **托盘图标 → 复制环境变量**，选择 **Shell 环境变量**、**Cmd 环境变量** 或 **Pwsh 环境变量**，自动填入当前生效端口。
 
-## 1. 终端命令行（Bash / Zsh / PowerShell / CMD）
+## 终端代理（Bash / Zsh / PowerShell / CMD）
 
 <Tabs>
 <TabItem label="macOS / Linux (Bash & Zsh)">
 
-可直接使用 **托盘菜单 → 复制环境变量 → Shell 环境变量**，或在 `~/.zshrc` / `~/.bashrc` 中添加快捷开关函数（以下以固定混合端口 `7890` 为例）：
+粘贴 **托盘菜单 → 复制环境变量 → Shell 环境变量**，或在 `~/.zshrc` / `~/.bashrc` 中添加开关函数（以固定端口 `7890` 为例）：
 
 ```bash
 proxy_on() {
@@ -44,12 +43,12 @@ proxy_off() {
 }
 ```
 
-建议使用 `socks5h://`（末尾带 `h`），让 `curl` 等程序将域名直接交给 Clash Nyanpasu 远端解析，避免本机先发起直连 DNS 查询遭遇污染。
+使用 `socks5h://` 让客户端通过代理解析域名而非本地解析。
 
 </TabItem>
 <TabItem label="Windows PowerShell">
 
-临时使用可直接点 **托盘菜单 → 复制环境变量 → Pwsh 环境变量**；长期使用可写入 PowerShell `$PROFILE`：
+使用 **托盘菜单 → 复制环境变量 → Pwsh 环境变量**，或写入 `$PROFILE`：
 
 ```powershell
 function proxy-on {
@@ -76,20 +75,20 @@ set https_proxy=http://127.0.0.1:7890
 </TabItem>
 </Tabs>
 
-## 2. Git 代码拉取（HTTPS 与 SSH 协议分开配置）
+## Git（HTTPS 与 SSH）
 
-很多开发者配了 `git config http.proxy` 后发现 `git push` 依然超时，原因在于 `http.proxy` **只对 `https://` 仓库生效，对 `git@github.com:...` 的 SSH 协议完全无效**。以下按固定混合端口 `7890` 分别配置：
+Git 的 `http.proxy` 仅对 `https://` 远程地址生效，不影响 `git@github.com:...` SSH 连接。按固定混合端口 `7890` 分别配置：
 
 <Tabs>
 <TabItem label="Git HTTPS（仅限定 GitHub）">
 
-建议加上域名限定，避免公司内网自建的 GitLab / Gitea 仓库也被迫绕道代理：
+限定到 `github.com`，避免内网 Git 服务器走代理：
 
 ```bash
 git config --global http.https://github.com.proxy socks5h://127.0.0.1:7890
 ```
 
-如需取消：
+取消配置：
 
 ```bash
 git config --global --unset http.https://github.com.proxy
@@ -98,7 +97,7 @@ git config --global --unset http.https://github.com.proxy
 </TabItem>
 <TabItem label="Git SSH (macOS / Linux)">
 
-编辑 `~/.ssh/config`，使用系统自带的 `nc` 通过 SOCKS5（`-X 5`）连接混合端口；若所在网络封锁了 `22` 端口，可同步切至 `ssh.github.com:443`：
+在 `~/.ssh/config` 中配置 `ProxyCommand`（使用 `ssh.github.com:443` 可绕过被封锁的 `22` 端口）：
 
 ```ssh-config
 Host github.com
@@ -111,7 +110,7 @@ Host github.com
 </TabItem>
 <TabItem label="Git SSH (Windows)">
 
-Git for Windows 默认自带 `connect.exe` 工具，编辑 `C:\Users\<你的用户名>\.ssh\config`：
+Git for Windows 在 `mingw64/bin` 中附带 `connect.exe`。编辑 `C:\Users\<你的用户名>\.ssh\config`：
 
 ```ssh-config
 Host github.com
@@ -121,19 +120,17 @@ Host github.com
   ProxyCommand connect -S 127.0.0.1:7890 %h %p
 ```
 
-保存后在终端执行 `ssh -T git@github.com`，并打开 Nyanpasu 的 **连接** 页面即可看到命中的 `ssh.github.com` 代理链。
+运行 `ssh -T git@github.com` 并在 **连接** 页确认连接。
 
 </TabItem>
 </Tabs>
 
-## 3. Windows WSL2 子系统互通
-
-WSL2 访问宿主机 Clash Nyanpasu 取决于你的 WSL 网络架构：
+## Windows WSL2
 
 <Tabs>
-<TabItem label="Win11 镜像网络模式 (最省心推荐)">
+<TabItem label="Windows 11 镜像网络模式（推荐）">
 
-在 Windows 11 22H2 及更新版本中，编辑 `C:\Users\<你的用户名>\.wslconfig` 开启镜像网络后，WSL2 与 Windows 共享 `127.0.0.1` 回环地址：
+Windows 11 22H2+ 可在 `C:\Users\<你的用户名>\.wslconfig` 中启用镜像网络，与 Windows 共享 `127.0.0.1`：
 
 ```ini
 [wsl2]
@@ -142,20 +139,18 @@ autoProxy=true
 dnsTunneling=true
 ```
 
-在 PowerShell 执行 `wsl --shutdown` 重启子系统后，WSL2 内不仅可以直接使用 `127.0.0.1:<混合端口>`，宿主机开启 **TUN 模式** 时也能直接覆盖 WSL2，无需开启局域网连接。
+在 PowerShell 执行 `wsl --shutdown`。WSL2 内可直接使用 `http://127.0.0.1:<混合端口>`，Windows **TUN 模式** 也会覆盖 WSL2，无需开启 **允许局域网连接**。
 
 </TabItem>
-<TabItem label="传统 NAT 虚拟网卡模式">
+<TabItem label="默认 NAT 模式">
 
-默认 NAT 模式下，WSL2 内的 `127.0.0.1` 指向虚拟机自身，必须通过 `vEthernet (WSL)` 虚拟局域网访问宿主机：
+NAT 模式下 WSL2 的 `127.0.0.1` 指向虚拟机自身，需通过 `vEthernet (WSL)` 连接宿主机：
 
 <Steps>
 
-1. 打开 Nyanpasu **设置 → Clash → 端口与网络**：
-   - 将**混合端口**设为**固定**（如 `7890`）。
-   - 开启 **允许局域网连接**（点击该行左侧的**局域网地址**即可查看虚拟网卡对应的 IP 与端口）。
-2. **放行 Windows 防火墙**（最常踩坑一步！）：Windows Defender 防火墙默认常将 `vEthernet (WSL)` 视为公用网络并静默丢弃入站包，请在防火墙高级设置中放行当前内核程序或 TCP `7890` 入站规则。
-3. 在 WSL2 的 `~/.bashrc` 或 `~/.zshrc` 中动态提取宿主机网关 IP：
+1. 打开 **设置 → Clash → 端口与网络**，将 **混合端口** 设为 **固定**（`7890`），并开启 **允许局域网连接**（点击该行左侧查看 **局域网地址**）。
+2. 在 **Windows Defender 防火墙** 中允许 `vEthernet (WSL)` 访问当前内核可执行文件或 TCP `7890` 端口。
+3. 在 WSL2 `~/.bashrc` 或 `~/.zshrc` 中动态获取宿主机 IP：
 
    ```bash
    win_ip=$(ip route show default | awk '{print $3}')
@@ -169,10 +164,10 @@ dnsTunneling=true
 </TabItem>
 </Tabs>
 
-## 4. Docker 拉取镜像与各类包管理器
+## Docker 与包管理器
 
-- **Docker 拉取镜像（`docker pull`）**：`docker pull` 由后台 `dockerd` 服务发起，你在当前终端里 `export https_proxy` 对它完全无效！
-  - **Docker Desktop（Windows / macOS）**：打开 **Docker Desktop → Settings → Resources → Proxies**，启用 **Manual proxy configuration**，在 HTTP 与 HTTPS 栏填入 `http://127.0.0.1:7890` 并点击 Apply & Restart。
-  - **Linux 原生 Docker**：新建 `/etc/systemd/system/docker.service.d/http-proxy.conf`，写入 `Environment="HTTP_PROXY=http://127.0.0.1:7890" "HTTPS_PROXY=http://127.0.0.1:7890" "NO_PROXY=localhost,127.0.0.1"`，然后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker`。
-- **容器内业务访问宿主机代理**：在容器中使用 `http://host.docker.internal:7890`（Linux 桥接网络下需同时在 Nyanpasu 中开启**允许局域网连接**）。
-- **包管理器建议**：`npm`、`pnpm`、`pip`、`cargo`、`brew` 均原生读取当前终端的 `HTTPS_PROXY` 环境变量——日常强烈推荐通过**托盘复制环境变量**按需临时生效，避免在 `~/.npmrc` 或 `~/.cargo/config.toml` 中写死全局代理，防止以后关闭 Nyanpasu 时包管理器全部报错。
+- **Docker 拉取镜像**：`docker pull` 由后台守护进程发起，不读取当前终端环境变量。
+  - **Docker Desktop（Windows / macOS）**：打开 **Docker Desktop → Settings → Resources → Proxies**，启用 **Manual proxy configuration**，HTTP 与 HTTPS 均填 `http://127.0.0.1:7890`。
+  - **Linux `dockerd`**：创建 `/etc/systemd/system/docker.service.d/http-proxy.conf`，写入 `Environment="HTTP_PROXY=http://127.0.0.1:7890" "HTTPS_PROXY=http://127.0.0.1:7890" "NO_PROXY=localhost,127.0.0.1"`，然后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker`。
+- **容器访问宿主机代理**：使用 `http://host.docker.internal:7890`（Linux 桥接网络需开启 **允许局域网连接**）。
+- **包管理器**：`npm`、`pnpm`、`pip`、`cargo`、`brew` 均读取终端 `HTTPS_PROXY`。优先通过 **托盘菜单 → 复制环境变量** 临时设置，避免在 `~/.npmrc` 或 `~/.cargo/config.toml` 中写死代理导致关闭 Nyanpasu 后报错。

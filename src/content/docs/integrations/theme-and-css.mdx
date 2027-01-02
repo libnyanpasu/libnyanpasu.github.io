@@ -1,61 +1,61 @@
 ---
 title: "Material You Themes, Layout Presets, and Custom CSS"
-description: "Personalize Clash Nyanpasu with HCT source colors, contrast tiers, 2025/2021 color specs, bundled sidebar CSS presets, and Monaco data-slot Less stylesheets."
+description: "Customize Clash Nyanpasu with HCT source colors, contrast levels, 2025/2021 color specs, bundled layout presets, and data-slot CSS or Less stylesheets."
 sidebar:
   order: 2
   label: "Themes & CSS"
   subtitle: "Material You palettes and custom CSS"
 ---
 
-import { Aside, Badge } from "@astrojs/starlight/components";
+import { Aside } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 2.0 is built around **Material Design 3 (Material You)** dynamic color science and exposes first-class layout presets alongside a full Monaco CSS/Less injection engine under **Settings → Nyanpasu → User Interface**.
+Configure themes, layout presets, and custom CSS/Less stylesheets under **Settings → Nyanpasu → User Interface**.
 
-## 1. Material You Dynamic Theme Engine
+## Material You theme engine
 
-Every surface, button, indicator, and chart token in Nyanpasu derives harmoniously from a single **Source color**:
+UI surfaces, controls, indicators, and charts derive from a single **Source color**:
 
-- **Theme Mode**: Choose **Light**, **Dark**, or **System** (follows your OS light/dark schedule automatically).
+- **Theme Mode**: **Light**, **Dark**, or **System**.
 - **Source Color**:
-  - **System accent** _(Default)_: Follows your operating system's accent color, including later changes. On Linux this needs a desktop whose XDG settings portal reports one (such as GNOME 47+ or KDE Plasma 6). Without an accent color, Nyanpasu uses blue.
-  - **Presets & HCT Picker**: Pick a curated swatch, enter a **Hex source color**, or dial exact perceptual **Hue**, **Chroma**, and **Tone** sliders while previewing a live mockup before clicking apply.
-- **7 Palette Scheme Styles**: Control how your chosen source color expands across primary, secondary, tertiary, and neutral background surfaces:
-  - **Tonal Spot** _(Default)_: Calm neutral surfaces faithful to your source hue.
-  - **Expressive**: Playful accent hues shifted away from the source color for energetic contrast.
-  - **Vibrant**: Maximum chroma primary accents paired with lively secondary and tertiary tones.
-  - **Fidelity**: Keeps the primary accent as close to your exact source color as possible, even at high chroma.
-  - **Content**: Derives a cohesive palette the way media players sample album artwork.
-  - **Neutral**: Near-grayscale restraint with only a subtle whisper of tint.
-  - **Monochrome**: Pure grayscale tonal steps for maximum editorial clarity.
-- **Contrast and Color Spec**:
-  - **Contrast**: Choose **Reduced** (`-1`), **Standard** (`0`), **Medium** (`0.5`), or **High** (`1`) to raise border and text legibility on bright displays or low-vision setups.
-  - **Color Spec**: Switch between **M3 Expressive · 2025** _(Android 16 tone curves with brighter containers, softer dark surfaces, and expressive fixed colors)_ and **Material You · 2021** _(original Android 12 dynamic color tones for a flatter, classic look)_.
-- **Typography, Narrow-Window Dock & File Handling**:
-  - Toggle **Use system font** for crisper low-DPI rendering with your OS UI font, and set **File opener** to open profile files in an external code editor when preferred.
-  - Snap the main window narrow against a screen edge to activate Nyanpasu's compact layout automatically: navigation floats on a translucent glass bottom bar, wide tables in **Connections** and **Rules** switch to compact cards, and **Logs** / **Traffic** present touch-friendly navigation hubs.
-  - Windows between 600 and 899 px wide, such as tablets and unfolded foldables, keep the bottom bar and show two panes: **Settings**, **Proxies**, and **Profiles** place their sidebar beside the page, and **Connections** places the cards beside the selected connection's details.
+  - **System accent** _(default)_: Tracks the OS accent color. On Linux this requires an XDG settings portal that exposes an accent color (such as GNOME 47+ or KDE Plasma 6); otherwise Nyanpasu falls back to blue.
+  - **Presets and HCT picker**: Choose a swatch, enter a **Hex source color**, or adjust **Hue**, **Chroma**, and **Tone** sliders with a live preview before applying.
+- **Scheme styles**:
+  - **Tonal Spot** _(default)_: Neutral surfaces aligned with the source hue.
+  - **Expressive**: Accent hues shifted away from the source color for higher variety.
+  - **Vibrant**: High-chroma primary, secondary, and tertiary accents.
+  - **Fidelity**: Keeps the primary accent close to the exact source color, including at high chroma.
+  - **Content**: Derives a cohesive palette similar to album-art color extraction.
+  - **Neutral**: Near-grayscale palette with minimal tint.
+  - **Monochrome**: Grayscale tonal steps only.
+- **Contrast and color spec**:
+  - **Contrast**: **Reduced** (`-1`), **Standard** (`0`), **Medium** (`0.5`), or **High** (`1`).
+  - **Color Spec**: **M3 Expressive · 2025** (Android 16 tone curves) or **Material You · 2021** (Android 12 tone curves).
+- **Typography, responsive layout, and file opener**:
+  - Enable **Use system font** to render with the OS UI font. Set **File opener** to open profile files in an external editor.
+  - Narrow windows switch automatically to a compact layout: floating bottom navigation bar, card lists in **Connections** and **Rules**, and compact navigation hubs in **Logs** and **Traffic**.
+  - Medium windows (600–899 px wide) keep the bottom bar and show two panes: **Settings**, **Proxies**, and **Profiles** display their sidebar beside the page, and **Connections** shows the card list beside the selected connection's details.
 
-## 2. Bundled CSS Layout Presets <Badge text="One-Click Layouts" variant="tip" />
+## Bundled CSS layout presets
 
-Want to switch the app's navigation bar into a classic left sidebar without writing a single line of CSS? Open **Settings → Nyanpasu → User Interface → Custom CSS** and inspect **Bundled presets**:
+Open **Settings → Nyanpasu → User Interface → Custom CSS** and toggle presets under **Bundled presets**:
 
-| Preset name                                      | Effect                                                                                                                  | Compatibility notes                                                              |
-| :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| **Vertical Navbar (`竖向导航栏`)**               | Places a vertical sidebar on the left with icon + text rows, pill-shaped active indicator, and rounded content surface. | Enable **either** Vertical Navbar **or** Material You Sidebar, not both at once. |
-| **Material You Sidebar (`Material You 侧边栏`)** | Places a compact Material 3 icon-only navigation rail on the left with rounded indicators and content surface.          | Mutually exclusive with **Vertical Navbar**.                                     |
-| **Left-Aligned Title Bar (`靠左标题栏`)**        | Aligns the app title, logo, and menu bar to the left of the title bar right after the window traffic-light buttons.     | **macOS only**.                                                                  |
+| Preset                     | Effect                                                                                                   | Notes                                                                    |
+| :------------------------- | :------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| **Vertical Navbar**        | Left vertical sidebar with icon + label rows, pill active indicator, and rounded content surface.        | Enable either **Vertical Navbar** or **Material You Sidebar**, not both. |
+| **Material You Sidebar**   | Left icon-only Material 3 navigation rail with rounded indicators and content surface.                   | Mutually exclusive with **Vertical Navbar**.                             |
+| **Left-Aligned Title Bar** | Aligns the app title, logo, and menu bar to the left of the title bar next to the window traffic lights. | **macOS only**.                                                          |
 
-Want to tweak a preset's width, font size, or padding? Open the preset's row menu and choose **Duplicate to edit**—Nyanpasu creates an editable copy in your custom CSS list!
+To modify a preset, open its row menu and select **Duplicate to edit** to create an editable copy in your custom CSS list.
 
-## 3. Writing Custom CSS and Less
+## Custom CSS and Less
 
-In addition to bundled presets, you can maintain multiple named **Custom CSS** stylesheets, toggle each one independently, and drag to reorder them (**Bundled presets** apply first, followed by your enabled **Custom CSS** items from top to bottom).
+Create multiple named **Custom CSS** entries, toggle each independently, and drag to reorder them. **Bundled presets** apply first, followed by enabled **Custom CSS** items from top to bottom.
 
-### Recommended `data-slot` selectors
+### Stable `data-slot` selectors
 
-Clash Nyanpasu attaches stable `data-slot` attributes across UI containers and provides automatic completion inside the built-in Monaco CSS editor (type `[data-slot="` or `app-` to trigger suggestions). Prefer `data-slot` hooks over internal generated framework class names, which can change across releases.
+Nyanpasu exposes `data-slot` attributes on UI containers with completion in the built-in Monaco editor (type `[data-slot="` or `app-`). Prefer `data-slot` hooks over generated framework class names, which can change across releases.
 
-You can write standard attribute selectors or Nyanpasu's shorthand element syntax (compiled automatically to `[data-slot="..."]` before injection):
+Use either standard attribute selectors or shorthand element syntax (compiled to `[data-slot="..."]` before injection):
 
 ```css
 /* Both rules target [data-slot="app-root"] */
@@ -70,7 +70,7 @@ profile-card:hover,
 }
 ```
 
-Full **Less** syntax (variables, nesting, mixins, media queries) is also supported out of the box:
+**Less** variables, nesting, mixins, and media queries are supported directly:
 
 ```less
 @card-radius: 8px;
@@ -85,15 +85,12 @@ profile-card {
 }
 ```
 
-<Aside type="caution" title="Recovering from broken custom layouts">
+<Aside type="caution" title="Recover from broken custom CSS">
 
-Clash Nyanpasu does not block aggressive CSS rules (`display: none`, negative margins, off-screen
-positioning) that might hide navigation controls:
+Nyanpasu does not block CSS rules (such as `display: none` or off-screen positioning) that hide navigation controls.
 
-If you can still reach **Settings → Nyanpasu → User Interface → Custom CSS**, disable or delete the offending item (or click **Clear** inside the editor).
-
-If the main window becomes unclickable, keep the app running and clear all custom CSS from a terminal: `nyanpasu-cli custom-css clear`. Every open window returns to the default style at once. This deletes every custom CSS item and turns off every bundled preset, and it cannot be undone. It needs **Allow command-line connections**, which is off by default, so turn it on in **Settings → Nyanpasu → Integrations** ahead of time if you experiment with custom CSS. See [Command-Line and AI Agent Skills](../cli-and-ai-agents/).
-
-Without that switch, open **Settings → About**, tap the animated cat logo **5 times within 1.5 seconds** to unlock **Developer Options** on Stable builds, and use **KV Storage** to clear the `custom-css-items`, `custom-css`, and `custom-css-compiled` keys.
+- If settings remain reachable, open **Settings → Nyanpasu → User Interface → Custom CSS** and disable or delete the entry (or click **Clear** in the editor).
+- If the window is unusable, keep the app running and run `nyanpasu-cli custom-css clear`. This deletes all custom CSS items, disables all bundled presets, cannot be undone, and resets every open window immediately. It requires **Allow command-line connections** (off by default under **Settings → Nyanpasu → Integrations**; see [Command-Line and AI Agent Skills](../cli-and-ai-agents/)).
+- Without CLI access, open **Settings → About**, click the animated cat logo **5 times within 1.5 seconds** to unlock **Developer Options** on Stable builds, and delete `custom-css-items`, `custom-css`, and `custom-css-compiled` in **KV Storage**.
 
 </Aside>

@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
 
-本页汇总 Clash Nyanpasu 2.0 三种转换引擎（YAML Overlay、JavaScript 与 Lua）的完整语法约定、内置模块、声明式 JSON Schema 脚本配置表单（`defineTransform`）、作用域存储以及从其他 Clash 客户端迁移覆写脚本时的适配要点。如果你还不确定该选用哪种转换类型，请先阅读[配置转换：概念与选型](../proxy-chain/)。
+本页说明 YAML Overlay、JavaScript 与 Lua 三种转换引擎的语法、内置模块、声明式选项（`defineTransform`）、脚本作用域存储，以及从其他 Clash 客户端迁移脚本的差异。引擎选型见[配置转换：概念与选型](../proxy-chain/)。
 
 ## YAML Overlay <Badge text="YAML" variant="tip" />
 
@@ -187,17 +187,17 @@ JavaScript 引擎基于 Boa 运行时，在独立的内存 ES 模块上下文中
 
 ### 内置模块与可用 Web API
 
-为确保每次配置构建结果确定且可重现，执行器**不提供** `fetch()`、文件读写或 `setTimeout` 等具有外部副作用的 I/O 接口，但内嵌了纯计算 Web API 以及六个零网络依赖的 `nyan:*` 模块（在内置 Monaco 编辑器中均提供完整类型补全）：
+为保证构建结果确定，执行器不提供 `fetch()`、文件 I/O 或 `setTimeout`，内置纯计算 Web API 与六个无网络 `nyan:*` 模块（Monaco 均提供类型补全）：
 
 - **内置 `nyan:*` 模块**：
-  - `nyan:sdk`：提供 `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })`，支持声明标准 JSON Schema 配置界面并在编辑器中自动推导 `ctx.options` 字面量类型。
-  - `nyan:utils`：提供 `yaml` 模板标签，可在 JS 中直接内联书写多行 YAML 并解析为对象。
-  - `nyan:yaml`：完整内嵌 `yaml` npm 包（支持 `parse`、`stringify` 及 `Document` AST 级操作），适合需要动态序列化或深度处理 YAML 结构的场景。
-  - `nyan:es-toolkit`：完整内嵌高性能工具库 `es-toolkit`（提供 `groupBy`、`uniqBy`、`isEqual`、`chunk`、`pick`、`omit`、`merge`、`partition` 等集合与对象工具），离线即可完成节点分组与去重。
-  - `nyan:dedent`：自动去除多行模板字符串的公共前导缩进。
-  - `nyan:js-base64`：提供完整的 `Base64` 编解码工具。
-- **全局 Web API**：`structuredClone()`（深拷贝配置）、`URL`（解析 `vless://`、`trojan://`、`socks5://` 等节点分享链接）、`atob()` / `btoa()`、`TextEncoder` / `TextDecoder`、`console.log` / `info` / `warn` / `error`（隔离记录到对应步骤日志）。
-- **ES 模块导入**：运行期执行时支持通过 `import` 加载应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）或远程 `https://` ES 模块（本地缓存最长 30 天；注意在打开配置弹窗提取 `defineTransform` Schema 时，离线沙箱仅允许加载内置 `nyan:*` 模块以保证秒开与零副作用）。
+  - `nyan:sdk`：导出 `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })`，用于声明式 JSON Schema 表单与 `ctx.options` 类型推导。
+  - `nyan:utils`：导出 `yaml` 模板标签，用于解析内联 YAML。
+  - `nyan:yaml`：内嵌 `yaml` 包（`parse`、`stringify`、`Document` AST）。
+  - `nyan:es-toolkit`：内嵌 `es-toolkit` 工具函数（`groupBy`、`uniqBy`、`isEqual`、`chunk`、`pick`、`omit`、`merge`、`partition` 等）。
+  - `nyan:dedent`：去除多行模板字符串的公共前导缩进。
+  - `nyan:js-base64`：导出 `Base64` 编解码工具。
+- **全局 Web API**：`structuredClone()`、`URL`、`atob()` / `btoa()`、`TextEncoder` / `TextDecoder`，以及按步骤隔离的 `console.log` / `info` / `warn` / `error`。
+- **ES 模块导入**：运行期支持导入应用 `scripts` 目录下的相对路径模块（如 `./shared.mjs`）和远程 `https://` ES 模块（本地缓存最长 30 天）。顶层 `defineTransform` Schema 提取阶段仅允许导入 `nyan:*` 模块。
 
 <Tabs>
 <TabItem label="结合 defineTransform 与 nyan:utils">
@@ -322,9 +322,7 @@ return ctx.config
 
 ## 声明式脚本选项（`defineTransform`）
 
-在社区流传的覆写脚本中，最常见的痛点是脚本顶部硬编码了一排 `const MAX_MULTIPLIER = 1.5`、落地节点账号密码或分流域名数组——普通用户不仅得进代码改常量，一旦该脚本是通过远程 URL 订阅的，下次自动更新就会把个人参数全部冲掉。
-
-借助 `nyan:sdk` 的 `defineTransform`，JavaScript 转换脚本可以直接声明标准的 **JSON Schema（Draft 2020-12 严格安全子集）** 与可选的 **JSON Forms `uiSchema`**。Clash Nyanpasu 会基于 `@nyanpasu/ui` 原生 M3E 组件自动渲染 **配置选项（Configure Options）** 图形弹窗，在 Rust 领域层完成严格校验并将配置保存在 `profiles.yaml` 中，运行期向 `transform(ctx)` 注入深度冻结的 `ctx.options`（同时在内置 Monaco 编辑器中提供完整的字面量联合类型补全）。
+使用 `nyan:sdk` 的 `defineTransform` 声明 **JSON Schema（Draft 2020-12 子集）** 与可选的 **JSON Forms `uiSchema`**。Clash Nyanpasu 会在卡片和详情页渲染 **配置选项** 对话框，在 Rust 层校验并持久化到 `profiles.yaml`（远程脚本刷新不覆盖），运行期注入深度冻结的 `ctx.options` 并提供 Monaco 类型补全。
 
 ### 四种脚本参数化方式怎么选
 
@@ -582,9 +580,7 @@ export default defineTransform({
 
 ## 脚本作用域存储（Scoped Script Storage）
 
-当你将同一条 JavaScript 或 Lua 脚本复用于多份订阅、需要为不同订阅设置差异化参数而不想复制多份脚本文件时，**脚本作用域存储**在独立的 `script-storage.redb` 数据库中为每条 JavaScript 与 Lua 转换提供受严格命名空间隔离与配额保护的持久化 JSON 键值存储。
-
-你可以在 **配置** 页面任意脚本卡片菜单或详情页顶栏点击 **管理脚本存储** 可视化增删改查键值，让脚本在构建时按需读取参数而无需改动脚本源码。
+**脚本作用域存储**在 `script-storage.redb` 中为每条 JavaScript 与 Lua 转换提供命名空间隔离、带配额上限的持久化 JSON 键值存储。通过 **配置** 中脚本卡片菜单或详情顶栏的 **管理脚本存储** 维护键值，脚本在构建期只读获取参数。
 
 ### 双层隔离作用域
 

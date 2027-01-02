@@ -1,15 +1,13 @@
 ---
-title: "First successful connection"
-description: "Import a profile, activate it, and route your first connection through a proxy."
+title: "First Connection"
+description: "Import a profile, activate it, select a proxy node, and route traffic through Clash Nyanpasu."
 sidebar:
   order: 2
   label: "First Connection"
   subtitle: "Import a profile and route traffic"
 ---
 
-import { Badge } from "@astrojs/starlight/components";
-
-Clash Nyanpasu manages Clash-compatible proxy profiles and includes several core engines. Choose a core that supports the fields and features in your configuration; you also need a working profile and proxy.
+import { Badge, Steps } from "@astrojs/starlight/components";
 
 <Badge text="Beginner guide" variant="tip" /> <Badge text="System Proxy" variant="note" />
 
@@ -22,47 +20,32 @@ flowchart LR
     E --> F[Verify in Connections]
 ```
 
-## Before you begin
+## Prerequisites
 
-- [Install Clash Nyanpasu](../install/) and open the app.
-- Make sure your computer has an internet connection.
-- Get either a subscription URL from your proxy provider or a local Clash-compatible YAML configuration (`.yaml` or `.yml`) that contains at least one proxy.
+- [Install Clash Nyanpasu](../install/) and launch it.
+- Have a provider subscription URL or a local Clash YAML file (`.yaml` / `.yml`) with at least one proxy.
+- Confirm your active core supports your profile's features; see [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/).
 
-If you are unsure which engine supports your configuration, read [Choose and manage a core](../../networking/cores-and-runtime/) before importing it.
+## Connect
 
-## 1. Import a profile
+<Steps>
 
-Open **Profiles** in the main navigation, then open the proxy profile list.
+1. **Import a profile.** Open **Profiles**:
+   - **Remote subscription**: Paste the subscription URL[^1] into the top quick-import bar and download it.
+   - **Local file**: Click the add button, choose **Local**, keep **Single**, select your `.yaml` or `.yml` file, and submit.
+2. **Activate the profile.** Click **Activate Profile** on the imported card to load it into the core.
+3. **Choose and test a proxy.** Open **Proxies**, pick a selectable group, and click a node. Use the lightning button to test latency[^2].
+4. **Select a routing mode.** If **Routing Mode** is **Direct**, switch to **Rule** or **Global** under **Settings → System → Proxy** (or the Dashboard / tray menu).
+5. **Enable System Proxy.** Turn on **System Proxy** under **Settings → System → Proxy**. Some apps must be restarted to pick up OS proxy changes; for apps that ignore OS proxy settings, use [TUN Mode](../../networking/system-proxy-tun/).
+6. **Verify in Connections.** Open a proxied destination in your browser, then check **Connections** to confirm its proxy chain includes your selected group or node.
 
-- **Subscription:** Paste the subscription URL into the quick import field at the top of the page, then click the download button.
-- **Local configuration:** Click **Import Profile** in the lower-right corner, choose **Local**, keep **Single** selected, choose your `.yaml` or `.yml` file, and click **Submit**.
+</Steps>
 
-Wait for the new profile to appear in the list. A subscription URL must be provided by your service; an account sign-in page or an individual proxy link is not a subscription.
+## One-click import and local proxy port
 
-## 2. Activate the profile
+- **URL schemes**: Clash Nyanpasu registers `clash://` and `clash-nyanpasu://`. Clicking an "Import to Clash" link in a browser opens a confirmation prompt to import the subscription into **Profiles**.
+- **Explicit proxy port**: Check **Mixed Port** under **Settings → Clash → Ports & Network**, or use **Tray Menu → Copy Env** to copy the active port for shell tools.
 
-On the profile card, click **Activate Profile**. After activation, the card is highlighted and no longer shows the activation button. The app applies that configuration to the running core.
+[^1]: A subscription URL returns Clash YAML content directly—not a provider sign-in page or a single proxy share link.
 
-## 3. Choose and test a proxy
-
-Open **Proxies**, choose a group used by your profile, and click a proxy node to select it. Some groups choose a node automatically and do not allow manual selection; use a group that supports choosing a node if needed.
-
-Click the lightning button on a node to run its latency test. Wait for a delay result, then choose a node that responds. The test checks the node against the profile's latency test URL; it does not confirm that every destination will be routed through that node.
-
-If the routing mode is **Direct**, open **Proxy Settings** from the app's settings menu and switch to **Rule** or **Global**. Direct mode sends traffic without using a proxy.
-
-## 4. Enable System Proxy
-
-Open **Settings > System Settings** and click **System Proxy**. You can also toggle **System Proxy** under **Proxy Settings** in the app's settings menu. Confirm that the control shows System Proxy as active.
-
-System Proxy configures your operating system's proxy settings. It applies to apps that use those settings; some apps may need to be restarted, and some do not follow them. For details or the TUN alternative, see [System Proxy and TUN](../../networking/system-proxy-tun/).
-
-## 5. Verify the connection
-
-Open a browser or another app that uses System Proxy, then visit a destination that your profile routes through a proxy. In **Connections**, find that request and check that its proxy chain includes the group or node you selected. In Rule mode, some destinations may be routed directly, so check the connection's chain as well as whether the page loads.
-
-## One-click import via URL schemes
-
-Clash Nyanpasu registers the `clash://` and `clash-nyanpasu://` deep-link handlers on your system. Clicking an“Import to Clash” link in a browser opens a confirmation prompt in Nyanpasu and downloads the remote subscription directly into **Profiles**.
-
-If command-line tools or browser extensions need your active local proxy address, check **Mixed Port** under **Settings → Clash → Ports & Network**, or use **Tray Menu → Copy Env** to copy the exact live port.
+[^2]: Latency tests send a small HTTP request to the group's test URL; a low delay confirms reachability to that URL, not throughput to every destination.

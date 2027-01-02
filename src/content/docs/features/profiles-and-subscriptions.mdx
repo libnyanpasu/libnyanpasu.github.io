@@ -1,6 +1,6 @@
 ---
 title: "Profiles, Subscriptions, and Compositions"
-description: "Import remote, local, or linked profiles, combine multiple subscriptions with Composition prefixes and quotas, and edit with Monaco shortcuts."
+description: "Import remote, local, or linked profiles, combine subscriptions with Compositions, configure script options, and edit with Monaco."
 sidebar:
   order: 1
   label: "Profiles & Subscriptions"
@@ -9,131 +9,118 @@ sidebar:
 
 import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-In Clash Nyanpasu 2.0, **Profiles** separates configuration inputs (**Single** file profiles and multi-source **Composition** profiles) from reusable transformations (**YAML Merge**, **JavaScript**, and **Lua**).
+**Profiles** separates configuration inputs (**Single** and **Composition** profiles) from reusable transforms (**YAML Merge**, **JavaScript**, and **Lua**).
 
-## Choose a profile source <Badge text="3 source types" variant="note" />
+## Profile sources <Badge text="3 source types" variant="note" />
 
 <Tabs>
 <TabItem label="Remote subscription">
 
-Use **Remote** when your service provider supplies an HTTP(S) subscription URL. The add button on **Profiles** opens a menu of sources; **Remote** opens **Import from URL**.
+Click the add button on **Profiles** and choose **Remote** to open **Import from URL**.
 
-- **Smart URL Probing**: When you paste a link into **Import from URL** or the top quick-import bar, Nyanpasu downloads and analyzes it automatically—detecting whether it is a full Clash profile, a YAML Merge overlay, or a script, and reading server-reported quota, title, and suggested update interval.
-- **One-off vs. Managed Import**: Leave **Update from link** on to keep the URL for scheduled updates, or turn it off to keep only this download as a local profile. In the dialog you can also change the link without starting over, retry a failed download via the system proxy, and change the detected type; further links wait their turn.
-- **Advanced options**: Expand this row to set the User-Agent, update interval, or download proxy before the first download. They are saved on the profile.
-- **Update Interval**: Leaving the interval blank uses the server-suggested interval when provided, or Nyanpasu's `120`-minute default.
+- **URL probing**: Pasting a link into **Import from URL** or the quick-import bar downloads and detects its type (full Clash profile, YAML Merge overlay, or script), along with provider-reported title, quota, and suggested update interval.
+- **Managed vs. one-off import**: Keep **Update from link** on for scheduled refreshes, or turn it off to save a static local copy. Inside the dialog you can change the link, retry via system proxy, and override the detected type; additional links queue in order.
+- **Advanced options**: Expand this row to set User-Agent, update interval, or download proxy before the first download. Values are saved on the profile.
+- **Update interval**: Leaving this blank uses the server-suggested interval, or `120` minutes by default.
 
 </TabItem>
 <TabItem label="Local file">
 
-Use **Local** when you manage your own `.yaml` or `.yml` file (or start from Nyanpasu's default blank template). Importing a local file copies its content into Nyanpasu's managed config directory; subsequent edits to the original file outside Nyanpasu do not affect the imported copy.
+Use **Local** to import a `.yaml` / `.yml` file or start from a blank template. Import copies the file into Nyanpasu's managed config directory; later edits to the original file do not affect the imported copy.
 
 </TabItem>
 <TabItem label="Linked external file">
 
-Use **Linked file** when an external Git repository, dotfile manager, or editor owns the YAML file on disk and you want Nyanpasu to track it:
+Use **Linked file** to track a file owned by an external editor or Git repository:
 
-- **Mirror**: Keeps an app-managed copy that syncs automatically whenever the external file changes while Nyanpasu is running.
-- **Symlink**: Points directly to the source path on disk. On Windows, creating symlinks requires **Developer Mode** or administrator privileges.
+- **Mirror**: Maintains a managed copy that syncs automatically when the external file changes while Nyanpasu runs.
+- **Symlink**: Points directly to the file on disk. On Windows, creating symlinks requires **Developer Mode** or administrator privileges.
 
-Keep linked files at a stable, readable absolute path so the profile remains loadable across restarts.
+Each link is owned by one device[^1].
 
-One device owns each link. Sync shares the profile name, link mode, and owner ID. The absolute path and file contents stay on the owner, including the copy used by Mirror. On another device, the **Inactive** label shows the owner’s device name when available. You cannot activate or edit that file there. A profile that depends on the link cannot run until the link is available. A global transform stays in the shared list, and devices without access skip it.
-
-- Return to the owner and reconnect the drive to use the existing link again.
-- To transfer ownership, open the profile details on the new device, select **Link a file on this device**, and choose a local file. The previous owner stops using the link after sync. If the previous owner blocks the change, switch profiles or remove the affected global transform there, then sync again.
-- To share the contents, select **Convert to a managed copy** on the owner. The copy can sync across devices. The original stays where it is. If the binding changes while you confirm either action, reopen the details and review the new link.
+- Return to the owner device and reconnect the drive to resume using the existing link.
+- To transfer ownership, open profile details on the new device, select **Link a file on this device**, and pick a local file. If the previous owner blocks the change, switch profiles or remove the affected global transform there, then sync again.
+- To share the file contents across devices, select **Convert to a managed copy** on the owner. The original file stays on disk. If the binding changes while you confirm either action, reopen details to review it.
 
 </TabItem>
 </Tabs>
 
-<Aside type="caution" title="Protect your subscription URLs">
+<Aside type="caution" title="Protect subscription URLs">
 
-Subscription links typically embed personal tokens or account credentials.
-
-Never post full URLs — or unredacted `nyanpasu-cli profile show` output—in screenshots, GitHub issues, or shared logs.
+Subscription URLs often contain account tokens. Never share full URLs or unredacted `nyanpasu-cli profile show` output in issues or logs.
 
 </Aside>
 
 ## Combine multiple subscriptions with Composition profiles <Badge text="2.0 Feature" variant="success" />
 
-If you subscribe to two or more providers (or maintain a self-hosted node file alongside a commercial subscription), **Composition** lets you combine them into one active profile without writing custom JavaScript or `proxy-providers` YAML by hand.
+**Composition** merges two or more profiles into one active configuration at build time without custom scripts or `proxy-providers`.
 
 <Steps>
 
-1. Import each remote subscription or local node list into **Profiles** first.
-2. Click **New Config** and choose **Composition** (requires selecting at least **2** member profiles).
-3. Pick your **Base** profile (whose proxy groups, rules, and general settings form the skeleton) and add one or more **Contributor** profiles in order.
-4. Attach optional profile-scoped transforms to the Composition, save, and click **Activate Profile**.
+1. Import each remote subscription or local file into **Profiles**.
+2. Click **New Config** and choose **Composition** (requires at least **2** members).
+3. Select one **Base** profile (provides groups, rules, and general settings) and add one or more **Contributor** profiles in order.
+4. Attach optional scoped transforms, save, and click **Activate Profile**.
 
 </Steps>
 
-When building a Composition, Nyanpasu runs each member profile's own scoped transforms first, prefixes and appends contributor proxies in list order into the base configuration according to the duplicate-name policy, then runs the Composition's own transforms followed by **Global Transforms**. You can trace every merged step visually in **Profiles → Inspect** (see [Profile Transformations](../proxy-chain/)).
+At build time, Nyanpasu runs each member's scoped transforms, applies contributor prefixes and duplicate-name rules, appends contributor proxies to the base configuration, then runs the Composition's transforms and **Global Transforms**. Trace each step in **Profiles → Inspect** (see [Profile Transforms](../proxy-chain/)).
 
-### Member editor, prefixes, and per-member quotas
+### Member editor, prefixes, and quotas
 
-After creating a Composition, open its detail page and select **Members** to refine how subscriptions merge:
+Open a Composition's detail page and select **Members**:
 
-- **Reorder, add, or remove contributors**: Drag contributor rows to change merge order, add any unused single-file profile from the **Add member** selector, or remove contributors (leaving with unapplied draft edits prompts for confirmation first).
-- **Native contributor prefixes (`Edit prefix`)**: Prepend up to `32` literal characters (such as `"[Primary] "` or `"[Backup] "`) to every proxy contributed by a member without attaching a script. The **Base** profile always keeps its original names so its proxy groups and rules remain valid.
-- **Duplicate-name conflict policy (`Duplicate names`)**:
-  - **Rename** _(default)_: Drops identical duplicate proxy definitions, appends a numeric suffix (`2`, `3`, …) when a different proxy collides with an existing proxy or proxy-group name, and logs one summary warning for that member.
-  - **Drop**: Discards every contributed proxy whose name is already taken.
-- **Per-member quota bars on cards**: Composition cards list a dedicated remaining-quota progress bar and expiry date for each member (Base and Contributors) that reports remote subscription quota—keeping providers with separate reset cycles distinct instead of summing them into a misleading total.
+- **Reorder, add, or remove contributors**: Drag rows to set merge order, add unused single profiles from **Add member**, or remove members. Leaving with unsaved draft edits prompts for confirmation.
+- **Contributor prefixes (`Edit prefix`)**: Prepend up to `32` characters to every proxy contributed by a member. The **Base** profile keeps its original names so existing groups and rules stay valid.
+- **Duplicate names**:
+  - **Rename** _(default)_: Drops identical duplicates, appends a numeric suffix (`2`, `3`, …) when a different proxy collides with an existing proxy or group name, and logs one summary warning per member.
+  - **Drop**: Discards any contributed proxy whose name is already taken.
+- **Per-member quotas**: Composition cards display separate quota bars and expiry dates for each member that reports subscription usage.
 
-<Aside type="note" title="Referencing contributed proxies in groups">
+Contributed proxies are added to top-level `proxies`. Base groups using `include-all: true` (with **Expand “include-all” fields** enabled under **Settings → Clash → Runtime Config**) or regex `filter` include them automatically; otherwise reference them via a [YAML Overlay](../transform-engines/).
 
-Contributing proxies adds them to the combined `proxies` list.
+## Folders
 
-If your base profile's proxy groups use `include-all: true` (with **Expand “include-all” fields** enabled under **Settings → Clash → Runtime Config**) or regex `filter`, contributed nodes appear in those groups automatically; otherwise add a short YAML Merge transform to reference them.
-
-</Aside>
-
-## Organize with folders
-
-When you manage many subscriptions and scripts, group them into folders:
-
-1. In the **Profiles** sidebar or a profile card's context menu, choose **Move to folder → New folder…** and enter a name.
-2. Drag and drop profile cards to reorder them or move them across folders.
-3. Deleting a folder moves its profiles safely back to the root list without deleting any configuration files.
+1. In the **Profiles** sidebar or card context menu, select **Move to folder → New folder…**.
+2. Drag profile cards to reorder or move them across folders.
+3. Deleting a folder returns its profiles to the root list without deleting files.
 
 ## Subscription refresh options and Sync History
 
-Open any remote profile card's detail view to fine-tune how updates are fetched and diagnose failures:
+Open a remote profile's detail view to adjust fetch behavior:
 
-- **Subscription URL**: Click the link to replace it, then **Download and save**. Nyanpasu downloads the new link before saving it, so if the download fails, the old link and its content stay in place.
-- **User-Agent (`UA`)**: Defaults to `clash-nyanpasu/v<version>`. If a provider returns an empty node list or `HTTP 403`, set User-Agent to `clash-meta` or the client identifier recommended by your provider.
-- **Proxy-assisted updates**:
-  - **Update profile via system proxy**: Routes the subscription HTTP request through the OS system proxy currently configured on your machine.
-  - **Update profile via Clash proxy**: Routes the subscription refresh through Nyanpasu's currently running Clash core (ideal when the subscription domain itself is blocked on direct connections).
-- **Sync History**: Records recent queued, running, succeeded, failed, or skipped refresh runs with timestamps and HTTP status errors, making it easy to verify whether background auto-updates actually succeeded.
+- **Subscription URL**: Click the URL to replace it, then choose **Download and save**. If the new download fails, the old URL and content remain intact.
+- **User-Agent**: Defaults to `clash-nyanpasu/v<version>`. If a provider returns empty nodes or `HTTP 403`, set User-Agent to `clash-meta` or the value your provider requires.
+- **Proxy-assisted updates**: Enable **Update profile via system proxy** (uses OS proxy) or **Update profile via Clash proxy** (uses the running core when the subscription host is blocked directly).
+- **Sync History**: Lists recent queued, running, succeeded, failed, and skipped refreshes with timestamps and HTTP status errors.
 
-## Built-in Monaco editor and external file openers
+## Monaco editor and external openers
 
-Clicking **Edit** on a profile or transform opens an independent **Monaco Editor** window (you can keep multiple profile, transform, custom CSS, and DNS/Hosts editor windows open side by side):
+Clicking **Edit** opens an independent **Monaco Editor** window; multiple profile, transform, CSS, and DNS/Hosts windows can stay open side by side.
 
-- **YAML & Overlay Intellisense**: Schema validation, hover documentation, and code snippets for Clash fields and `prepend__` / `append__` / `override__` / `filter__` directives.
-- **JavaScript & Lua Intellisense**: Const-generic `ctx.options` autocomplete inferred directly from your `nyan:sdk` `defineTransform({ schema })` JSON Schema (plus the `nyan-transform` Tab snippet and single-parameter `transform(ctx)` signature checks), unified `ctx` (`ctx.config`, `ctx.options`, `ctx.storage`) completions across JavaScript and Lua, `OrderedMap`, `console` logging, and built-in Boa / Lua 5.4 globals.
-- **Dual-mode save & editor shortcuts**:
-  - `Ctrl/Cmd + S` (**Apply**): Saves the file and immediately triggers a runtime rebuild and live reload when active.
-  - `Ctrl/Cmd + Shift + S` (**Save**): Writes changes to disk without triggering an immediate rebuild—helpful when editing multiple interdependent transforms in sequence.
-  - `Shift + Alt + F` (`Ctrl + Shift + I` on Linux): Formats the document; `Alt/Opt + Z` toggles word wrap; `F1` opens the Monaco Command Palette; `Ctrl/Cmd + W` closes the editor window.
-- **Unsaved changes**: Closing an editor with unsaved changes asks whether to save them, however you close the window. If a save fails, the reason stays above the footer until you fix or dismiss it.
-- **Read-only protection**: Remote subscriptions open with appropriate indicators; keep lasting modifications in [Profile Transformations](../proxy-chain/) so scheduled refreshes never wipe out your edits.
-- **External editor**: Prefer VS Code, Zed, or Sublime Text? Set **File opener** under **Settings → Nyanpasu → User Interface** to your custom editor executable.
+- **Intellisense**: Schema validation and snippets for Clash YAML and Overlay directives; `defineTransform({ schema })` type inference (`ctx.options`, `nyan-transform` snippet, `transform(ctx)` checks), unified `ctx` (`config`, `options`, `storage`), `OrderedMap`, and `console` completions for JavaScript and Lua.
+- **Save modes and shortcuts**:
+  - `Ctrl/Cmd + S` (**Apply**): Saves and triggers an immediate rebuild and live reload when active.
+  - `Ctrl/Cmd + Shift + S` (**Save**): Writes to disk without triggering a rebuild.
+  - `Shift + Alt + F` (`Ctrl + Shift + I` on Linux) formats; `Alt/Opt + Z` toggles word wrap; `F1` opens the command palette; `Ctrl/Cmd + W` closes the window.
+- **Unsaved changes**: Closing an editor with unsaved changes prompts to save. If a save fails, the error stays above the footer until fixed or dismissed.
+- **Remote profiles**: Keep persistent edits in [Profile Transforms](../proxy-chain/) so scheduled refreshes do not overwrite them.
+- **External editor**: Configure **File opener** under **Settings → Nyanpasu → User Interface**.
 
-## Configure declarative script options (`defineTransform`)
+## Declarative script options (`defineTransform`)
 
-For JavaScript transforms authored with `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` from `nyan:sdk`, choose **Configure Options** from the card's action menu (or the transform detail header) to edit script parameters through an automatically generated Material 3 Expressive form:
+For JavaScript transforms using `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` from `nyan:sdk`, click **Configure Options** on the card menu or detail header:
 
-- **Standard JSON Schema & JSON Forms UI**: Renders type-checked switches, selects, numeric fields, multi-select cards, domain chip lists, and masked `format: "password"` inputs, supporting `Group` / `HorizontalLayout` sections and declarative `SHOW` / `HIDE` / `ENABLE` / `DISABLE` rules.
-- **Upgrade-safe & synced in `profiles.yaml`**: Option values live in `profiles.yaml` outside the `.js` file—so remote script refreshes never wipe out your multiplier caps, domain lists, or residential proxy credentials, and saved options travel automatically with local backups and Cloud Sync.
-- **One-click reset & live rebuilds**: Reset individual fields or click **Reset to Defaults** to fall back to schema defaults. Saving options immediately triggers runtime reconciliation whenever an active profile uses that script (see [Declarative Script Options](../transform-engines/#declarative-script-options-definetransform)).
+- **Generated form**: Renders JSON Schema / JSON Forms switches, selects, numbers, multi-selects, string-list chips, masked `format: "password"` inputs, layouts, and `SHOW` / `HIDE` / `ENABLE` / `DISABLE` rules.
+- **Stored in `profiles.yaml`**: Values live outside the `.js` file, so remote script updates preserve them and local backups and Cloud Sync include them.
+- **Reset and rebuild**: Reset single fields or click **Reset to Defaults**. Saving triggers a runtime rebuild if an active profile uses the script (see [Declarative Script Options](../transform-engines/#declarative-script-options-definetransform)).
 
-## Parameterize scripts with Script Storage
+## Script Storage
 
-For JavaScript and Lua transform profiles, choose **Manage Script Storage** from the card's action menu (or the transform detail page header) to configure persistent JSON parameters without modifying the script file itself:
+For JavaScript and Lua transforms, choose **Manage Script Storage** from the card menu or detail header to edit persistent JSON parameters without modifying script source:
 
-- **Switch between Script Scope and Profile Scope**: Store defaults shared across every profile under **Script Scope**, or pick a **Target Profile** under **Profile Scope** to tailor values for one specific subscription or composition.
-- **Quota usage**: Track per-script **Keys** (`256` max), **Script Size** (`1 MiB` max), and **Global Script Storage** (`16 MiB` max) while adding, editing, deleting, or clearing JSON entries (`64 KiB` max per entry).
-- **Automatic rebuilds & access control**: Saving or clearing entries immediately triggers runtime reconciliation if an active configuration uses that script. In remote browser sessions, viewing entries requires `Profile` read access and editing or clearing requires `Profile` write access (see [Scoped Script Storage](../transform-engines/#scoped-script-storage)).
+- **Scopes**: Store script-wide defaults under **Script Scope**, or choose a **Target Profile** under **Profile Scope** for per-profile overrides.
+- **Quota usage**: Displays per-script **Keys** (`256` max), **Script Size** (`1 MiB` max), **Global Script Storage** (`16 MiB` max), and per-entry size (`64 KiB` max).
+- **Rebuilds and permissions**: Saving or clearing entries rebuilds active configurations using that script. Remote browser access requires `Profile` read to view and `Profile` write to edit or clear (see [Scoped Script Storage](../transform-engines/#scoped-script-storage)).
+
+[^1]: Sync shares only the linked profile's name, link mode, and owner ID—not the file path or contents (including Mirror copies). On other devices, the profile appears **Inactive** with the owner's device name and cannot be activated or edited; a linked global transform is skipped on devices without access.

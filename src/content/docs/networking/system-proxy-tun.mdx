@@ -1,6 +1,6 @@
 ---
 title: "System Proxy, TUN, Transparent Proxy, and Service Mode"
-description: "Configure OS System Proxy guard and bypass rules, port strategies, elevated Service Mode and manual helper commands, TUN stacks, and Linux Transparent Proxy."
+description: "Configure System Proxy guard and bypass rules, port strategies, Service Mode, TUN stacks, and Linux Transparent Proxy."
 sidebar:
   order: 1
   label: "Proxy & TUN"
@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-Clash Nyanpasu supports three inbound capture mechanisms depending on your platform and selected core, alongside a separate **Routing Mode** (`Rule`, `Global`, `Direct`) that decides how captured traffic exits.
+Clash Nyanpasu provides three inbound capture mechanisms alongside the outbound **Routing Mode** (`Rule`, `Global`, `Direct`).
 
 ```mermaid
 flowchart LR
@@ -25,88 +25,80 @@ flowchart LR
     Mode -->|Direct| Direct["Direct Outbound"]
 ```
 
-## 1. System Proxy, Proxy Guard, and Bypass list
+## System Proxy, Guard, and Bypass
 
-Open **Settings → System → Proxy** to enable **System Proxy** and verify what the operating system currently reports under **Current System Proxy**:
+Open **Settings → System → Proxy** to toggle **System Proxy** and inspect **Current System Proxy**:
 
-- **System Proxy Guard (`系统代理守卫`)**: When other VPN clients or security tools overwrite your OS proxy settings in the background, turn on **System Proxy Guard** and choose a check interval (in minutes) so Nyanpasu automatically restores its proxy endpoint.
-- **System Proxy Bypass (`系统代理绕过`)**: Lists local addresses, intranet CIDR subnets, and internal domain suffixes (such as `localhost`, `127.*`, `192.168.*`, `*.local`) that browsers should connect to directly without touching Nyanpasu. Keep private LAN subnets in the bypass list if intranet web consoles fail to open under System Proxy.
+- **System Proxy Guard**: Periodically restores Nyanpasu's proxy endpoint (at your chosen minute interval) if another tool overwrites OS proxy settings.
+- **System Proxy Bypass**: Addresses, CIDR ranges, and domain suffixes (`localhost`, `127.*`, `192.168.*`, `*.local`) that connect directly.
 
-## 2. Port Settings and Port Strategies (`固定 / 允许回退 / 随机`)
+## Port Settings and Strategies
 
-Under **Settings → Clash → Ports & Network → Port Settings**, Nyanpasu manages listener ports with three **Port Strategies**:
+Configure listener ports under **Settings → Clash → Ports & Network → Port Settings**:
 
-| Strategy                        | Behavior                                                                                                   | Best when                                                                                |
-| :------------------------------ | :--------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
-| **Fixed (`固定`)**              | Binds strictly to the configured port; the core refuses to start if another app holds that port.           | You hardcode a fixed port (e.g. `7890`) in terminal scripts, Git, WSL2, or SwitchyOmega. |
-| **Allow Fallback (`允许回退`)** | Tries your configured start port first, and automatically picks a free port if the preferred port is busy. | Daily desktop use with **System Proxy**, preventing startup failures on port collisions. |
-| **Random (`随机`)**             | Picks an available ephemeral port automatically on startup.                                                | Multi-user machines where no external tool relies on a fixed port number.                |
+| Strategy           | Behavior                                                            | Best for                                                    |
+| :----------------- | :------------------------------------------------------------------ | :---------------------------------------------------------- |
+| **Fixed**          | Binds strictly to the configured port; fails if the port is in use. | Hardcoded ports in shell scripts, Git, WSL2, or extensions. |
+| **Allow Fallback** | Tries the start port first, then picks a free port on collision.    | Daily desktop use with **System Proxy**.                    |
+| **Random**         | Picks a free ephemeral port on startup.                             | Shared machines where nothing expects a fixed port.         |
 
-- **Mixed Port (`混合端口`)**: Always active; accepts both `HTTP(S)` and `SOCKS5` connections on one port. Whenever fallback or random picks a different runtime port, the card displays `Current <port>` alongside your configured start port.
-- **Optional Dedicated Ports**: You can independently toggle on **SOCKS5 Port** (default `7891`), **HTTP Port** (`7892`), **Redir Port** (`7893`), and **TPROXY Port** (`7894`).
+- **Mixed Port**: Always active; accepts HTTP(S) and SOCKS5 on one port. Displays `Current <port>` when fallback or random chooses another port.
+- **Optional dedicated ports**: **SOCKS5 Port** (`7891`), **HTTP Port** (`7892`), **Redir Port** (`7893`), and **TPROXY Port** (`7894`).
 
-## 3. Service Mode and TUN Mode
+## Service Mode and TUN Mode
 
-**TUN Mode** writes a `tun` listener into the active core configuration so the core creates a virtual network adapter and captures device-wide TCP and UDP traffic—covering command-line tools, desktop apps, and games that ignore **System Proxy**.
-
-Because creating virtual interfaces and modifying system routing tables require administrator/`root` privileges, Clash Nyanpasu isolates privilege elevation inside `nyanpasu-service` so the desktop UI continues running safely as your normal user:
+**TUN Mode** captures device-wide TCP and UDP traffic via a virtual interface. Because virtual interfaces and routing tables require elevated privileges, `nyanpasu-service` runs privileged core operations while the desktop UI stays unprivileged[^1]:
 
 <Steps>
 
-1. Open **Settings → System → Service & Startup** and locate **System service**. Click **Install service** (or flip **Service Mode** on to confirm and install in one step; click **Update service** after an app upgrade when prompted) and approve your OS elevation prompt.
-2. Confirm the status card reports **Running**, then turn on **Service Mode** (you can inspect installed vs. bundled versions, restart counts, and paths via **More actions → Service Detail**).
-3. Open **Settings → System → Proxy** (or the Dashboard / Tray toggle) and enable **TUN Mode**.
+1. Open **Settings → System → Service & Startup** and click **Install service** (or toggle **Service Mode** to install in one step; click **Update service** when prompted after an upgrade).
+2. Confirm the status card shows **Running**, then enable **Service Mode** (check versions and paths under **More actions → Service Detail**).
+3. Enable **TUN Mode** under **Settings → System → Proxy** (or Dashboard / tray).
 
 </Steps>
 
-- **Manual terminal commands when GUI elevation is unavailable (`Manual commands`)**: On minimal Linux window managers without a graphical Polkit authentication agent (such as Hyprland, Sway, or i3) or when an OS elevation dialog fails to appear, choose **More actions → Manual commands** (or **Use manual commands** on the error card) to copy the installation directory command `cd "<coreDir>"` and `sudo ./nyanpasu-service ...` commands for an elevated terminal or Administrator PowerShell.
+On minimal Linux window managers without a graphical Polkit agent (such as Hyprland, Sway, or i3), choose **More actions → Manual commands** (or **Use manual commands** on the error card) to copy the installation directory `cd "<coreDir>"` and `sudo ./nyanpasu-service ...` commands.
 
-<Aside type="caution" title="Watch for Service Mode local-execution fallback">
+<Aside type="caution" title="Service Mode local fallback">
 
-If `nyanpasu-service` is uninstalled, stopped, or outdated after an app upgrade, Nyanpasu falls back to running the core locally as an unprivileged child process and displays a warning banner.
-
-Under local fallback, the **TUN Mode** toggle cannot bind privileged virtual interfaces—click **Update service** or **Start service** under **Service & Startup** first.
+If `nyanpasu-service` is uninstalled, stopped, or outdated, Nyanpasu falls back to running the core locally without elevated privileges and **TUN Mode** cannot bind. Click **Update service** or **Start service** under **Service & Startup**.
 
 </Aside>
 
-<Aside type="note" title="Windows: Run as administrator replaces a running instance">
+### TUN Stack (`Settings → Clash → Ports & Network`)
 
-If Nyanpasu already runs as your normal user (for example, in the tray) and you start it again with **Run as administrator**, the running instance quits through its normal exit path, which stops the core and restores system settings, and the elevated launch takes its place. Starting it normally while an elevated instance runs only brings up the existing window. Service Mode remains the recommended way to use TUN, as it does not need the whole UI to run elevated.
+| Stack                                                          | Behavior                                                         | Cores                                         |
+| :------------------------------------------------------------- | :--------------------------------------------------------------- | :-------------------------------------------- |
+| **System**                                                     | OS kernel TCP/IP stack; highest throughput, lowest CPU overhead. | Mihomo, Clash Rust, Meow (platform-dependent) |
+| **gVisor**                                                     | User-space network stack; broad driver compatibility.            | Mihomo, Clash Rust, Meow                      |
+| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | TCP via `System`, UDP via `gVisor`.                              | Mihomo                                        |
 
-</Aside>
+Where supported by the core, you can also set **TCP Congestion Controller** (or keep **Core default**) in the same section.
 
-### Choose a TUN Stack (`Settings → Clash → Ports & Network`)
+## Linux Transparent Proxy <Badge text="Linux + Mihomo" variant="note" />
 
-| TUN Stack                                                      | Characteristics                                                                                                          | Core availability                                 |
-| :------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------ |
-| **System**                                                     | Uses the OS kernel TCP/IP stack for high throughput and low CPU overhead.                                                | Mihomo, Clash Rust, Meow (check platform support) |
-| **gVisor**                                                     | User-space network stack developed by Google; strong isolation and broad compatibility across quirky OS network drivers. | Mihomo, Clash Rust, Meow                          |
-| **Mixed** <Badge text="Recommended on Mihomo" variant="tip" /> | Handles TCP via the fast `System` stack and UDP via `gVisor`, balancing download speed with reliable UDP NAT handling.   | Mihomo                                            |
-
-Where supported by the core, you can also configure the **TCP Congestion Controller** (or keep **Core default**) in the same section.
-
-## 4. Linux Transparent Proxy and Diagnostics <Badge text="Linux + Mihomo" variant="note" />
-
-On Linux hosts running **Mihomo** under **Service Mode**, Nyanpasu offers native kernel-level **Transparent Proxy** capture as a lightweight alternative to TUN—especially useful on Linux workstations, containers, or soft-router gateways:
+On Linux with **Mihomo** under **Service Mode**, Transparent Proxy captures local or gateway traffic at the kernel level without a TUN interface:
 
 <Tabs>
 <TabItem label="Setup (Ports & Network)">
 
-1. Confirm **Service Mode** is active and **TUN Mode** is turned **Off** (Transparent Proxy and TUN Mode cannot run simultaneously).
-2. Under **Settings → Clash → Ports & Network**, enable the matching listener port first: **Redir Port** (`7893`, TCP only) or **TPROXY Port** (`7894`, TCP + UDP).
-3. In **Transparent Proxy**, set **Mode** to `REDIRECT` or `TPROXY`:
-   - Enable **Capture local traffic** to proxy connections initiated by this Linux machine itself.
-   - Enter comma-separated **Gateway interfaces** (for example `br-lan, wlan0`) to proxy downstream LAN devices routed through this host.
-   - Optionally toggle **IPv6** to include IPv6 traffic in transparent capture.
+1. Enable **Service Mode** and turn **TUN Mode** off (mutually exclusive).
+2. Under **Settings → Clash → Ports & Network**, enable **Redir Port** (`7893`, TCP only) or **TPROXY Port** (`7894`, TCP + UDP).
+3. Under **Transparent Proxy**, set **Mode** to `REDIRECT` or `TPROXY`:
+   - Enable **Capture local traffic** to proxy connections from this host.
+   - Enter comma-separated **Gateway interfaces** (e.g. `br-lan, wlan0`) to proxy downstream LAN traffic.
+   - Toggle **IPv6** if needed.
 
 </TabItem>
 <TabItem label="Diagnostics (System → Proxy)">
 
-Open **Settings → System → Proxy → Transparent Proxy Diagnostics** to verify live kernel state without running manual `nft` or `ip rule` terminal commands:
+Open **Settings → System → Proxy → Transparent Proxy Diagnostics** to inspect live kernel state:
 
-- Compares **Configured scope** against **Applied scope** (`Mode`, `Port`, `Local traffic`, `Gateway interfaces`, `IPv6`).
-- Lists **Observed kernel objects** (IPv4/IPv6 policy rules and tables) and any stale resources awaiting cleanup.
-- Shows active **Bypass behavior** (`root` local traffic, local destinations, private/reserved subnets, and core egress mark) plus live inbound transparent connection counts.
+- Compares **Configured scope** vs. **Applied scope** (`Mode`, `Port`, `Local traffic`, `Gateway interfaces`, `IPv6`).
+- Lists **Observed kernel objects** (IPv4/IPv6 rules and tables) and stale resources.
+- Shows active **Bypass behavior** (`root` local traffic, local/private/reserved subnets, core egress mark) and active transparent connection counts.
 
 </TabItem>
 </Tabs>
+
+[^1]: On Windows, launching Clash Nyanpasu with **Run as administrator** while a normal-user instance is running exits the normal instance cleanly (stopping the core and restoring system settings) and takes over. Starting normally while elevated only focuses the existing window. **Service Mode** is still preferred so the UI stays unprivileged.

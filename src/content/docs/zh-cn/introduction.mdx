@@ -1,6 +1,6 @@
 ---
 title: "关于 Clash Nyanpasu"
-description: "Clash Nyanpasu 是基于 Tauri 构建的跨平台桌面代理客户端，统一管理 Windows、macOS 和 Linux 上的 Clash 兼容配置、多内核、分流路由与流量数据。"
+description: "Clash Nyanpasu 是基于 Tauri 的跨平台桌面客户端，在 Windows、macOS 和 Linux 上管理 Clash 兼容配置、多内核、路由与流量。"
 sidebar:
   order: 1
   label: "关于"
@@ -9,64 +9,64 @@ sidebar:
 
 import { Badge, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 是一款基于 Tauri 构建的跨平台桌面代理客户端，可在 Windows、macOS 和 Linux 上统一管理 Clash 兼容配置、多代理内核、分流路由与流量可观测数据。2.0 系列带来了免脚本多源**组合配置**、可逐步对比差异的 **YAML / JavaScript / Lua 转换链**、多维**流量拓扑分析**、按网络环境自动触发的**网络规则**、细粒度**远程浏览器访问**以及 `nyanpasu-cli` 与 **AI 智能体技能**集成。
+Clash Nyanpasu 是基于 Tauri 的跨平台桌面客户端，在 Windows、macOS 和 Linux 上管理 Clash 兼容代理配置、多内核、路由与流量。2.0 版本提供多源组合配置、支持逐步对比差异的 YAML/JavaScript/Lua 转换管线、流量分析、网络规则、远程浏览器访问以及 `nyanpasu-cli` 与 AI 智能体技能集成。
 
 ## 文档导航
 
 <CardGrid>
   <LinkCard
-    title="快速上手与核心概念"
+    title="快速上手"
     href="/zh-cn/getting-started/first-connection/"
-    description="安装客户端、跑通首次连接，并厘清流量接管方式与出站路由模式的区别。"
+    description="安装客户端、建立首次连接，并区分流量接管与出站路由模式。"
   />
   <LinkCard
-    title="核心功能全景"
+    title="核心功能"
     href="/zh-cn/features/profiles-and-subscriptions/"
-    description="掌握组合配置、代理组节点固定与断连策略、资源健康检查、实时连接审计与三端日志。"
+    description="管理配置、组合配置、代理组、提供者、连接、规则与日志。"
   />
   <LinkCard
-    title="网络接管与内核治理"
+    title="网络与运行时"
     href="/zh-cn/networking/system-proxy-tun/"
-    description="配置系统代理、TUN、Linux 透明代理、按 Wi-Fi 自动切换规则、DNS 接管与受管字段优先级。"
+    description="配置系统代理、TUN、Linux 透明代理、网络规则、DNS 与内核。"
   />
   <LinkCard
-    title="场景实战与使用技巧"
+    title="场景与技巧"
     href="/zh-cn/recipes/developer-tools-proxy/"
-    description="打通终端命令行、Git HTTPS/SSH、WSL2、Docker、UWP 应用、局域网共享与游戏 STUN 检测。"
+    description="配置终端、Git、WSL2、Docker、UWP 应用、局域网共享与 UDP 游戏。"
   />
   <LinkCard
-    title="进阶定制与生态集成"
+    title="定制与集成"
     href="/zh-cn/integrations/cli-and-ai-agents/"
-    description="定制 Material You 主题与 CSS 预设、目录迁移与云同步、远程访问、nyanpasu-cli 与 AI 智能体技能。"
+    description="配置主题、自定义 CSS、存储、同步、远程访问、nyanpasu-cli 与 AI 技能。"
   />
   <LinkCard
-    title="症状级故障排查手册"
+    title="故障排查"
     href="/zh-cn/troubleshooting/symptom-guide/"
-    description="按症状快速定位断网残留、服务模式回退、有延迟打不开网页、DNS/IPv6 泄露与办公 VPN 冲突。"
+    description="排查代理残留、服务模式回退、DNS/IPv6 泄露、VPN 冲突与启动失败。"
   />
 </CardGrid>
 
-## 核心能力一览
+## 主要能力
 
-- 统一管理远程订阅、本地文件、外部链接文件与多订阅**组合配置**，支持文件夹归类与同步历史追踪。
-- 使用 **YAML Overlay**、**JavaScript** 或 **Lua** 加工配置，并在**配置检查器**中逐步审查快照差异与步骤日志。
-- 在应用内一键切换与更新 **Mihomo**、**Clash Rust** 及 **Meow**（含稳定版与 Alpha 滚动分支）。
-- 借助**网络规则**识别 Wi-Fi 名称、以太网或网关 MAC 地址，进出不同网络环境时自动开关系统代理、TUN 或透明代理。
-- 可视化接管 **DNS 与 Hosts**，内置 **STUN 公网 IP 检测**、桑基图连接路径与地理分布估算。
-- 支持通过终端 `nyanpasu-cli` 或 **Claude Code / Codex 等 AI 智能体技能**安全操控运行实例，也可开启基于令牌权限的**远程浏览器访问**。
+- 按文件夹管理远程订阅、本地文件、链接文件与多源**组合配置**。
+- 使用 **YAML Overlay**、**JavaScript** 或 **Lua** 转换配置，并在**检查**中查看每步差异。
+- 切换与更新 **Mihomo**、**Clash Rust** 和 **Meow** 内核（稳定版与 Alpha）。
+- 按 Wi-Fi SSID、以太网或网关 MAC 自动切换**系统代理**、**TUN 模式**或 Linux **透明代理**。
+- 接管 **DNS 与 Hosts**，通过 STUN 检测公网 IP 连通性，并查看流量路径与地区分布。
+- 通过 `nyanpasu-cli`、**AI 智能体技能**或带令牌认证的**远程浏览器访问**控制运行实例。
 
-具体功能受所选内核、操作系统与安装包类型影响，请参阅[安装与更新指南](../getting-started/install/)及 [GitHub 官方发布页](https://github.com/libnyanpasu/clash-nyanpasu/releases)。
+可用功能取决于所选内核、操作系统与安装包类型，详见[安装](../getting-started/install/)和 [GitHub Releases](https://github.com/libnyanpasu/clash-nyanpasu/releases)。
 
-## 平台与内核支持
+## 平台与内核
 
 <Badge text="Windows · x64 / ARM64" variant="success" />
 <Badge text="macOS · Intel / Apple 芯片" variant="success" />
 <Badge text="Linux · DEB / RPM / AppImage" variant="success" />
 
-内置核心管理器覆盖 Mihomo 与 Mihomo Alpha、Clash Rust 与 Clash Rust Alpha，以及 Meow 与 Meow Alpha。为配置切换内核前，建议先阅读[多内核、控制通道与运行时字段治理](../networking/cores-and-runtime/)。
+内核管理支持 Mihomo、Clash Rust 和 Meow（稳定版与 Alpha）。切换内核前请参阅[内核、控制通道与运行时字段](../networking/cores-and-runtime/)。
 
-## 名称与图标
+## 名称与协议
 
-名称中的 _Nyanpasu_ 源自 Nyanpasu AOSP，早期沿用了其图标并获得名称与标志授权；同时感谢开源社区及各代理内核与前端技术栈项目提供的坚实基础。中文社区通常将 Clash Nyanpasu 简称为 _喵帕斯_。
+名称 _Nyanpasu_ 源自 Nyanpasu AOSP，项目已获授权使用其名称与初始图标。中文社区通常简称为 _喵帕斯_。
 
-本项目是基于 GPL-3.0 协议的自由开源软件，欢迎通过 [GitHub](https://github.com/libnyanpasu/clash-nyanpasu) 参与贡献或反馈问题。
+本项目采用 GPL-3.0 协议开源，源码与问题追踪见 [GitHub](https://github.com/libnyanpasu/clash-nyanpasu)。

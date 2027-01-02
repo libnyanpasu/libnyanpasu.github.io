@@ -1,6 +1,6 @@
 ---
-title: "Automatic Switching with Network Rules"
-description: "Turn System Proxy, TUN, and Transparent Proxy on or off automatically when joining specific Wi-Fi SSIDs, Ethernet connections, or gateway MACs."
+title: "Network Rules"
+description: "Automatically toggle System Proxy, TUN, and Transparent Proxy when joining specific Wi-Fi SSIDs, Ethernet connections, or gateway MACs."
 sidebar:
   order: 2
   label: "Network Rules"
@@ -9,9 +9,7 @@ sidebar:
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-Laptop users frequently move between environments with incompatible proxy needs: at home you may want **TUN Mode** capturing everything, on a corporate office Wi-Fi TUN may collide with an internal intranet VPN so only **System Proxy** (or neither) should run, and on a trusted lab Ethernet connection you may want all proxy capture turned off.
-
-Clash Nyanpasu 2.0's **Network Rules** (**Settings → System → Proxy → Network Rules**) automates these transitions without scripts.
+**Network Rules** (**Settings → System → Proxy → Network Rules**) toggles inbound capture switches automatically when your active network changes.
 
 ```mermaid
 flowchart TD
@@ -22,43 +20,34 @@ flowchart TD
     ApplyDefault --> Manual
 ```
 
-## How Network Rules evaluate
+## Evaluation rules
 
-- **First-match wins**: Enabled rules are evaluated from top to bottom whenever your network changes. The **first** rule whose conditions match your current network takes effect.
-- **Per-mechanism actions**: Each rule independently specifies what to do for **System Proxy**, **TUN Mode**, and (on Linux) **Transparent Proxy**:
-  - **Turn on (`开启`)**
-  - **Turn off (`关闭`)**
-  - **Keep (`保持不变`)**
-- **Other networks (`其他网络`)**: Defines the fallback actions executed whenever you join a network that matches none of your rules.
-- **Manual override grace**: If you flip **System Proxy** or **TUN Mode** by hand after joining a network, your manual choice stays active until your device disconnects or moves to a different network (or until you click **Apply now**).
+- **First match wins**: Enabled rules evaluate top to bottom on every network change; the first matching rule applies.
+- **Per-mechanism actions**: Set **Turn on**, **Turn off**, or **Keep** independently for **System Proxy**, **TUN Mode**, and (Linux) **Transparent Proxy**.
+- **Other networks**: Fallback actions when no rule matches.
+- **Manual override**: Flipping a switch manually persists until the next network change or until you click **Apply now**.
 
-## Configure a Network Rule
+## Create a rule
 
 <Steps>
 
-1. Open **Settings → System → Proxy** and select **Network Rules**.
-2. Check **Current network** at the top of the page—it displays your live interface type (`Wi-Fi <SSID>`, `Ethernet`, `Offline`) and detected `Gateway <MAC>` so you can copy exact values.
-3. Click **Add rule**, give the rule a descriptive name (such as `Office Corporate Wi-Fi` or `Home Dock Ethernet`), and set its matching **Conditions**:
-   - **Interface kind**: `Wi-Fi`, `Ethernet`, or other connection types.
-   - **Wi-Fi name (SSID)**: Exact Wi-Fi network name.
-   - **Gateway MAC address**: Useful for distinguishing two Ethernet networks—or two Wi-Fi networks that share a generic SSID like `Guest`—by their router's hardware address.
-4. Set the desired action (`Turn on`, `Turn off`, or `Keep`) for each capture switch and save.
-5. Configure **Other networks** for unmatched environments, then turn on **Follow Network Rules** (and click **Apply now** to test against your current connection immediately).
+1. Open **Settings → System → Proxy → Network Rules**.
+2. Inspect **Current network** at the top (`Wi-Fi <SSID>`, `Ethernet`, `Offline`, and `Gateway <MAC>`)[^1].
+3. Click **Add rule**, name it, and set matching **Conditions**:
+   - **Interface kind**: `Wi-Fi`, `Ethernet`, or other.
+   - **Wi-Fi name (SSID)**: Exact SSID.
+   - **Gateway MAC address**: Distinguishes Ethernet docks or Wi-Fi networks that share an SSID.
+4. Choose actions (`Turn on`, `Turn off`, or `Keep`) and save.
+5. Configure **Other networks**, turn on **Follow Network Rules**, and click **Apply now** to test.
 
 </Steps>
 
-<Aside type="caution" title="Wi-Fi SSID detection requires OS Location permission">
+## Example rules
 
-Modern Windows and macOS privacy policies restrict reading the connected Wi-Fi SSID unless **Location Services** access is granted to the application.
+| Environment                | Condition                                        | System Proxy                            | TUN Mode   | Purpose                                                |
+| :------------------------- | :----------------------------------------------- | :-------------------------------------- | :--------- | :----------------------------------------------------- |
+| **Corporate / Campus LAN** | Wi-Fi SSID = `Corp-WiFi` (or office gateway MAC) | `Turn on` (or `Turn off` with corp VPN) | `Turn off` | Avoids TUN routing conflicts with intranet VPNs.       |
+| **Home soft-router LAN**   | Gateway MAC = `<router-mac>`                     | `Turn off`                              | `Turn off` | Prevents double-proxying behind a transparent gateway. |
+| **Public Wi-Fi / Hotspot** | Fallback (`Other networks`)                      | `Turn on`                               | `Turn on`  | Captures all traffic on untrusted networks.            |
 
-If Nyanpasu displays `Wi-Fi (name unavailable)` or warns that location permission is required, click **Allow** / **Open settings** on the banner—or match the network using its **Gateway MAC** instead.
-
-</Aside>
-
-## Practical automation recipes
-
-| Environment                           | Condition                                                 | System Proxy                                    | TUN Mode   | Why it works well                                                                                 |
-| :------------------------------------ | :-------------------------------------------------------- | :---------------------------------------------- | :--------- | :------------------------------------------------------------------------------------------------ |
-| **Corporate / Campus Intranet**       | Wi-Fi SSID = `Corp-WiFi` (or office Ethernet gateway MAC) | `Turn on` (or `Turn off` if using intranet VPN) | `Turn off` | Prevents TUN routing table conflicts with Cisco AnyConnect, EasyConnect, or internal DNS domains. |
-| **Home Network (with Soft Router)**   | Gateway MAC = `<home-openwrt-mac>`                        | `Turn off`                                      | `Turn off` | Avoids double-proxying when your home router gateway already handles transparent routing.         |
-| **Other Networks (Cafés / Hotspots)** | Fallback (`Other networks`)                               | `Turn on`                                       | `Turn on`  | Ensures full device protection automatically whenever you tether or join public Wi-Fi.            |
+[^1]: Reading Wi-Fi SSIDs on Windows and macOS requires OS **Location Services** permission. If Nyanpasu shows `Wi-Fi (name unavailable)`, grant location permission via the banner or match by **Gateway MAC** instead.

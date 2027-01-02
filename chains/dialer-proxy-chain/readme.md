@@ -4,16 +4,16 @@ description: "Copy-ready transform that builds a two-hop proxy chain through a t
 order: 3
 ---
 
-Builds a two-hop proxy chain (`Local Device → Subscription Transit Group → Static Residential IP / Self-Hosted Exit → Target Site`) using Mihomo's [`dialer-proxy`](https://wiki.metacubex.one/en/config/proxies/dialer-proxy/) field, keeping your custom exit node intact across subscription updates.
+Builds a two-hop proxy chain (`Local Device → Transit Group → Residential / Self-Hosted Exit → Target`) using Mihomo's [`dialer-proxy`](https://wiki.metacubex.one/en/config/proxies/dialer-proxy/) field without losing your exit node on subscription updates.
 
-Instead of binding `dialer-proxy` to a single subscription node name (which breaks whenever that node goes offline or is renamed), this transform binds the exit node to a dedicated `Chain-Transit` proxy group so you can switch or auto-test the transit hop at any time:
+Binding `dialer-proxy` to a `Chain-Transit` group instead of a single node lets you switch or auto-test the transit hop at any time:
 
-- `Residential-Exit`: your custom Socks5, HTTP, Shadowsocks, VLESS, or WireGuard exit server with `dialer-proxy: "Chain-Transit"`.
-- `Residential-IP`: the outbound selector group referenced by routing rules (allowing quick fallback to `Proxies` or `DIRECT`).
-- `Chain-Transit`: the entry/transit selector group pointing to your subscription's `Proxies` group.
+- `Residential-Exit`: SOCKS5, HTTP, Shadowsocks, VLESS, or WireGuard exit server with `dialer-proxy: "Chain-Transit"`.
+- `Residential-IP`: Outbound selector group referenced by routing rules (with fallback to `Proxies` or `DIRECT`).
+- `Chain-Transit`: Transit selector group pointing to your subscription's `Proxies` group.
 
-Requires a core that supports `dialer-proxy` (Mihomo or Mihomo Alpha). See [Cores and configuration compatibility](/networking/cores-and-runtime/) before applying.
+Requires a core supporting `dialer-proxy` (Mihomo or Mihomo Alpha). See [Cores, Control Channel, and Runtime Fields](/networking/cores-and-runtime/).
 
-## Configure landing credentials visually with masked passwords
+## Configure credentials with the options form
 
-Choose the JavaScript `defineTransform` variant and click **Configure Options** on the transform card to fill in **Landing Proxy Host / IP**, **Port**, **Socks5 Username**, **Socks5 Password** (`format: "password"`, masked in UI and diagnostic logs), and **Upstream Transit Group** without editing YAML or source code.
+In the JavaScript `defineTransform` variant, click **Configure Options** on the transform card to set **Landing Proxy Host / IP**, **Port**, **Socks5 Username**, **Socks5 Password** (`format: "password"`, masked in UI and logs), and **Upstream Transit Group** without editing code.

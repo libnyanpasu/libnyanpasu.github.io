@@ -1,6 +1,6 @@
 ---
 title: "Remote Browser Access and External Web UI"
-description: "Serve the full Clash Nyanpasu web interface over HTTPS with role-based tokens and LAN subnet allowlists, or attach external Clash dashboards like Metacubexd and Yacd."
+description: "Serve the Clash Nyanpasu web interface over HTTPS with scoped tokens and subnet allowlists, or attach external Clash dashboards such as Metacubexd and Yacd."
 sidebar:
   order: 4
   label: "Remote & Web UI"
@@ -9,59 +9,59 @@ sidebar:
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 2.0 supports **two distinct web control planes**. Choosing the right one depends on whether you want to operate **all of Nyanpasu** remotely or simply attach a third-party **Clash core dashboard**:
+Clash Nyanpasu supports two web control planes depending on whether you want to manage Nyanpasu itself or connect a third-party Clash core dashboard:
 
-| Capability          | 1. Nyanpasu Browser Access (`远程访问`)                                                                                                | 2. Clash External Web UI (`控制通道 → Web UI`)                                                                        |
-| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| **What it serves**  | The full Clash Nyanpasu 2.0 UI and RPC API (profiles, transforms, inspector, traffic history, multi-source logs, settings).            | Third-party Clash REST dashboards (Metacubexd, Yacd, Zashboard) talking directly to the core's `external-controller`. |
-| **Transport & TLS** | Built-in HTTPS server with exportable local Certificate Authority and fingerprint pinning.                                             | Plain HTTP (or core `external-controller-tls` if manually configured) against the Clash core port.                    |
-| **Access control**  | Granular **Roles** (`Viewer`, `Operator`, `Admin`), per-resource read/write scopes, subnet allowlists, and revocable browser sessions. | Single shared `Core Secret` bearer token with full core API access.                                                   |
+| Capability          | Nyanpasu Browser Access (**Remote Access**)                                                                                   | Clash External Web UI (**Control Channel → Web UI**)                                                       |
+| :------------------ | :---------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Scope**           | Full Clash Nyanpasu UI and RPC API (profiles, transforms, inspector, traffic history, multi-source logs, settings).           | Third-party Clash REST dashboards (Metacubexd, Yacd, Zashboard) talking directly to `external-controller`. |
+| **Transport & TLS** | Built-in HTTPS server with exportable local CA and certificate fingerprint pinning.                                           | Plain HTTP (or core `external-controller-tls` if configured manually).                                     |
+| **Access control**  | **Roles** (`Viewer`, `Operator`, `Admin`), per-resource read/write scopes, subnet allowlists, and revocable browser sessions. | Single shared **Core Secret** bearer token with full core API access.                                      |
 
-## 1. Nyanpasu Remote Browser Access (`Settings → Nyanpasu → Remote Access`)
+## Nyanpasu Remote Browser Access
 
-Turn on **Browser access** to open Clash Nyanpasu in any desktop or mobile web browser, or to accept authenticated remote `nyanpasu-cli` connections over HTTPS.
+Configure under **Settings → Nyanpasu → Remote Access** to use Clash Nyanpasu in a browser or accept authenticated remote `nyanpasu-cli` connections over HTTPS.
 
-### Configure network reachability and TLS trust
+### Configure reachability and TLS trust
 
 <Steps>
 
-1. Open **Settings → Nyanpasu → Remote Access** and enable **Browser access** (keep **Serve the web interface** on for browser use, or turn it off to expose only the HTTPS RPC API).
-2. Set **Listening port** (leave blank to pick a free port automatically on first start, which then persists across restarts).
+1. Open **Settings → Nyanpasu → Remote Access** and enable **Browser access**. Keep **Serve the web interface** on for browser use, or turn it off to expose only the HTTPS RPC API.
+2. Set **Listening port**, or leave blank to choose a free port on first start and reuse it across restarts.
 3. Choose **Reachable from**:
-   - **This computer (`仅本机`)**: Loopback only—safest when using a local browser or local HTTP scripts.
-   - **Local networks (`局域网`)**: Accepts connections only from the specific subnets you check under **Allowed networks** (choose at least one active LAN subnet).
-   - **All networks (`所有网络`)**: Listens on every interface. Avoid this on internet-reachable hosts; prefer **Local networks** with explicit subnet allowlisting.
-4. **Verify & trust HTTPS certificate**: On LAN devices, compare the certificate fingerprint displayed in **Remote Access** before trusting the connection, or click **Export authority** to install Nyanpasu's local root CA into your browser/OS trust store (this keeps short-lived renewed server certificates trusted seamlessly).
+   - **This computer**: Loopback only.
+   - **Local networks**: Accepts only subnets checked under **Allowed networks** (select at least one).
+   - **All networks**: Listens on all interfaces. Avoid on internet-reachable hosts; prefer **Local networks** with explicit subnets.
+4. Verify the HTTPS certificate: on remote devices, compare the certificate fingerprint against **Remote Access**, or click **Export authority** to install Nyanpasu's local root CA into your browser or OS trust store so renewed server certificates remain trusted.
 
 </Steps>
 
-### Create least-privilege Access Tokens and manage sessions
+### Access tokens and sessions
 
-Unless **Reachable from** is restricted to **This computer** with sign-in made optional, every remote browser or HTTP caller signs in with an **Access Token**:
+Unless **Reachable from** is set to **This computer** with authentication disabled, every browser or HTTP client authenticates with an **Access Token**:
 
-- **Role presets & custom permissions**: Create short-lived tokens scoped to **Viewer** (read-only), **Operator** (switch proxies/modes without altering system/remote settings), or custom read/write matrices across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`. New tokens expire after 30 days unless you choose another period or **Never**.
-- **Browser Sessions**: Inspect active signed-in browser sessions under **Remote Access** and revoke any unfamiliar or expired device immediately.
-- **Visitor CLI onboarding & headless deployments**: Opening **Settings → Nyanpasu → Integrations** inside a remote browser tab presents a visitor-tailored view with ready-to-copy `nyanpasu-cli context add` commands and manual AI skill instructions for your client machine. On headless Linux servers without a desktop UI, you can host this same stack with `nyanpasu-server --http --assets` and administer tokens via `nyanpasu-cli remote` (see [Command-Line and AI Agent Skills](../cli-and-ai-agents/)).
+- **Roles and scopes**: Assign **Viewer** (read-only), **Operator** (switch proxies and modes without changing system or remote settings), or custom read/write permissions across `Proxy`, `Profile`, `Preferences`, `System & Core`, `Logs`, and `Traffic & Connections`. New tokens expire after 30 days by default; choose another duration or **Never**.
+- **Browser Sessions**: Review active browser sessions under **Remote Access** and revoke any session immediately.
+- **Visitor CLI and headless servers**: Opening **Settings → Nyanpasu → Integrations** in a remote browser tab displays pre-filled `nyanpasu-cli context add` commands and manual AI skill steps for the client machine. On headless Linux servers, host this stack with `nyanpasu-server --http --assets` and manage tokens via `nyanpasu-cli remote` (see [Command-Line and AI Agent Skills](../cli-and-ai-agents/)).
 
-<Aside type="caution" title="Protect tokens and anonymous loopback permissions">
+<Aside type="caution" title="Anonymous loopback access">
 
-Never enable **Not required** authentication on a multi-user workstation — when sign-in is disabled on `This computer`, any local process or user account can invoke the granted anonymous permissions (capped at `Operator`; remote-access administration is never granted anonymously).
+Do not disable authentication (**Not required**) on multi-user machines. When disabled on **This computer**, any local process or user can invoke the granted anonymous permissions (capped at `Operator`; remote-access administration is never granted anonymously).
 
 </Aside>
 
 ### Activity in a remote browser
 
-With `system:read`, **Activity** shows a read-only summary of core, service and proxy health. The browser marks entries read in the current tab only. The desktop keeps its own history and read state. Subscription, sync, download and network automation details stay on the host. Open the desktop app to retry a task, clear history or change system notification settings.
+With `system:read`, **Activity** displays a read-only summary of core, service, and proxy health. Read state in the browser applies to the current tab only; the desktop app maintains its own history and read state. Subscription, sync, download, and network automation details stay on the host. Use the desktop app to retry tasks, clear history, or change notification settings.
 
-## 2. Clash Core External Web UI (`Settings → Clash → Control Channel`)
+## Clash core external Web UI
 
-If you also enjoy lightweight community Clash panels such as **Metacubexd**, **Zashboard**, or **Yacd**:
+To connect dashboards such as **Metacubexd**, **Zashboard**, or **Yacd**:
 
 <Steps>
 
 1. Open **Settings → Clash → Control Channel**.
-2. Confirm **Disable HTTP controller in IPC mode** is turned **Off**—otherwise the core shuts down its HTTP port whenever IPC is active, leaving external Web UIs unable to connect.
-3. Review **External Controller** (e.g., `127.0.0.1:9090`) and **Core Secret**. _(If you want another LAN device to open the external core controller directly, change the controller listen host from `127.0.0.1` to `0.0.0.0` and set a strong **Core Secret**.)_
-4. Under **Web UI**, click **Add new** and enter the dashboard URL using host/port/secret placeholders as prompted in the live preview, then click open to launch it in your browser with connection parameters pre-filled. The address must start with `http://` or `https://`; `localhost` and IP addresses are accepted.
+2. Keep **Disable HTTP controller in IPC mode** **Off** so the core's HTTP port stays reachable while IPC is active.
+3. Check **External Controller** (for example, `127.0.0.1:9090`) and **Core Secret**. For direct LAN access, change the listen host to `0.0.0.0` and set a strong **Core Secret**.
+4. Under **Web UI**, click **Add new** and enter the dashboard URL using the host, port, and secret placeholders shown in the preview. URLs must start with `http://` or `https://`; `localhost` and IP addresses are accepted.
 
 </Steps>

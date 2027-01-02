@@ -51,7 +51,8 @@ export default defineTransform({
   meta: {
     name: "Node Cleanup, Multiplier Cap & Auto Regional Groups",
     version: "1.0.0",
-    description: "Strip quota/expiry dummy nodes, cap auto-test group multipliers, and build regional url-test groups",
+    description:
+      "Strip quota/expiry dummy nodes, cap auto-test group multipliers, and build regional url-test groups",
   },
   schema: {
     type: "object",
@@ -59,7 +60,8 @@ export default defineTransform({
       maxMultiplier: {
         type: "number",
         title: "Max Auto-Group Multiplier",
-        description: "Nodes above this billing multiplier remain manually selectable but are excluded from url-test groups",
+        description:
+          "Nodes above this billing multiplier remain manually selectable but are excluded from url-test groups",
         default: 1.5,
         minimum: 0.1,
         maximum: 20,
@@ -104,110 +106,112 @@ export default defineTransform({
     ],
   },
   transform(ctx) {
-    const { config: config, options, storage } = ctx;
-    const MAX_MULTIPLIER = Number(storage.get("max_multiplier", { scope: "profile" }) ?? options.maxMultiplier);
+    const { config, options, storage } = ctx;
+    const MAX_MULTIPLIER = Number(
+      storage.get("max_multiplier", { scope: "profile" }) ?? options.maxMultiplier,
+    );
     const TEST_URL = options.testUrl;
 
-      if (!Array.isArray(config.proxies) || config.proxies.length === 0) {
-        return config;
-      }
-
-      // 1. Remove dummy info nodes from top-level proxies
-      const removedDummy = new Set();
-      const validProxies = [];
-      const highRateNames = new Set();
-      const lowRateNames = [];
-
-      for (const proxy of config.proxies) {
-        const name = String(proxy?.name ?? "");
-        if (!name || isDummyNode(name)) {
-          if (name) removedDummy.add(name);
-          continue;
-        }
-        validProxies.push(proxy);
-        if (parseMultiplier(name) > MAX_MULTIPLIER) {
-          highRateNames.add(name);
-        } else {
-          lowRateNames.push(name);
-        }
-      }
-      config.proxies = validProxies;
-
-      const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
-      const autoTypes = new Set(["url-test", "fallback", "load-balance"]);
-
-      // 2. Clean stale dummy references and exclude high-rate nodes from auto groups
-      for (const group of groups) {
-        const isAuto = autoTypes.has(group?.type);
-        if (Array.isArray(group?.proxies)) {
-          const cleaned = group.proxies.filter((p) => !removedDummy.has(p));
-          const rateFiltered = isAuto ? cleaned.filter((p) => !highRateNames.has(p)) : cleaned;
-          if (
-            rateFiltered.length > 0 ||
-            group["include-all"] ||
-            group["include-all-proxies"] ||
-            group.use
-          ) {
-            group.proxies = rateFiltered;
-          } else if (cleaned.length > 0) {
-            group.proxies = cleaned;
-          }
-        }
-        if (
-          isAuto &&
-          (group?.["include-all"] || group?.["include-all-proxies"]) &&
-          !group["exclude-filter"]
-        ) {
-          group["exclude-filter"] = HIGH_RATE_EXCLUDE_REGEX;
-        }
-      }
-
-      // 3. Build non-empty regional url-test groups and an Auto-Fallback group
-      const existingGroupNames = new Set(groups.map((g) => g?.name).filter(Boolean));
-      const createdRegions = [];
-
-      for (const region of REGIONS) {
-        if (existingGroupNames.has(region.name)) continue;
-        const matched = lowRateNames.filter((name) => matchesRegion(name, region));
-        if (matched.length > 0) {
-          createdRegions.push({
-            name: region.name,
-            type: "url-test",
-            url: TEST_URL,
-            interval: 300,
-            tolerance: 50,
-            lazy: true,
-            proxies: matched,
-          });
-        }
-      }
-
-      if (createdRegions.length > 0) {
-        const regionNames = createdRegions.map((g) => g.name);
-        const additions = [];
-        if (!existingGroupNames.has("Auto-Fallback")) {
-          additions.push({
-            name: "Auto-Fallback",
-            type: "fallback",
-            url: TEST_URL,
-            interval: 300,
-            lazy: true,
-            proxies: regionNames,
-          });
-        }
-        additions.push(...createdRegions);
-
-        const addedNames = additions.map((g) => g.name);
-        for (const group of groups) {
-          if (group?.name === "Proxies" && Array.isArray(group.proxies)) {
-            group.proxies = [...addedNames, ...group.proxies];
-          }
-        }
-        config["proxy-groups"] = [...groups, ...additions];
-      } else {
-        config["proxy-groups"] = groups;
-      }
-
+    if (!Array.isArray(config.proxies) || config.proxies.length === 0) {
       return config;
+    }
+
+    // 1. Remove dummy info nodes from top-level proxies
+    const removedDummy = new Set();
+    const validProxies = [];
+    const highRateNames = new Set();
+    const lowRateNames = [];
+
+    for (const proxy of config.proxies) {
+      const name = String(proxy?.name ?? "");
+      if (!name || isDummyNode(name)) {
+        if (name) removedDummy.add(name);
+        continue;
+      }
+      validProxies.push(proxy);
+      if (parseMultiplier(name) > MAX_MULTIPLIER) {
+        highRateNames.add(name);
+      } else {
+        lowRateNames.push(name);
+      }
+    }
+    config.proxies = validProxies;
+
+    const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
+    const autoTypes = new Set(["url-test", "fallback", "load-balance"]);
+
+    // 2. Clean stale dummy references and exclude high-rate nodes from auto groups
+    for (const group of groups) {
+      const isAuto = autoTypes.has(group?.type);
+      if (Array.isArray(group?.proxies)) {
+        const cleaned = group.proxies.filter((p) => !removedDummy.has(p));
+        const rateFiltered = isAuto ? cleaned.filter((p) => !highRateNames.has(p)) : cleaned;
+        if (
+          rateFiltered.length > 0 ||
+          group["include-all"] ||
+          group["include-all-proxies"] ||
+          group.use
+        ) {
+          group.proxies = rateFiltered;
+        } else if (cleaned.length > 0) {
+          group.proxies = cleaned;
+        }
+      }
+      if (
+        isAuto &&
+        (group?.["include-all"] || group?.["include-all-proxies"]) &&
+        !group["exclude-filter"]
+      ) {
+        group["exclude-filter"] = HIGH_RATE_EXCLUDE_REGEX;
+      }
+    }
+
+    // 3. Build non-empty regional url-test groups and an Auto-Fallback group
+    const existingGroupNames = new Set(groups.map((g) => g?.name).filter(Boolean));
+    const createdRegions = [];
+
+    for (const region of REGIONS) {
+      if (existingGroupNames.has(region.name)) continue;
+      const matched = lowRateNames.filter((name) => matchesRegion(name, region));
+      if (matched.length > 0) {
+        createdRegions.push({
+          name: region.name,
+          type: "url-test",
+          url: TEST_URL,
+          interval: options.interval,
+          tolerance: 50,
+          lazy: true,
+          proxies: matched,
+        });
+      }
+    }
+
+    if (createdRegions.length > 0) {
+      const regionNames = createdRegions.map((g) => g.name);
+      const additions = [];
+      if (!existingGroupNames.has("Auto-Fallback")) {
+        additions.push({
+          name: "Auto-Fallback",
+          type: "fallback",
+          url: TEST_URL,
+          interval: options.interval,
+          lazy: true,
+          proxies: regionNames,
+        });
+      }
+      additions.push(...createdRegions);
+
+      const addedNames = additions.map((g) => g.name);
+      for (const group of groups) {
+        if (group?.name === "Proxies" && Array.isArray(group.proxies)) {
+          group.proxies = [...addedNames, ...group.proxies];
+        }
+      }
+      config["proxy-groups"] = [...groups, ...additions];
+    } else {
+      config["proxy-groups"] = groups;
+    }
+
+    return config;
   },
 });

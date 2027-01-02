@@ -328,25 +328,25 @@ return ctx.config
 
 ### 四种脚本参数化方式怎么选
 
-| 方案 | 数据保存位置 | 是否随备份与云同步？ | 最佳适用场景 |
-| :--- | :----------- | :------------------- | :----------- |
-| **YAML Overlay** | `.yaml` 转换文件内 | 是 | 固定规则增删、静态 DNS/TUN 模板及无需图形表单的简单 `filter__` 筛选 |
-| **`defineTransform`（`schema` + `ctx.options`）** | `profiles.yaml` | 是（含本地备份与多端云同步） | 为本地或远程 `.js` 脚本自动生成类型安全的开关、下拉框、数值、脱敏密码框与域名标签表单 |
-| **脚本作用域存储（`ctx.storage`）** | `script-storage.redb` | 仅限本机数据目录 | JS 与 Lua 通用的自由 JSON 键值字典，或按单份订阅隔离的 `{ scope: "profile" }` 差异化参数 |
-| **`ctx.options` + `ctx.storage` 分层组合** | `profiles.yaml` + `script-storage.redb` | 默认项可同步；单订阅覆盖本机隔离 | 在 **配置选项** 中设置可视化全局默认参数，同时在组合配置中按需用 `profile` 作用域覆盖个别订阅 |
+| 方案                                              | 数据保存位置                            | 是否随备份与云同步？             | 最佳适用场景                                                                                  |
+| :------------------------------------------------ | :-------------------------------------- | :------------------------------- | :-------------------------------------------------------------------------------------------- |
+| **YAML Overlay**                                  | `.yaml` 转换文件内                      | 是                               | 固定规则增删、静态 DNS/TUN 模板及无需图形表单的简单 `filter__` 筛选                           |
+| **`defineTransform`（`schema` + `ctx.options`）** | `profiles.yaml`                         | 是（含本地备份与多端云同步）     | 为本地或远程 `.js` 脚本自动生成类型安全的开关、下拉框、数值、脱敏密码框与域名标签表单         |
+| **脚本作用域存储（`ctx.storage`）**               | `script-storage.redb`                   | 仅限本机数据目录                 | JS 与 Lua 通用的自由 JSON 键值字典，或按单份订阅隔离的 `{ scope: "profile" }` 差异化参数      |
+| **`ctx.options` + `ctx.storage` 分层组合**        | `profiles.yaml` + `script-storage.redb` | 默认项可同步；单订阅覆盖本机隔离 | 在 **配置选项** 中设置可视化全局默认参数，同时在组合配置中按需用 `profile` 作用域覆盖个别订阅 |
 
 ### 支持的 JSON Schema 与 JSON Forms `uiSchema` 字段原语
 
 根级 `schema` 必须为 `type: "object"`，最多声明 **`64` 个属性**，属性键名需满足 `^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$`（禁止 `additionalProperties: true`）：
 
-| JSON Schema 属性定义 | 渲染的 M3E 控件 | 支持的校验约束与 `uiSchema` 选项 | `ctx.options` 推导类型 |
-| :------------------- | :-------------- | :------------------------------- | :--------------------- |
-| `{ type: "boolean", title?, default? }` | M3E 开关行（Switch） | `description`、`default` | `boolean` |
-| `{ type: "string", title?, default? }` | 单行输入 / 多行文本域 / 密码框 | `minLength`、`maxLength`、`pattern`（预编译正则校验）、`format: "password"` 或 `writeOnly: true`（遮罩输入且日志自动脱敏）、`uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string` |
-| `{ type: "string", oneOf: [{ const, title?, description? }] }`（或 `enum: [...]`） | 下拉单选框（Select） | `1`–`256` 个不重复候选项（同一字段不可混用 `enum` 与 `oneOf`） | 字面量联合类型（如 `"balanced" \| "strict"`） |
-| `{ type: "number" \| "integer", title?, default? }` | 数值输入框 | `minimum`、`maximum`、`multipleOf`（`> 0`） | `number` |
-| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }` | 多选复选卡片组 | `minItems`、`maxItems`，选中结果保持候选项声明顺序 | `readonly ("hk" \| "jp")[]` |
-| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }` | 字符串列表标签编辑器 | `minItems`、`maxItems`（上限 `1024`）、`uniqueItems`、`uiSchema` `options: { placeholder }` | `readonly string[]` |
+| JSON Schema 属性定义                                                               | 渲染的 M3E 控件                | 支持的校验约束与 `uiSchema` 选项                                                                                                                                                                   | `ctx.options` 推导类型                        |
+| :--------------------------------------------------------------------------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------- |
+| `{ type: "boolean", title?, default? }`                                            | M3E 开关行（Switch）           | `description`、`default`                                                                                                                                                                           | `boolean`                                     |
+| `{ type: "string", title?, default? }`                                             | 单行输入 / 多行文本域 / 密码框 | `minLength`、`maxLength`、`pattern`（预编译正则校验）、`format: "password"` 或 `writeOnly: true`（遮罩输入且日志自动脱敏）、`uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string`                                      |
+| `{ type: "string", oneOf: [{ const, title?, description? }] }`（或 `enum: [...]`） | 下拉单选框（Select）           | `1`–`256` 个不重复候选项（同一字段不可混用 `enum` 与 `oneOf`）                                                                                                                                     | 字面量联合类型（如 `"balanced" \| "strict"`） |
+| `{ type: "number" \| "integer", title?, default? }`                                | 数值输入框                     | `minimum`、`maximum`、`multipleOf`（`> 0`）                                                                                                                                                        | `number`                                      |
+| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }`   | 多选复选卡片组                 | `minItems`、`maxItems`，选中结果保持候选项声明顺序                                                                                                                                                 | `readonly ("hk" \| "jp")[]`                   |
+| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }`   | 字符串列表标签编辑器           | `minItems`、`maxItems`（上限 `1024`）、`uniqueItems`、`uiSchema` `options: { placeholder }`                                                                                                        | `readonly string[]`                           |
 
 省略 `uiSchema` 时，Nyanpasu 会严格按照 `schema.properties` 在脚本中的声明顺序自动生成纵向表单（`VerticalLayout`）。当你需要分组标题、双列排布或声明式显隐/禁用联动时，可补充标准 JSON Forms `uiSchema`：
 
@@ -426,7 +426,10 @@ export default defineTransform({
       });
 
     for (const group of config["proxy-groups"] ?? []) {
-      if (["url-test", "fallback", "load-balance"].includes(group.type) && Array.isArray(group.proxies)) {
+      if (
+        ["url-test", "fallback", "load-balance"].includes(group.type) &&
+        Array.isArray(group.proxies)
+      ) {
         const filtered = group.proxies.filter((name) => !highRate.has(name));
         if (filtered.length > 0) group.proxies = filtered;
       }
@@ -684,11 +687,11 @@ return ctx.config
 
 如果你正从 Clash Verge Rev、Mihomo Party、Sub-Store 或旧版 Clash for Windows（CFW Parsers）迁移现成脚本，只需留意以下差异：
 
-| 迁移维度 | 其他客户端常见写法 | Clash Nyanpasu 2.0 适配方式 |
-| :------- | :----------------- | :-------------------------- |
-| **JS 入口导出** | 顶层 `function main(config) { ... }` | **无需修改**，解析器会自动补齐 `export default`；新编写的可配置脚本推荐升级为 `defineTransform({ schema, transform(ctx) })` |
-| **脚本顶部常量与 `$arguments`** | 在代码开头手改 `const PREFIX = ...` 或使用 Sub-Store `$arguments` 参数 | 在 `defineTransform({ schema })` 中声明 JSON Schema，直接通过 **配置选项** 图形表单维护参数（`ctx.options`），远程脚本自动更新不再冲掉个人配置 |
-| **按订阅名分支** | `function main(config, profileName)` 判断第 2 个参数 | 传统 `main(config, ctx)` 第 2 个参数为 `ctx`（`{ config, storage, options }`）而非订阅名字符串；请挂载为**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
-| **Verge `Merge.yaml` 数组覆盖习惯** | 因 Verge 的 Merge 写 `rules:` 会覆盖整张规则表而被迫写 JS 脚本 | 直接创建轻量 **YAML Overlay** 并使用 `prepend__rules:` 与 `append__proxy-groups:`，无损保留订阅原有规则与策略组 |
-| **拉取远程规则文本** | 在脚本内调用 `fetch()` 动态拉取规则列表 | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块 |
-| **CFW `parsers` 指令** | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可 |
+| 迁移维度                            | 其他客户端常见写法                                                     | Clash Nyanpasu 2.0 适配方式                                                                                                                                                                    |
+| :---------------------------------- | :--------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JS 入口导出**                     | 顶层 `function main(config) { ... }`                                   | **无需修改**，解析器会自动补齐 `export default`；新编写的可配置脚本推荐升级为 `defineTransform({ schema, transform(ctx) })`                                                                    |
+| **脚本顶部常量与 `$arguments`**     | 在代码开头手改 `const PREFIX = ...` 或使用 Sub-Store `$arguments` 参数 | 在 `defineTransform({ schema })` 中声明 JSON Schema，直接通过 **配置选项** 图形表单维护参数（`ctx.options`），远程脚本自动更新不再冲掉个人配置                                                 |
+| **按订阅名分支**                    | `function main(config, profileName)` 判断第 2 个参数                   | 传统 `main(config, ctx)` 第 2 个参数为 `ctx`（`{ config, storage, options }`）而非订阅名字符串；请挂载为**专属转换**，或通过 `ctx.storage.get(key, { scope: "profile" })` 读取按配置隔离的参数 |
+| **Verge `Merge.yaml` 数组覆盖习惯** | 因 Verge 的 Merge 写 `rules:` 会覆盖整张规则表而被迫写 JS 脚本         | 直接创建轻量 **YAML Overlay** 并使用 `prepend__rules:` 与 `append__proxy-groups:`，无损保留订阅原有规则与策略组                                                                                |
+| **拉取远程规则文本**                | 在脚本内调用 `fetch()` 动态拉取规则列表                                | 运行时不提供 `fetch()`；外部规则集请声明为 `rule-providers` 交由内核定时更新，共用脚本逻辑可通过顶层 `import` 引入远程 ES 模块                                                                 |
+| **CFW `parsers` 指令**              | `commands:` 下的 `prepend-rules`、`prepend-proxy-groups`、`mix-object` | 创建一个 **YAML Overlay** 转换，直接改写为 `prepend__rules:`、`prepend__proxy-groups:` 及顶层普通 YAML 映射键即可                                                                              |

@@ -328,25 +328,25 @@ With `defineTransform` from `nyan:sdk`, a JavaScript transform declares a standa
 
 ### Choosing how to parameterize a transform
 
-| Approach | Where values live | Synced across devices? | Best for |
-| :------- | :---------------- | :--------------------- | :------- |
-| **YAML Overlay** | Inline `.yaml` transform | Yes | Fixed rules, static DNS/TUN blocks, and simple `filter__` predicates that need no form UI |
-| **`defineTransform` (`schema` + `ctx.options`)** | `profiles.yaml` | Yes (backups & Cloud Sync) | Typed graphical forms (switches, selects, numbers, masked secrets, domain chips) shared by the script |
-| **Scoped Script Storage (`ctx.storage`)** | `script-storage.redb` | Local Data directory only | Free-form JSON dictionaries or per-subscription overrides (`{ scope: "profile" }`) in JS and Lua |
-| **Layered `ctx.options` + `ctx.storage`** | `profiles.yaml` + `script-storage.redb` | Defaults synced; local overrides isolated | Setting graphical script-wide defaults in **Configure Options** while overriding specific keys per subscription in a Composition |
+| Approach                                         | Where values live                       | Synced across devices?                    | Best for                                                                                                                         |
+| :----------------------------------------------- | :-------------------------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| **YAML Overlay**                                 | Inline `.yaml` transform                | Yes                                       | Fixed rules, static DNS/TUN blocks, and simple `filter__` predicates that need no form UI                                        |
+| **`defineTransform` (`schema` + `ctx.options`)** | `profiles.yaml`                         | Yes (backups & Cloud Sync)                | Typed graphical forms (switches, selects, numbers, masked secrets, domain chips) shared by the script                            |
+| **Scoped Script Storage (`ctx.storage`)**        | `script-storage.redb`                   | Local Data directory only                 | Free-form JSON dictionaries or per-subscription overrides (`{ scope: "profile" }`) in JS and Lua                                 |
+| **Layered `ctx.options` + `ctx.storage`**        | `profiles.yaml` + `script-storage.redb` | Defaults synced; local overrides isolated | Setting graphical script-wide defaults in **Configure Options** while overriding specific keys per subscription in a Composition |
 
 ### Supported JSON Schema & JSON Forms `uiSchema` primitives
 
 Root `schema` must declare `type: "object"` with up to **`64` properties** whose keys match `^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$` (`additionalProperties: true` is forbidden):
 
-| JSON Schema property shape | M3E UI widget | Supported constraints & `uiSchema` hints | `ctx.options` type |
-| :------------------------- | :------------ | :--------------------------------------- | :----------------- |
-| `{ type: "boolean", title?, default? }` | Switch row | `description`, `default` | `boolean` |
-| `{ type: "string", title?, default? }` | Outlined Input / Textarea / PasswordInput | `minLength`, `maxLength`, `pattern` (pre-compiled regex), `format: "password"` or `writeOnly: true` (masked & redacted in logs), `uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string` |
-| `{ type: "string", oneOf: [{ const, title?, description? }] }` _(or `enum: [...]`)_ | Outlined Select | `1`–`256` unique choices (cannot mix `enum` and `oneOf` on one field) | Literal union (e.g. `"balanced" \| "strict"`) |
-| `{ type: "number" \| "integer", title?, default? }` | Numeric Input | `minimum`, `maximum`, `multipleOf` (`> 0`) | `number` |
-| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }` | Multi-Select Checkbox cards | `minItems`, `maxItems`, preserves declared choice order | `readonly ("hk" \| "jp")[]` |
-| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }` | String List chip editor | `minItems`, `maxItems` (up to `1024`), `uniqueItems`, `uiSchema` `options: { placeholder }` | `readonly string[]` |
+| JSON Schema property shape                                                          | M3E UI widget                             | Supported constraints & `uiSchema` hints                                                                                                                                                                | `ctx.options` type                            |
+| :---------------------------------------------------------------------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------- |
+| `{ type: "boolean", title?, default? }`                                             | Switch row                                | `description`, `default`                                                                                                                                                                                | `boolean`                                     |
+| `{ type: "string", title?, default? }`                                              | Outlined Input / Textarea / PasswordInput | `minLength`, `maxLength`, `pattern` (pre-compiled regex), `format: "password"` or `writeOnly: true` (masked & redacted in logs), `uiSchema` `options: { placeholder, multi: true, format: "password" }` | `string`                                      |
+| `{ type: "string", oneOf: [{ const, title?, description? }] }` _(or `enum: [...]`)_ | Outlined Select                           | `1`–`256` unique choices (cannot mix `enum` and `oneOf` on one field)                                                                                                                                   | Literal union (e.g. `"balanced" \| "strict"`) |
+| `{ type: "number" \| "integer", title?, default? }`                                 | Numeric Input                             | `minimum`, `maximum`, `multipleOf` (`> 0`)                                                                                                                                                              | `number`                                      |
+| `{ type: "array", uniqueItems: true, items: { type: "string", oneOf \| enum } }`    | Multi-Select Checkbox cards               | `minItems`, `maxItems`, preserves declared choice order                                                                                                                                                 | `readonly ("hk" \| "jp")[]`                   |
+| `{ type: "array", items: { type: "string", minLength?, maxLength?, pattern? } }`    | String List chip editor                   | `minItems`, `maxItems` (up to `1024`), `uniqueItems`, `uiSchema` `options: { placeholder }`                                                                                                             | `readonly string[]`                           |
 
 When `uiSchema` is omitted, Nyanpasu renders a `VerticalLayout` in the exact property insertion order declared in `schema.properties`. Provide a JSON Forms `uiSchema` tree when you want grouped sections, two-column rows, or conditional visibility/enablement rules:
 
@@ -426,7 +426,10 @@ export default defineTransform({
       });
 
     for (const group of config["proxy-groups"] ?? []) {
-      if (["url-test", "fallback", "load-balance"].includes(group.type) && Array.isArray(group.proxies)) {
+      if (
+        ["url-test", "fallback", "load-balance"].includes(group.type) &&
+        Array.isArray(group.proxies)
+      ) {
         const filtered = group.proxies.filter((name) => !highRate.has(name));
         if (filtered.length > 0) group.proxies = filtered;
       }
@@ -684,11 +687,11 @@ Configure entries through **Manage Script Storage** in **Profiles** (or the `pro
 
 When adapting override scripts written for Clash Verge Rev, Mihomo Party, Sub-Store, or Clash for Windows (CFW Parsers), check these differences:
 
-| Aspect | Pattern in other clients | Clash Nyanpasu 2.0 equivalent |
-| :----- | :----------------------- | :---------------------------- |
-| **JS entry export** | Bare `function main(config) { ... }` | **Works as-is**; Nyanpasu automatically adds `export default`. New configurable scripts should prefer `defineTransform({ schema, transform(ctx) })` |
-| **Top-of-file constants & `$arguments`** | Hardcoded `const PREFIX = ...` or Sub-Store `$arguments` query params | Declare a JSON Schema in `defineTransform({ schema })` and edit values visually in **Configure Options** (`ctx.options`) so remote refreshes never overwrite your settings |
-| **Branching by profile name** | `function main(config, profileName)` checking the 2nd argument | Legacy `main(config, ctx)` passes `ctx` (`{ config, storage, options }`), **not** a `profileName` string. Attach a **Scoped transform** or read per-profile values via `ctx.storage.get(key, { scope: "profile" })` |
-| **Verge `Merge.yaml` array behavior** | Writing JS only because Merge `rules:` overwrote existing subscription rules | Use a lightweight **YAML Overlay** with `prepend__rules:` and `append__proxy-groups:`—existing subscription rules and groups stay intact |
-| **Fetching remote rule text** | Calling `fetch()` inside `main` | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import` |
-| **CFW `parsers` commands** | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object` | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys |
+| Aspect                                   | Pattern in other clients                                                     | Clash Nyanpasu 2.0 equivalent                                                                                                                                                                                       |
+| :--------------------------------------- | :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **JS entry export**                      | Bare `function main(config) { ... }`                                         | **Works as-is**; Nyanpasu automatically adds `export default`. New configurable scripts should prefer `defineTransform({ schema, transform(ctx) })`                                                                 |
+| **Top-of-file constants & `$arguments`** | Hardcoded `const PREFIX = ...` or Sub-Store `$arguments` query params        | Declare a JSON Schema in `defineTransform({ schema })` and edit values visually in **Configure Options** (`ctx.options`) so remote refreshes never overwrite your settings                                          |
+| **Branching by profile name**            | `function main(config, profileName)` checking the 2nd argument               | Legacy `main(config, ctx)` passes `ctx` (`{ config, storage, options }`), **not** a `profileName` string. Attach a **Scoped transform** or read per-profile values via `ctx.storage.get(key, { scope: "profile" })` |
+| **Verge `Merge.yaml` array behavior**    | Writing JS only because Merge `rules:` overwrote existing subscription rules | Use a lightweight **YAML Overlay** with `prepend__rules:` and `append__proxy-groups:`—existing subscription rules and groups stay intact                                                                            |
+| **Fetching remote rule text**            | Calling `fetch()` inside `main`                                              | Runtime `fetch()` is unavailable. Declare remote rule lists under `rule-providers` so the core refreshes them, or share code via top-level ES module `import`                                                       |
+| **CFW `parsers` commands**               | `commands:` with `prepend-rules`, `prepend-proxy-groups`, `mix-object`       | Create a **YAML Overlay** transform using `prepend__rules:`, `prepend__proxy-groups:`, and ordinary top-level YAML keys                                                                                             |

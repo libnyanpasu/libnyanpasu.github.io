@@ -67,3 +67,9 @@ chains/<name>/
 - 只暂存明确的路径，然后检查 `git diff --cached --stat`。
 - 每个示例一个提交，使用 `docs(chains): <祈使句摘要>`（例如 `docs(chains): add DNS configuration examples`）。主题不超过 72 个字符，结尾不加句号。
 - 对未推送的提交做修正时，应合并到它所完成的那个提交中，而不是另做 fix-up 提交。
+
+## 声明式 `defineTransform` 选项与统一 `ctx`
+
+- **JavaScript（`script.js`）**：当示例包含可由用户调整的阈值、前缀、凭据或域名列表时，优先使用 `import { defineTransform } from "nyan:sdk"`，搭配标准 **JSON Schema（Draft 2020-12 子集）** `schema`、可选的 **JSON Forms `uiSchema`** 与单参数 `transform(ctx)`（`const { config, options, storage } = ctx; ...; return config;`）。
+- **Lua（`script.lua`）**：读写并返回 `ctx.config`，需要按订阅覆写时通过 `ctx.storage.get("<key>", { scope = "profile" }) or ctx.storage.get("<key>") or <default>` 读取。
+- **默认选项等价**：`schema.properties` 中的每个字段都必须设置与 `script.yaml` 和 `script.lua` 基准常量一致的 `default`，确保各变体在默认选项下生成完全一致的 Clash 配置。

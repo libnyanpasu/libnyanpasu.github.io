@@ -68,3 +68,9 @@ Commit following the repository's git rules:
 - Stage explicit paths only, then check `git diff --cached --stat`.
 - One example per commit, using `docs(chains): <imperative summary>` (for example, `docs(chains): add DNS configuration examples`). Keep the subject at 72 characters or fewer, with no trailing period.
 - Fold a correction into the unpushed commit it completes instead of making a fix-up commit.
+
+## Declarative `defineTransform` Options and Unified `ctx`
+
+- **JavaScript (`script.js`)**: When a recipe has user-tunable thresholds, prefixes, credentials, or domain lists, prefer `import { defineTransform } from "nyan:sdk"` with a standard **JSON Schema (Draft 2020-12 subset)** `schema`, optional **JSON Forms `uiSchema`**, and single-parameter `transform(ctx)` (`const { config, options, storage } = ctx; ...; return config;`).
+- **Lua (`script.lua`)**: Read and return `ctx.config`, and allow optional overrides via `ctx.storage.get("<key>", { scope = "profile" }) or ctx.storage.get("<key>") or <default>`.
+- **Default-option equivalence**: Every property in `schema.properties` **must** set a `default` matching the baseline constants used by `merge.yaml` / `script.yaml` and `script.lua`, so running all variants with default options produces identical Clash configurations.

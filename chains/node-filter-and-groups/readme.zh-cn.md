@@ -11,3 +11,7 @@ order: 4
 3. **按需生成地区自动测速与故障转移组**：扫描低倍率节点，仅为实际存在节点的地区创建 `Auto-HK`、`Auto-TW`、`Auto-JP`、`Auto-SG`、`Auto-US`（绝不生成空组报错），汇总至 `Auto-Fallback` 故障转移组，并自动挂入 `Proxies` 主选择组。
 
 由于需要跨字段扫描 `proxies` 动态构建 `proxy-groups`，本示例提供 **JavaScript** 与 **Lua** 两种等价实现。其中 `include-all` 组的 `exclude-filter` 字段需所选内核支持（如 Mihomo），请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。
+
+## 可视化调整倍率上限与测速周期
+
+使用 JavaScript `defineTransform` 版本时，直接点击脚本卡片上的 **配置选项（Configure Options）**，即可在 JSON Schema 图形表单中调整 **自动测速组最高倍率**、**测速间隔** 与 **测速 URL**（独立保存在 `profiles.yaml` 中，远程脚本更新不会覆盖）。如需针对个别订阅单独放宽或收紧倍率上限，也可通过 **管理脚本存储** 在 `profile` 配置作用域下写入 `"max_multiplier"`（JavaScript 与 Lua 版本均支持）。

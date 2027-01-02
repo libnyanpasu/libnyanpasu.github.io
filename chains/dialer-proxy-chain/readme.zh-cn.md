@@ -13,3 +13,7 @@ order: 3
 - `Chain-Transit`：负责中转流量的前置入口组（默认复用订阅主分组 `Proxies`，你也可以把延迟最低的港/日/美专线分组放进来）。
 
 需要所选内核支持 `dialer-proxy`（Mihomo 或 Mihomo Alpha），应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。
+
+## 通过图形表单与脱敏密码框配置落地节点
+
+选用 JavaScript `defineTransform` 版本后，直接点击转换脚本卡片菜单中的 **配置选项（Configure Options）**，即可在分组表单中填写 **落地服务器 IP/域名**、**端口**、**用户名**、带遮罩与日志自动脱敏保护的 **密码（`format: "password"`）** 以及 **前置中转策略组名称**，无需每次手动改写代码或 YAML。

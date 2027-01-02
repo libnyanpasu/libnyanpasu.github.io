@@ -57,11 +57,15 @@ Configure listener ports under **Settings → Clash → Ports & Network → Port
 
 </Steps>
 
-On minimal Linux window managers without a graphical Polkit agent (such as Hyprland, Sway, or i3), choose **More actions → Manual commands** (or **Use manual commands** on the error card) to copy the installation directory `cd "<coreDir>"` and `sudo ./nyanpasu-service ...` commands.
+If the operating system does not show an authorization prompt, open **More actions → Manual commands**. After a failure, **Use manual commands** shows the command for the operation that failed. Copy the whole command into an administrator PowerShell window on Windows or a terminal on Linux or macOS. It includes the quoted executable path and, for installation and updates, the desktop account and application directories.
 
-<Aside type="caution" title="Service Mode local fallback">
+<Aside type="caution" title="When the service does not match the app">
 
-If `nyanpasu-service` is uninstalled, stopped, or outdated, Nyanpasu falls back to running the core locally without elevated privileges and **TUN Mode** cannot bind. Click **Update service** or **Start service** under **Service & Startup**.
+The running service must match the bundled version, build, and core policy. Even a newer service can be incompatible. If the versions match, check the card for a build or policy mismatch. Click **Update service** to restore the bundled copy. If the bundled service itself is invalid, reinstall the app.
+
+An update resets the service's private core store. With **Service Mode** enabled and the core set to run, Nyanpasu verifies the selected core before handing it over. For a user installation or portable copy, the service may need the original signed manifest and archive. If they are missing, reinstall the app for a bundled core or download the managed core again.
+
+If the service is running but cannot be reached, its state is unknown. Restore communication or confirm the service has stopped before uninstalling it or switching hosts. If the core runs locally without elevated privileges, **TUN Mode** may be unavailable.
 
 </Aside>
 

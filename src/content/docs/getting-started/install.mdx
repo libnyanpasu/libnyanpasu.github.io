@@ -14,20 +14,11 @@ import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 <Badge text="Linux · DEB / RPM / AppImage" />
 <Badge text="Native multi-core support" variant="success" />
 
-Clash Nyanpasu supports Windows 10 and later, macOS 12.6 and later, and Linux with `glibc >= 2.39`. Choose the package for your device from the official [releases](https://github.com/libnyanpasu/clash-nyanpasu/releases) page; package types and architectures vary by release.
+Clash Nyanpasu supports Windows 10+, macOS 12.6+, and Linux (`glibc >= 2.39`), on 64-bit Intel/AMD (`x64` / `amd64` / `x86_64`) and 64-bit ARM (`ARM64` / `aarch64`)[^1]. Download packages from [GitHub Releases](https://github.com/libnyanpasu/clash-nyanpasu/releases).
 
-:::note[Architecture names]
+:::caution[Unsupported versions]
 
-<code>x64</code>, <code>amd64</code>, and <code>x86_64</code> refer to 64-bit Intel/AMD builds.
-<code>ARM64</code> and <code>aarch64</code> refer to 64-bit Arm builds, including Apple silicon and
-supported Windows or Linux devices. Only these 64-bit architectures are supported; 32-bit and older
-Arm targets are unavailable.
-
-:::
-
-:::caution[Archived and unsupported versions]
-
-Clash Nyanpasu 1.6.x and earlier are fully archived and unsupported. They receive no maintenance or fixes; do not use them for new installations.
+Clash Nyanpasu 1.6.x and earlier are archived and unsupported. Do not use them for new installations.
 
 :::
 
@@ -51,17 +42,13 @@ flowchart TD
 
 <Steps>
 
-1. **Check your CPU architecture.** On Windows, open **Settings → System → About** and read **System type**. On macOS, open **Apple menu → About This Mac**. On Linux, run `uname -m` in a terminal.
-2. **Match the asset name.** `x64`, `amd64`, and `x86_64` refer to 64-bit Intel/AMD builds. `ARM64` and `aarch64` refer to 64-bit Arm builds. The release page may not offer every package type for every architecture.
-3. **Install the package and continue to [your first connection](../first-connection/).** If you are using a Linux package, also read the notes for that package below.
+1. **Check your architecture.** Windows: **Settings → System → About** (**System type**). macOS: **Apple menu → About This Mac**. Linux: run `uname -m`.
+2. **Download the matching package.** Package types vary by architecture and release.
+3. **Install and connect.** Continue to [First Connection](../first-connection/).
 
 </Steps>
 
-:::note[Built-in proxy cores]
-
-Clash Nyanpasu natively supports the Mihomo, Clash Rust, and Meow core families, with stable and Alpha choices where available. Official release packages bundle the supported core programs. A configuration may use features that are not implemented by every core; see [Core selection and compatibility](../../networking/cores-and-runtime/).
-
-:::
+Built-in core management supports Mihomo, Clash Rust, and Meow; see [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/).
 
 ## Windows
 
@@ -430,3 +417,5 @@ A Nightly installation can move to Stable or Beta without reinstalling or downgr
 3. Installing the Stable or Beta release completes the move. Until then, you can choose **Nightly** again.
 
 DEB, RPM, and portable installations cannot switch in the app. For the APT or RPM repository, change `Suites` or `baseurl` to `stable` or `beta`: the package manager keeps the installed Nightly, with no further updates, until that repository has a higher version. For a portable installation, wait for a higher Stable or Beta release and download it. Do not downgrade to leave Nightly, because an older version may refuse data written by a newer one.
+
+[^1]: 32-bit and older ARM targets are not supported.

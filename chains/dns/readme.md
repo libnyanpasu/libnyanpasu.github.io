@@ -4,19 +4,19 @@ description: "Copy-ready DNS transform with Simple, Full, and Secure tiers for l
 order: 6
 ---
 
-Replaces the `dns` section cleanly using `dns:` followed by `override__dns` so the block is created even if your subscription has no `dns` section yet, without leaving stale subkeys behind. The `script.*` files below implement the **Simple** tier; copy **Full** or **Secure** into your transform if you need `fake-ip` and anti-leak policies.
+Replaces the `dns` section using `dns:` followed by `override__dns` so the block is created when missing and replaced cleanly without stale keys when present. The `script.*` files below implement the **Simple** tier; copy **Full** or **Secure** into your transform for `fake-ip` and anti-leak policies.
 
-Before applying a custom DNS transform, check two app settings (see [Pipeline Precedence and Debugging](/features/pipeline-and-debugging/)):
+Before applying a custom DNS transform (see [Pipeline Precedence and Debugging](/features/pipeline-and-debugging/)):
 
-- Turn off Clash Nyanpasu's built-in **DNS Settings** override so post-processing does not replace your `dns` table.
-- If **Clash Field Filter** is enabled under **Clash Settings**, make sure `dns` (and `hosts` if used) is allowed.
-- Optional fields such as `respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, and `cache-algorithm` depend on the selected core; see [Cores and configuration compatibility](/networking/cores-and-runtime/).
+- Turn off Nyanpasu's built-in **DNS Settings** override so post-processing does not overwrite your `dns` block.
+- If **Clash Field Filter** is enabled under **Clash Settings**, allow `dns` (and `hosts` if used).
+- Optional keys (`respect-rules`, `proxy-server-nameserver`, `direct-nameserver`, `cache-algorithm`) depend on the active core; see [Cores, Control Channel, and Runtime Fields](/networking/cores-and-runtime/).
 
-> **DNSPod is no longer recommended:** DNSPod has [announced that its free DoH and DoT services are no longer publicly offered over IP addresses](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/) (in Chinese). The examples on this page use AliDNS (`223.5.5.5`, `223.6.6.6`) instead. If your profile still lists `1.12.12.12`, `120.53.53.53`, or other DNSPod addresses, replace them too.
+> **DNSPod is no longer recommended:** DNSPod [announced that its free DoH and DoT services are no longer publicly offered over IP addresses](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/) (in Chinese). The examples below use AliDNS (`223.5.5.5`, `223.6.6.6`) instead; replace `1.12.12.12` or `120.53.53.53` in existing profiles as well.
 
 ## Simple
 
-Encrypted DoT/DoH resolvers with `redir-host`. A lightweight baseline that avoids plaintext DNS queries without Fake-IP side effects.
+Encrypted DoT/DoH resolvers with `redir-host`, avoiding plaintext DNS without Fake-IP side effects.
 
 ```yaml
 dns:
@@ -48,7 +48,7 @@ override__dns:
 
 ## Full
 
-Leak-resistant `fake-ip` setup for Mihomo: separates `proxy-server-nameserver` (preventing proxy-node hostname bootstrap deadlocks) and `direct-nameserver`, splits domestic vs. non-CN lookups via `nameserver-policy`, and includes a battle-tested `fake-ip-filter` list covering Windows connectivity probes (fixing the “no internet” globe icon), QQ/WeChat desktop sign-in callbacks, game console STUN checks, NTP, and LAN discovery.
+Leak-resistant `fake-ip` setup for Mihomo: separates `proxy-server-nameserver` (preventing proxy-node bootstrap deadlocks) and `direct-nameserver`, splits domestic and non-CN lookups via `nameserver-policy`, and includes a `fake-ip-filter` list for Windows NCSI probes, QQ/WeChat desktop callbacks, console STUN checks, NTP, and LAN discovery.
 
 ```yaml
 dns:

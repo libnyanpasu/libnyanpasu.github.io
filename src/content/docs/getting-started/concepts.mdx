@@ -1,6 +1,6 @@
 ---
 title: "Core Concepts"
-description: "Understand how traffic capture, outbound routing modes, and runtime configuration building work together in Clash Nyanpasu."
+description: "How traffic capture, outbound routing modes, and the runtime configuration pipeline work in Clash Nyanpasu."
 sidebar:
   order: 3
   label: "Core Concepts"
@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge } from "@astrojs/starlight/components";
 
-New users often run into confusion because desktop proxy clients separate **how applications send traffic into the core** from **how the core sends traffic out to the internet**, as well as **how your raw subscription becomes the final configuration**. Mastering these three layers makes every setting in Clash Nyanpasu predictable.
+Clash Nyanpasu separates traffic handling into three layers: **inbound traffic capture**, **outbound routing mode**, and the **runtime configuration pipeline**.
 
 ```mermaid
 flowchart LR
@@ -32,42 +32,36 @@ flowchart LR
     RM --> R3
 ```
 
-## 1. Traffic capture: how apps reach the core
+## Traffic capture
 
-Turning on Clash Nyanpasu and activating a profile starts a local proxy core listening on your device, yet no application uses it until you enable an inbound capture method (or point an app directly at Nyanpasu's port):
+Starting a profile runs the proxy core on a local port. Applications do not use it until you enable a capture method or point them at the port directly:
 
-| Capture method                   | Platforms               | What it covers                                                                                                                                          | Privileges required               |
-| :------------------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------- |
-| **System Proxy**                 | Windows, macOS, Linux   | Browsers and desktop apps that voluntarily read OS proxy settings (HTTP/SOCKS). Does **not** capture raw UDP traffic.                                   | Normal user                       |
-| **TUN Mode**                     | Windows, macOS, Linux   | Creates a virtual network interface and routes device-wide TCP and UDP traffic into the core, covering apps and games that ignore OS proxy settings.    | System Service (**Service Mode**) |
-| **Transparent Proxy**            | Linux (Mihomo)          | Uses `REDIRECT` or `TPROXY` rules to capture local or LAN gateway traffic without a TUN virtual NIC. Mutually exclusive with TUN.                       | System Service (**Service Mode**) |
-| **Explicit Port (`Mixed Port`)** | All platforms (and LAN) | Terminal sessions, Git, WSL2, Docker, browser extensions, or phones on the same Wi-Fi configured to connect to `127.0.0.1:<port>` or `<LAN-IP>:<port>`. | Normal user                       |
+| Capture method                   | Platforms             | Scope                                                                        | Privileges     |
+| :------------------------------- | :-------------------- | :--------------------------------------------------------------------------- | :------------- |
+| **System Proxy**                 | Windows, macOS, Linux | Apps that honor OS proxy settings (HTTP/SOCKS). Does not capture UDP.        | Standard user  |
+| **TUN Mode**                     | Windows, macOS, Linux | Device-wide TCP and UDP via a virtual network interface.                     | System Service |
+| **Transparent Proxy**[^1]        | Linux (Mihomo)        | Local or LAN gateway capture via `REDIRECT` or `TPROXY`. Exclusive with TUN. | System Service |
+| **Explicit Port (`Mixed Port`)** | All platforms, LAN    | Apps configured with `127.0.0.1:<port>` or `<LAN-IP>:<port>`.                | Standard user  |
 
-<Aside type="tip" title="Recommended daily setup">
+Start with **System Proxy** for web browsing, and use **Service Mode** with **TUN Mode** for apps or games that ignore OS proxy settings. To automate switching by network, see [Network Rules](../../networking/network-rules/).
 
-Start with **System Proxy** for everyday web browsing. Turn on **Service Mode** and **TUN Mode** when you use command-line tools, desktop messengers, or games that ignore OS proxy settings.
+## Outbound routing mode
 
-You can also automate switching per Wi-Fi or Ethernet network with [Network Rules](../../networking/network-rules/).
+Set **Routing Mode** under **Settings → System → Proxy**, the **Dashboard** widget, or the tray menu:
 
-</Aside>
+- **Rule** <Badge text="Recommended" variant="success" />: Evaluates `rules` top to bottom; unmatched traffic hits the final rule.
+- **Global**: Sends all captured traffic through the `GLOBAL` selector, bypassing `rules`.
+- **Direct**: Sends all captured traffic directly without a proxy.
 
-## 2. Outbound routing mode: how the core forwards traffic
+<Aside type="caution" title="Routing mode does not capture traffic">
 
-Once a request arrives inside the core, **Routing Mode** (under **Settings → System → Proxy**, the **Dashboard** widget, or the **Tray Menu**) decides which exit path it takes:
-
-- **Rule** <Badge text="Recommended" variant="success" />: Matches each request top-to-bottom against the active profile's `rules` (domain suffixes, GeoIP, process names, rule sets). Domestic or local destinations typically take `DIRECT`, blocked or international services take a named proxy group, and ads can hit `REJECT`.
-- **Global**: Ignores the profile's `rules` list and sends **all** captured traffic to the single proxy or group selected under the `GLOBAL` selector. Useful for quick testing when a specific site is missing from your rules, though domestic websites will become slower.
-- **Direct**: Sends **all** captured traffic straight out through your local network interface without any proxy node.
-
-<Aside type="caution" title="Routing Mode does not capture traffic by itself">
-
-Selecting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are turned off leaves applications connecting directly through your OS network stack. Always check both layers when diagnosing a connection.
+Setting **Rule** or **Global** while both **System Proxy** and **TUN Mode** are off leaves applications connecting directly.
 
 </Aside>
 
-## 3. Runtime configuration pipeline: how your config is built
+## Runtime configuration pipeline
 
-In Clash Nyanpasu 2.0, editing a setting or adding a script **never overwrites your original downloaded subscription file**. Instead, Nyanpasu builds a fresh runtime configuration snapshot through an ordered pipeline before handing it to the selected core:
+Settings and transforms never overwrite your source subscription file. Each change builds a runtime configuration snapshot in order:
 
 ```mermaid
 flowchart TD
@@ -77,12 +71,13 @@ flowchart TD
     FF --> EC["5. Final Config Validated & Applied to Selected Core"]
 ```
 
-1. **Source Profile**: Your remote subscription, local YAML file, linked external file, or multi-profile **Composition**.
-2. **Profile & Global Transforms**: Reusable YAML Overlay (`Merge`), JavaScript, and Lua scripts run in order without mutating the source file on disk.
-3. **Nyanpasu Runtime Stage**:
-   - **Clash Field Filter** strips optional top-level YAML keys that you did not allow.
-   - **Managed Guard Fields** (`IPv6`, `Unified Delay`, `TCP Concurrent`) either follow your profile (`Follow profile`) or enforce `Always on` / `Always off`.
-   - **Forced Host Settings** apply Nyanpasu-managed listener ports (`mixed-port`, controller, secret), `Allow LAN`, active **TUN Mode**, and optional **Nyanpasu DNS / Hosts Takeover**.
-4. **Validation & Inspector**: The candidate YAML is pre-checked against the selected core (**Mihomo**, **Clash Rust**, or **Meow**). If validation fails, the running configuration stays untouched, and you can inspect every step's diff and logs under **Profiles → Inspect**.
+1. **Source Profile**: A remote subscription, local file, linked file, or **Composition**.
+2. **Profile and Global Transforms**: YAML Overlay, JavaScript, and Lua transforms run in list order without modifying source files.
+3. **Nyanpasu Runtime Stage**: Applies **Clash Field Filter**, managed guard fields[^2], forced host settings (`mixed-port`, controller, `allow-lan`, **TUN Mode**), and optional **DNS & Hosts** takeover.
+4. **Validation**: The candidate configuration is checked against the active core. If validation fails, the running configuration stays active and you can inspect per-step diffs in **Profiles → Inspect**.
 
-Continue to [Profiles, Subscriptions, and Compositions](../../features/profiles-and-subscriptions/) to organize your configurations, or read [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/) for exact field precedence rules.
+Next: [Profiles, Subscriptions, and Compositions](../../features/profiles-and-subscriptions/) or [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/).
+
+[^1]: Captures packets at the Linux kernel level (`nftables` / `ip rule`) without a TUN interface. See [System Proxy, TUN, and Service Mode](../../networking/system-proxy-tun/).
+
+[^2]: Three-state toggles (`Follow profile`, `Always on`, `Always off`) for `ipv6`, `unified-delay`, and `tcp-concurrent`. See [Cores, Control Channel, and Runtime Fields](../../networking/cores-and-runtime/).

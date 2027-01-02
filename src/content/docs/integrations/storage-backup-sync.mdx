@@ -1,6 +1,6 @@
 ---
 title: "Storage Relocation, Local Backups, and Cloud Sync"
-description: "Inspect disk usage, relocate config and data folders or override them via environment variables, restore local backups, and sync vaults safely across devices."
+description: "Inspect disk usage, relocate config and data folders or override them via environment variables, manage local backups, and sync vaults across devices."
 sidebar:
   order: 3
   label: "Storage & Sync"
@@ -9,22 +9,30 @@ sidebar:
 
 import { Aside, Badge, Steps } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 2.0 separates lightweight configuration files from bulky runtime databases and logs, and gives you built-in tools for moving directories off your system drive, rolling back local backups, and synchronizing settings across computers.
+Clash Nyanpasu separates configuration files from runtime databases and logs, and provides tools for directory relocation, local backups, and cross-device configuration sync.
 
-## 1. Storage Usage and Directory Relocation (`Settings → Nyanpasu → Storage`)
+<Aside type="caution" title="Configuration sync is in Beta">
+
+Multi-device **Configuration sync** is currently in **Beta**. Keep local backups before enabling or changing sync settings.
+
+</Aside>
+
+## Storage usage and directory relocation
+
+Open **Settings → Nyanpasu → Storage** to inspect and relocate the **Config** and **Data** roots.
 
 ### Disk usage breakdown
 
-At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots across six clear segments so you can spot bloated GeoIP binaries, historical traffic databases, or old logs immediately:
+The bar at the top of **Storage** groups usage into six categories:
 
-- **Profiles & subscriptions** (`配置与订阅` — `profiles.yaml` metadata, declarative `defineTransform` script options, and managed YAML/script files)
-- **Cores & rule data** (`内核与规则数据`)
-- **Databases & history** (`数据库与记录` — traffic analytics, sync state, and scoped script storage `script-storage.redb`)
-- **Backups** (`备份`)
-- **Logs** (`日志`)
-- **Cache & other** (`缓存与其他`)
+- **Profiles & subscriptions**: `profiles.yaml` metadata, `defineTransform` script options, and managed YAML/script files.
+- **Cores & rule data**: Core binaries and GeoIP/GeoSite data files.
+- **Databases & history**: Traffic analytics, sync state, and scoped script storage (`script-storage.redb`).
+- **Backups**
+- **Logs**
+- **Cache & other**
 
-### Default locations and safe relocation
+### Default locations and relocation
 
 | Platform                | Default Config directory                            | Default Data directory (includes `logs/`)              |
 | :---------------------- | :-------------------------------------------------- | :----------------------------------------------------- |
@@ -33,49 +41,49 @@ At the top of **Storage**, Nyanpasu measures your **Config** and **Data** roots 
 | **macOS**               | `~/Library/Application Support/Clash Nyanpasu`      | `~/Library/Application Support/Clash Nyanpasu`         |
 | **Linux**               | `$XDG_CONFIG_HOME/clash-nyanpasu` (`~/.config/...`) | `$XDG_DATA_HOME/clash-nyanpasu` (`~/.local/share/...`) |
 
-To move directories to another disk (for example moving `D:\NyanpasuData` off `C:` on a standard installation):
+To move directories to another drive or folder:
 
-- Use **Change location…** on the Config or Data row, or click **Move config and data together…** to relocate both roots into a single chosen parent folder atomically.
-- If a transaction fails mid-move, Nyanpasu aborts without altering your active path; if any leftover files remain in the old folder, a notice flags them cleanly.
+- Use **Change location…** on the Config or Data row, or **Move config and data together…** to move both into a single parent folder atomically.
+- If a move fails mid-operation, Nyanpasu aborts without changing the active path. Any locked files left in the old folder are reported.
 
-### Precedence chain, environment variables, and multi-instance isolation
+### Path precedence, environment variables, and multiple instances
 
-The **Config** and **Data** roots are resolved independently at startup from the first source that defines each one:
+At startup, **Config** and **Data** resolve independently from the first matching source:
 
-1. **Portable layout** (`.config/clash-nyanpasu` and `.data/clash-nyanpasu` beside the Windows portable executable; overrides every other source).
-2. **Environment variables**: `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` (must be absolute UTF-8 paths; development builds named `clash-nyanpasu-dev` read `CLASH_NYANPASU_DEV_*`).
-3. **Location file (`storage-location.yaml`)**: written inside the immovable platform-default config directory when you relocate paths from **Storage**.
-4. **Legacy Windows registry `AppDir`** (Config root only, preserved from older installations).
+1. **Portable layout**: `.config/clash-nyanpasu` and `.data/clash-nyanpasu` beside the Windows portable executable (overrides all other sources).
+2. **Environment variables**: `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` (absolute UTF-8 paths; `clash-nyanpasu-dev` reads `CLASH_NYANPASU_DEV_*`).
+3. **Location file (`storage-location.yaml`)**: Stored in the platform-default config directory when relocated via **Storage**.
+4. **Legacy Windows registry `AppDir`** (Config root only).
 5. **Platform default** directory.
 
-Lower-priority sources that still point elsewhere are reported as shadowed locations in **Storage**.
+Lower-priority sources pointing elsewhere appear as shadowed locations in **Storage**.
 
-- **Split-brain protection for removable drives**: If `storage-location.yaml` points to an external SSD or network volume that is currently unplugged, Nyanpasu stops startup and asks you to reconnect and retry—never falling back silently to a blank default directory that would let two copies diverge.
-- **Side-by-side isolated instances**: Because Nyanpasu's single-instance lock is scoped to the resolved **Config** directory, launching a second process with separate `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` paths (and distinct proxy listener ports) lets you run an isolated test instance alongside your daily proxy.
+- **Disconnected drive guard**: If `storage-location.yaml` points to an unplugged external or network drive, startup halts and asks you to reconnect and retry rather than falling back to a blank default directory.
+- **Isolated instances**: The single-instance lock is scoped to the resolved **Config** directory. Setting distinct `CLASH_NYANPASU_CONFIG_DIR` and `CLASH_NYANPASU_DATA_DIR` paths (and non-overlapping proxy ports) lets you run an isolated instance alongside your primary one.
 
-## 2. Local Backups (`设置 → Nyanpasu → 存储 → 备份`)
+## Local backups
 
-Before making risky batch edits or upgrading releases, take advantage of built-in local snapshots:
+Manage snapshots under **Settings → Nyanpasu → Storage → Backups**:
 
-- **One-click manual backup**: Click **Back up now** to snapshot all current profiles, transforms, app settings, and state databases.
-- Nyanpasu keeps the **three newest backups of each kind** separately. Manual backups, pre-upgrade backups, and **Before sync** backups each have their own limit.
-- **Security & state boundary**: Local config backups deliberately **exclude remote access keys/tokens, raw log files, and separate runtime state databases (`script-storage.redb`)** so sensitive secrets and ephemeral runtime state are not duplicated into shared-tree config archives (while offline directory relocation moves and byte-verifies `script-storage.redb` intact). Click **Open backups folder** to copy an archive onto external cold storage.
+- Click **Back up now** to snapshot current profiles, transforms, app settings, and state databases.
+- Nyanpasu keeps the **three newest backups of each kind** separately (manual, pre-upgrade, and **Before sync**).
+- Local backups exclude remote access keys/tokens, raw log files, and `script-storage.redb` so secrets and ephemeral runtime state do not enter config archives (directory relocation still moves and byte-verifies `script-storage.redb` intact). Click **Open backups folder** to copy archives externally.
 
-## 3. Multi-Device Cloud Sync (`Settings → Configuration sync`) <Badge text="Desktop App" variant="note" />
+## Multi-device configuration sync <Badge text="Beta" variant="caution" /> <Badge text="Desktop App" variant="note" />
 
-**Configuration sync** shares profiles, transforms, and preferences across devices through a vault on storage you control.
+Configure under **Settings → Configuration sync** to share profiles, transforms, and preferences across devices through a vault on storage you control.
 
-<Aside type="note" title="Your local configuration comes first">
+<Aside type="note" title="Local configuration takes priority">
 
-Sync never replaces or deletes your local configuration without your explicit confirmation. Preserving your local configuration takes priority over keeping sync available.
+Sync does not replace or delete your local configuration without explicit confirmation. Preserving local configuration takes priority over keeping sync available.
 
-When you enable sync, you confirm how Nyanpasu should handle changes. It can then apply those changes automatically. For example, if you keep **Use vault values**, the first sync can replace local values without asking again.
+When you enable sync, you choose how Nyanpasu handles changes, and those rules apply automatically afterward. For example, keeping **Use vault values** lets the first sync replace local values without prompting again.
 
 </Aside>
 
-<Aside type="caution" title="Choose private storage">
+<Aside type="caution" title="Use private storage">
 
-The vault stores synced data in **plain text**, including subscription URLs that may contain access tokens and saved `defineTransform` script options inside `profiles.yaml` (even fields masked in the UI and logs with `format: "password"`). End-to-end encryption is not available yet. Use a private location you trust, grant the sync account access only to the files it needs, or keep device-local secrets in `script-storage.redb` via **Manage Script Storage**.
+The vault stores synced data in **plain text**, including subscription URLs with access tokens and saved `defineTransform` options in `profiles.yaml` (even fields marked `format: "password"`). End-to-end encryption is not available yet. Use private storage you control, limit the sync account's permissions, or store device-local secrets in `script-storage.redb` via **Manage Script Storage**.
 
 </Aside>
 
@@ -83,75 +91,72 @@ The vault stores synced data in **plain text**, including subscription URLs that
 
 <Steps>
 
-1. Open **Settings → Configuration sync**. Choose **WebDAV**, **S3-compatible storage**, or **Folder** (such as a cloud drive or network share), depending on your build. Enter the connection details.
-2. For WebDAV or S3, choose **Network**. **System proxy** (the default) reads the current OS settings. **Direct** bypasses proxies. **Through the core** follows the running core's current mixed proxy port each time sync connects. If that port is unavailable, the connection fails.
-3. Click **Test connection**. Check whether the location is empty or already contains a vault, and which device last wrote to it.
-4. Under **This device**, enter a recognizable **Device name**. Choose how to handle differences on **First sync** and how to resolve later conflicts under **When both sides changed**.
-5. Click **Enable sync**. Nyanpasu backs up your local configuration before it starts syncing.
+1. Open **Settings → Configuration sync**. Choose **WebDAV**, **S3-compatible storage**, or **Folder** (depending on your build) and enter the connection details.
+2. For WebDAV or S3, choose **Network**: **System proxy** (default) follows OS settings, **Direct** bypasses proxies, and **Through the core** uses the running core's current mixed port on each sync (failing if unavailable).
+3. Click **Test connection** to check whether the location is empty or already holds a vault, and which device last wrote to it.
+4. Under **This device**, enter a **Device name**, then choose rules for **First sync** and **When both sides changed**.
+5. Click **Enable sync**. Nyanpasu creates a local backup before syncing.
 
 </Steps>
 
-| First sync                     | What happens when values differ                                           |
-| :----------------------------- | :------------------------------------------------------------------------ |
-| **Use vault values** (default) | Vault values replace local values.                                        |
-| **Keep local values**          | This device overwrites the corresponding values in the vault.             |
-| **Review conflicts**           | Nyanpasu merges compatible changes and asks you to resolve each conflict. |
+| First sync                     | Behavior when values differ                                                  |
+| :----------------------------- | :--------------------------------------------------------------------------- |
+| **Use vault values** (default) | Vault values replace local values.                                           |
+| **Keep local values**          | Local values overwrite the corresponding values in the vault.                |
+| **Review conflicts**           | Nyanpasu merges compatible changes and prompts you to resolve each conflict. |
 
-Before enabling sync or rejoining a vault, Nyanpasu saves a **full local configuration backup** under **Storage → Backups**, labeled **Before sync**. An exclusive file lock prevents other processes from creating a backup at the same time. If the backup fails, the operation stops.
+Before enabling sync or rejoining a vault, Nyanpasu saves a full local backup under **Storage → Backups** labeled **Before sync**, using an exclusive file lock. If the backup fails, the operation stops.
 
 ### Keep another copy and switch storage
 
-Only the **Primary** syncs in both directions. Under **Storage**, choose **Add storage**, select a role and enter a separate location. Use the server's base URL without credentials, query parameters or fragments. Enter credentials in their own fields. If an older connection needs repair, you can stop syncing without losing the stored password. Check the base URL and re-enter the credentials before enabling sync again. Restrict access to every copy because it may contain private subscription links.
+Only the **Primary** syncs in both directions. Under **Storage**, choose **Add storage**, pick a role, and enter a separate location. Use the server's base URL without credentials, query parameters, or fragments, and enter credentials in their own fields. To repair an older connection, stop syncing (stored passwords are kept), verify the base URL, and re-enter credentials before re-enabling. Restrict access to every copy because it may contain private subscription links.
 
-- A **Mirror** receives the latest confirmed generation in the background. A failed copy leaves primary sync intact. Check the error on the mirror row, then choose **Mirror now** to retry.
-- A **Standby** receives a copy only when you choose **Mirror now**. **Test connection** checks access. A successful test does not repair a failed copy.
-- Each copy includes the current files and manifest. Local recovery snapshots and the full history stay separate. A long-offline copy can catch up if the primary still has enough verified history. If histories diverge or the link cannot be verified, copy to a new empty folder. Keep the old copy for recovery.
+- **Mirror**: Receives the latest confirmed generation in the background. A failed mirror does not affect primary sync. Inspect the error on the mirror row and choose **Mirror now** to retry.
+- **Standby**: Receives a copy only when you choose **Mirror now**. **Test connection** verifies access only and does not repair a failed copy.
+- Each copy contains current files and the manifest; local recovery snapshots and full history remain separate. A long-offline copy catches up if the primary still holds enough verified history. If histories diverge or cannot be verified, mirror to a new empty folder and keep the old copy for recovery.
 
-If the primary goes offline, stop editing on all devices. Choose **Set as primary** on a reachable copy and confirm. The previous primary becomes a standby. For a copy of the same vault, the current manifest must match this device’s last synced baseline or be a verified descendant of it. All files referenced by the current manifest must be complete. If it is behind or incomplete, restore access to the primary and retry the copy before switching. An empty or unrelated vault may require a separate review on the next sync.
+If the primary goes offline, stop editing on all devices, choose **Set as primary** on a reachable copy, and confirm. The previous primary becomes a standby. For a copy of the same vault, the current manifest must match this device's last synced baseline or be a verified descendant of it, with all referenced files complete. If it is behind or incomplete, restore primary access and retry mirroring before switching. Switching to an empty or unrelated vault may require review on the next sync.
 
-Switch each device separately before resuming edits. With sync off, you can still test, promote or remove saved copies. Promotion updates the setup form and leaves sync off. Check the selected primary and remaining mirrors before enabling sync again. **Remove** clears the local connection and credentials and leaves remote files intact.
+Switch every device before resuming edits. While sync is off, you can still test, promote, or remove saved copies; promotion updates the setup form and leaves sync off. Check the selected primary and mirrors before re-enabling sync. **Remove** clears the local connection and credentials while leaving remote files intact.
 
 ### When sync runs
 
-With sync enabled, Nyanpasu syncs once after each startup. The status card shows the last sync time and how many items were sent, received, and merged. Click **Sync now** to run it immediately.
+With sync enabled, Nyanpasu syncs once after startup. The status card shows the last sync time and counts of sent, received, and merged items. Click **Sync now** to run immediately.
 
-- **Sync automatically** checks the vault every **15 minutes** by default. You can also choose 30, 60, or 180 minutes. **Off** disables periodic checks only. An existing **Off** setting stays off.
-- **Sync after local changes** is on by default. Nyanpasu waits **5 seconds** after the last edit so a burst of changes triggers one sync. Applying changes from the vault does not trigger another sync. Manually restoring a snapshot counts as a local change.
-- **Devices** lists every device that has synced with the vault, when it last did, and which one is **This device**.
-- **Storage** shows the connection; click it to edit the connection, or click **Stop syncing** to turn sync off. Stopping leaves the vault and this device's configuration as they are.
+- **Sync automatically**: Checks every **15 minutes** by default (or 30, 60, 180 minutes, or **Off** to disable periodic checks only; an existing **Off** setting is preserved).
+- **Sync after local changes**: Enabled by default; waits **5 seconds** after the last edit to batch changes. Applying vault updates does not trigger another sync. Restoring a snapshot counts as a local change.
+- **Devices**: Lists devices synced with the vault, last sync times, and **This device**.
+- **Storage**: Shows the active connection (click to edit) and **Stop syncing**, which disables sync while leaving both the vault and local configuration unchanged.
 
 ### When sync pauses
 
-Click **Review** on the **Sync paused** card. If the location or the proposed changes look wrong, cancel and check the storage settings before proceeding.
+Click **Review** on the **Sync paused** card. If the location or proposed changes look wrong, cancel and check storage settings first.
 
-- **Different vault** (`VaultMismatch`). Check the target vault ID. Under **How to rejoin**, choose which side takes precedence or review conflicts individually, then click **Join this vault**.
-- **Missing vault marker** (`VaultCleared`). A missing `format.json` does not mean the vault is empty. Check the latest remaining commit before clicking **Rebuild vault**. If the vault and this device share history, sync merges changes since their last common version. If only unrelated history remains, choose **How to rejoin**. If no history remains, this device uploads its current configuration.
-- **Bulk deletion**. Sync pauses if it would delete **more than 50%** of the local files it manages. For example, deleting 6 of 10 files triggers this check, while deleting 5 does not. Review each path and click **Delete files** only if you intend to remove every listed file.
+- **Different vault** (`VaultMismatch`): Verify the target vault ID, choose **How to rejoin**, and click **Join this vault**.
+- **Missing vault marker** (`VaultCleared`): A missing `format.json` does not mean the vault is empty. Check the latest remaining commit before clicking **Rebuild vault**. Shared history merges changes since the common version; unrelated history asks **How to rejoin**; empty history uploads local configuration.
+- **Bulk deletion**: Pauses if sync would delete **more than 50%** of managed local files (for example, 6 of 10 triggers review; 5 of 10 does not). Review every path before clicking **Delete files**.
 
-**How to rejoin** offers the same choices as **First sync** for this attempt only. Rejoining may still require a separate deletion review. Approval applies once to the exact plan shown. If the vault, local content, or deletion list changes, close the dialog and review the updated plan. Automatic sync cannot approve deletions for you.
+**How to rejoin** uses the same options as **First sync** for that attempt only and may still trigger a deletion review. Approval applies once to the exact displayed plan; if anything changes, close the dialog and review the updated plan. Automatic sync never approves deletions.
 
 ### Snapshots and conflict resolution
 
-**When both sides changed** applies to later conflicts. Choose **Ask me** to decide manually, **This device** to prefer local values, or **Vault** to prefer remote values. Keeping both copies (`KeepBoth`) is no longer supported. Unresolved conflicts stay open across syncs.
+**When both sides changed** controls later conflicts: **Ask me**, **This device**, or **Vault** (`KeepBoth` is not supported). Unresolved conflicts stay open across syncs.
 
-Open **Resolve conflicts** and compare the two values for each item. Pick a side for each, or select **Use this device for all** or **Use the vault for all**, then click **Apply**.
+Open **Resolve conflicts**, compare values, pick per item (or **Use this device for all** / **Use the vault for all**), and click **Apply**.
 
-Before Nyanpasu publishes a merge to the vault, the local components responsible for each setting validate the result. Changes that affect the active profile also go through the core's configuration check. If validation fails, sync leaves the vault and local configuration unchanged and keeps both pending conflicts and your choices. Correct the blocked item and click **Sync now** to retry.
+Before publishing a merge, local components validate each setting and the core validates changes to the active profile. If validation fails, both vault and local configuration remain unchanged and pending conflicts and choices are kept. Fix the blocked item and click **Sync now**.
 
-Before replacing local items, Nyanpasu saves a **snapshot** on this device. It keeps the newest **20 snapshots** and all snapshots from the last **30 days**. Click **Restore**, then confirm what it holds, to recover portable settings and profiles while preserving device-specific fields and bindings. What was there before is saved as a new snapshot first, so you can go back. The next sync pushes the restored changes to the vault.
+Before replacing local items, Nyanpasu saves a local **snapshot**, retaining the newest **20 snapshots** and all snapshots from the last **30 days**. Click **Restore** and confirm to recover portable settings and profiles while keeping device-specific fields and bindings. Current state is saved as a new snapshot first, and the next sync pushes the restored state to the vault.
 
-Only V3 sync snapshots appear in the list. You cannot restore older sync snapshots (V1 or V2).
-
-A V3 snapshot can restore a deleted link automatically when this installation verifies its origin. Nyanpasu reads the current external file and rebuilds the mirror or symlink. A snapshot from another installation can restore the entry but cannot grant access to a local path.
-
-Existing local links and their file locations take priority. A subscription restored to a new location or with a different URL needs a refresh before use. Check the active profile after recovery, especially if your previous selection was removed.
-
-New syncs exclude linked paths and contents. Your storage provider may still retain earlier copies. Review its version history separately if you previously synced a linked file.
+- Only V3 sync snapshots appear in the list; V1 and V2 snapshots cannot be restored.
+- A V3 snapshot can automatically restore a deleted link when this installation verifies its origin, reading the current external file to rebuild the mirror or symlink. Snapshots from another installation restore the entry without granting access to a local path.
+- Existing local links and file locations take priority. A subscription restored to a new location or URL needs a refresh before use. Check the active profile after recovery if your previous selection was removed.
+- New syncs exclude linked paths and contents; check your storage provider's version history separately if you previously synced a linked file.
 
 ### Storage and credential safeguards
 
-- Each provider uses a dedicated `nyanpasu-sync/` subdirectory under the selected root. Sync leaves files outside that subdirectory alone.
-- On Windows, Nyanpasu restricts the local credential file and its parent directory to the current user. It uses the user's security identifier (SID) from `TokenUser` to set a protected discretionary access control list (DACL) on both. These permissions apply only to local storage.
-- S3 uses the access keys entered in Settings. It ignores `AWS_*` environment variables and `~/.aws/credentials`.
-- Sync skips individual files larger than **64 MiB** and lists them as blocked.
-- Deleting the active profile or a member of its active composition remotely raises a conflict for you to confirm. Sync checks updates to active profiles against the core before replacing local files. For externally bound profiles, sync preserves the local link or file on updates. A remote deletion removes only the managed entry under `profiles/`, leaving the external file intact.
+- Each provider uses a dedicated `nyanpasu-sync/` subdirectory under the selected root and leaves external files untouched.
+- On Windows, Nyanpasu restricts the local credential file and its parent directory to the current user via a protected DACL derived from the `TokenUser` SID (local storage only).
+- S3 uses credentials entered in Settings and ignores `AWS_*` environment variables and `~/.aws/credentials`.
+- Individual files larger than **64 MiB** are skipped and listed as blocked.
+- Remotely deleting the active profile or a member of its active composition raises a conflict for confirmation. Updates to active profiles are validated by the core before replacing local files. Externally bound profiles keep their local link or file on updates; remote deletion removes only the managed entry under `profiles/` and leaves the external file intact.

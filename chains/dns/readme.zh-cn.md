@@ -4,19 +4,19 @@ description: "可直接复制的 DNS 转换：简单、完整、安全三档配�
 order: 6
 ---
 
-通过先声明 `dns:` 再执行 `override__dns` 的组合写法，既保证源订阅原本没有 `dns` 段时也能自动创建（避免单写 `override__dns` 被跳过），又能在源订阅已有 `dns` 段时干净地整体替换、不残留旧子键。下方默认 `script.*` 文件实现的是**简单（Simple）**档位；若需开启 `fake-ip` 与防泄漏分流，可将**完整防泄漏（Full）**或**隐私强化（Secure）**档位复制到你的转换中。
+先声明 `dns:` 再执行 `override__dns`，可在源订阅缺少 `dns` 段时自动创建，在已有 `dns` 段时完整替换且不残留旧子键。下方 `script.*` 实现的是 **简单（Simple）** 档位；需要 `fake-ip` 与防泄漏策略时，可复制 **完整防泄漏（Full）** 或 **隐私强化（Secure）** 档位。
 
-启用自定义 DNS 转换前，请先确认两项应用设置（详见[管线优先级与排障指南](/zh-cn/features/pipeline-and-debugging/)）：
+启用自定义 DNS 转换前，先确认以下设置（参见[管线优先级与排障指南](/zh-cn/features/pipeline-and-debugging/)）：
 
-- 关闭 Clash Nyanpasu 内置的 **DNS 设置** 覆写开关，否则后处理阶段会用应用设置整体替换你转换出的 `dns` 表。
-- 若在 **Clash 设置** 中开启了 **Clash 字段过滤**，请确认白名单中已勾选放行 `dns`（以及使用到的 `hosts`）。
-- `respect-rules`、`proxy-server-nameserver`、`direct-nameserver` 与 `cache-algorithm` 等扩展项依赖所选内核支持，应用前请参阅[内核选择与配置兼容性](/zh-cn/networking/cores-and-runtime/)。
+- 关闭 Nyanpasu 内置的 **DNS 设置** 覆写，避免后处理替换你的 `dns` 配置。
+- 启用 **Clash 字段过滤** 时，放行 `dns`（及使用到的 `hosts`）。
+- `respect-rules`、`proxy-server-nameserver`、`direct-nameserver`、`cache-algorithm` 依赖所选内核，参见[多内核、控制通道与运行时字段治理](/zh-cn/networking/cores-and-runtime/)。
 
-> **不再推荐使用 DNSPod：** DNSPod [已公告免费版 DoH、DoT 不再公开 IP 接入](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/)。本页示例已改用阿里 AliDNS（`223.5.5.5`、`223.6.6.6`）。如果你的配置里仍有 `1.12.12.12`、`120.53.53.53` 或其他 DNSPod 地址，建议一并替换。
+> **不再推荐使用 DNSPod**：DNSPod [已公告免费版 DoH、DoT 不再公开 IP 接入](https://docs.dnspod.cn/notices/mian-fei-ban-dot-dohbu-zai-gong-kai-ipjie-ru-de-gong-gao/)。以下示例改用阿里 AliDNS（`223.5.5.5`、`223.6.6.6`）；现有配置中的 `1.12.12.12`、`120.53.53.53` 也应替换。
 
 ## 简单（Simple）
 
-使用加密 DoT/DoH 解析器搭配 `redir-host` 模式，避免明文 UDP 53 抢答污染，同时不引入 Fake-IP 虚拟地址。
+加密 DoT/DoH 解析器配合 `redir-host`，避免明文 DNS 查询且不引入 Fake-IP。
 
 ```yaml
 dns:
@@ -48,7 +48,7 @@ override__dns:
 
 ## 完整防泄漏（Full）
 
-面向 Mihomo 内核的 `fake-ip` 防泄漏方案：将解析代理节点自身域名的 `proxy-server-nameserver` 与直连出站 `direct-nameserver` 固定为国内 DoH（彻底解开“节点域名需要走代理解析”的死锁），配合 `respect-rules: true` 与 `nameserver-policy` 实现国内外解析隔离，并内置覆盖 Windows 状态栏“无 Internet 小地球”、QQ/微信扫码快捷登录、主机游戏 STUN 联机与局域网发现的 `fake-ip-filter` 排障白名单。
+面向 Mihomo 的 `fake-ip` 防泄漏配置：将 `proxy-server-nameserver` 与 `direct-nameserver` 固定为国内 DoH 以避免节点域名解析死锁，通过 `respect-rules: true` 与 `nameserver-policy` 分离国内外解析，并包含覆盖 Windows NCSI 探测、QQ/微信桌面登录回调、主机 STUN、NTP 与局域网发现的 `fake-ip-filter`。
 
 ```yaml
 dns:

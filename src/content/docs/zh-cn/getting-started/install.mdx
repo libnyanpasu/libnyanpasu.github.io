@@ -1,6 +1,6 @@
 ---
 title: 安装
-description: "在 Windows、macOS 或 Linux 上安装 Clash Nyanpasu：安装包与便携版，winget、Scoop、Homebrew、APT、DNF 和 AUR，以及更新方式与发布通道。"
+description: "在 Windows、macOS 或 Linux 上安装 Clash Nyanpasu：安装包与便携版，WinGet、Scoop、Homebrew、APT、DNF 和 AUR，以及更新方式与发布通道。"
 sidebar:
   order: 1
   label: "安装"
@@ -14,19 +14,11 @@ import { Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 <Badge text="Linux · DEB / RPM / AppImage" />
 <Badge text="原生多内核支持" variant="success" />
 
-Clash Nyanpasu 支持 Windows 10 及更高版本、macOS 12.6 及更高版本，以及 `glibc >= 2.39` 的 Linux。请从官方 [releases](https://github.com/libnyanpasu/clash-nyanpasu/releases) 页面选择适用于设备的安装包；各版本提供的包型和处理器架构可能不同。
+Clash Nyanpasu 支持 Windows 10+、macOS 12.6+ 与 Linux（`glibc >= 2.39`），覆盖 64 位 Intel/AMD（`x64` / `amd64` / `x86_64`）与 64 位 ARM（`ARM64` / `aarch64`）[^1]。安装包从 [GitHub Releases](https://github.com/libnyanpasu/clash-nyanpasu/releases) 下载。
 
-:::note[处理器架构名称]
+:::caution[不再受支持的版本]
 
-<code>x64</code>、<code>amd64</code> 和 <code>x86_64</code> 表示 64 位 Intel/AMD 架构；
-<code>ARM64</code> 和 <code>aarch64</code> 表示 64 位 Arm 架构，包括 Apple 芯片及受支持的 Windows 或
-Linux 设备。目前仅支持这些 64 位架构，不支持 32 位或较旧的 Arm 设备。
-
-:::
-
-:::caution[已归档且不再受支持的版本]
-
-Clash Nyanpasu 1.6.x 及更早版本已完全归档且不再受支持，不再维护或修复问题；请勿用于新安装。
+Clash Nyanpasu 1.6.x 及更早版本已归档且不再维护，请勿用于新安装。
 
 :::
 
@@ -50,17 +42,13 @@ flowchart TD
 
 <Steps>
 
-1. **确认处理器架构。** Windows 用户打开**设置 → 系统 → 关于**，查看“系统类型”；macOS 用户打开**苹果菜单 → 关于本机**；Linux 用户可在终端运行 `uname -m`。
-2. **根据文件名后缀选择安装包。** `x64`、`amd64` 和 `x86_64` 表示 64 位 Intel/AMD 架构；`ARM64` 和 `aarch64` 表示 64 位 Arm 架构。发布页不一定为每种架构提供所有包型。
-3. **安装并继续完成[首次连接](../first-connection/)。** Linux 用户还应阅读下方对应包型的说明。
+1. **确认处理器架构。** Windows：**设置 → 系统 → 关于**（系统类型）；macOS：**苹果菜单 → 关于本机**；Linux：运行 `uname -m`。
+2. **下载对应架构的安装包。** 各架构可用的包型随版本变化。
+3. **安装并连接。** 继续阅读[首次连接](../first-connection/)。
 
 </Steps>
 
-:::note[内置代理内核]
-
-Clash Nyanpasu 原生支持 Mihomo、Clash Rust 和 Meow 内核系列，并在可用时提供稳定版与 Alpha 选项。官方发布包会附带受支持的内核程序。配置中使用的功能未必被所有内核实现，请参阅[内核选择与兼容性](../../networking/cores-and-runtime/)。
-
-:::
+内核管理支持 Mihomo、Clash Rust 和 Meow，详见[内核、控制通道与运行时字段](../../networking/cores-and-runtime/)。
 
 ## Windows
 
@@ -68,9 +56,9 @@ Clash Nyanpasu 原生支持 Mihomo、Clash Rust 和 Meow 内核系列，并在�
 <Badge text="x64" />
 <Badge text="ARM64" />
 
-### winget
+### WinGet
 
-从 [winget 社区仓库](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu)安装稳定版，支持 x64 与 ARM64。WinGet 仅适用于 Windows 标准版。升级旧版固定 WebView2 安装时，请[手动下载同架构的固定版安装包](#手动下载)，并保持原有的安装范围（当前用户或所有用户）。
+从 [WinGet 社区仓库](https://github.com/microsoft/winget-pkgs/tree/master/manifests/l/LibNyanpasu/clash-nyanpasu)安装稳定版，支持 x64 与 ARM64。WinGet 仅适用于 Windows 标准版。升级旧版固定 WebView2 安装时，请[手动下载同架构的固定版安装包](#手动下载)，并保持原有的安装范围（当前用户或所有用户）。
 
 ```powershell
 winget install --id LibNyanpasu.clash-nyanpasu -e
@@ -429,3 +417,5 @@ AUR 配方由社区单独维护，可能使用系统内核包，与官方发布�
 3. 装上稳定版或测试版后即完成切换。在此之前，可以随时改回 **每夜版**。
 
 DEB、RPM 与便携版安装无法在应用内切换。使用 APT 或 RPM 仓库时，将 `Suites` 或 `baseurl` 改为 `stable` 或 `beta`：在该仓库出现更高版本之前，包管理器会保留当前的每夜版，期间不再有更新。便携版请等版本号更高的稳定版或测试版发布后下载。不要通过降级离开每夜版，旧版本可能拒绝读取新版本写入的数据。
+
+[^1]: 不支持 32 位及较旧的 ARM 架构。

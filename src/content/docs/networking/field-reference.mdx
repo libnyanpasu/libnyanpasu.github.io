@@ -1,43 +1,43 @@
 ---
 title: "Clash Field Reference"
-description: "Reference for the Clash configuration keys Clash Nyanpasu works with, such as proxies, proxy-groups, rules, mode, ports, and allow-lan."
+description: "Reference for the Clash configuration keys Clash Nyanpasu handles, including proxies, proxy-groups, rules, mode, ports, and allow-lan."
 sidebar:
   order: 5
   label: "Field Reference"
   subtitle: "Clash configuration keys"
 ---
 
-For how Clash Nyanpasu filters, preserves, or overrides these fields while building the live configuration, see [Cores, Control Channel, and Runtime Fields](../cores-and-runtime/).
+For how Clash Nyanpasu filters, preserves, or overrides these fields when building the runtime configuration, see [Cores, Control Channel, and Runtime Fields](../cores-and-runtime/).
 
 ## Default
 
 ### proxies
 
-Proxy node, with content as an array. Obtained from configuration file.
+Array of proxy nodes defined in the profile.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxies/)
 
 ### proxy-groups
 
-Composed of multiple proxy nodes. Obtained from configuration file.
+Proxy groups composed of proxy nodes or other groups.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxy-groups/)
 
 ### proxy-providers
 
-Proxy providers, capable of merging multiple configuration files.
+External proxy node sources that can be merged and updated independently.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxy-providers/)
 
 ### rules
 
-Proxy rules, where rules are matched in the order from top to bottom, with rules at the top of the list having higher priority than those below them.
+Routing rules evaluated from top to bottom; earlier rules take precedence.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/rules/)
 
 ### rule-providers
 
-Proxy rule providers, capable of managing rules and updating them individually.
+External rule sets managed and updated independently.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/rule-providers/)
 
@@ -45,11 +45,11 @@ Proxy rule providers, capable of managing rules and updating them individually.
 
 ### mode
 
-Operation Mode.
+Operation mode:
 
-- `rule` Rule-based matching
-- `global` Global proxy (requires selecting proxy/strategy in GLOBAL proxy group)
-- `direct` Global direct connection
+- `rule`: Match traffic against rules.
+- `global`: Route all traffic through the `GLOBAL` proxy group.
+- `direct`: Send all traffic directly.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#operation-mode)
 
@@ -67,45 +67,43 @@ SOCKS4/4a/5 proxy port.
 
 ### mixed-port
 
-Mixed port is a special port that supports both HTTP(S) and SOCKS5 protocols simultaneously. You can use any program that supports HTTP or SOCKS proxies to connect to this port.
+Combined HTTP(S) and SOCKS5 proxy port.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/inbound/port/#_2)
 
 ### allow-lan
 
-Allows other devices to access the internet through Clash proxy port.
+Allows other devices on the LAN to connect to Clash proxy ports.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#allow-lan)
 
 ### log-level
 
-Controls the logging level of Clash core, only output to console and control page.
+Core log verbosity:
 
-- `silent` Silent, no output.
-- `error` Outputs logs of errors and unusable logs.
-- `warning` Outputs logs of errors that do not affect operations, and logs of error level.
-- `info` Outputs general operational logs, as well as logs of error and warning levels.
-- `debug` Outputs as much information as possible during runtime.
+- `silent`: No output.
+- `error`: Errors only.
+- `warning`: Warnings and errors.
+- `info`: General operational logs, warnings, and errors.
+- `debug`: Verbose runtime diagnostics.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#log-level)
 
 ### ipv6
 
-Whether to allow the kernel to accept IPv6 traffic.
+Allows the core to accept and resolve IPv6 traffic.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#ipv6)
 
 ### secret
 
-Access key for the External Control API.
+Access token for the External Control API.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#external-control-api)
 
 ### external-controller
 
-External controller, allows controlling your Clash kernel using RESTful API.
-
-API listening address, you can change 127.0.0.1 to 0.0.0.0 to listen on all IPs.
+RESTful API listening address (for example, `127.0.0.1:9090`, or `0.0.0.0:9090` to listen on all interfaces).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#external-control-api)
 
@@ -113,53 +111,51 @@ API listening address, you can change 127.0.0.1 to 0.0.0.0 to listen on all IPs.
 
 ### dns
 
-Enable DNS configuration field.
+Core DNS resolver configuration.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/dns/)
 
 ### tun
 
-Enable TUN configuration field.
+Virtual TUN interface configuration.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/inbound/tun/)
 
 ### ebpf
 
-eBPF redirection to TUN is a feature that intercepts all network traffic on a specific network interface and redirects it to the TUN interface. This feature requires kernel support.
-
-Supported kernel: `Mihomo`
+eBPF redirection to TUN for intercepting traffic on a specific network interface. Requires OS kernel support. Supported core: `Mihomo`.
 
 [Archived Clash Premium Docs](https://clash.wiki/premium/ebpf.html)
 
 ### hosts
 
-Enable hosts configuration field.
+Static domain-to-IP overrides.
 
 [Clash Meta Docs](https://wiki.metacubex.one/config/dns/hosts/?h=hosts#hosts)
 
 ### script
 
-:::caution[This field no longer has any effect]
-Only Clash Premium supported `script`, and that core [has been removed](../cores-and-runtime/#clash-premium-has-been-removed). Use Nyanpasu [transforms](../../features/transform-engines/) instead.
+:::caution[Removed]
+`script` was only supported by Clash Premium, which [has been removed](../cores-and-runtime/#clash-premium-has-been-removed). Use Nyanpasu [transforms](../../features/transform-engines/) instead.
 :::
 
 [Archived Clash Premium Docs](https://clash.wiki/premium/script.html)
 
 ### profile
 
-In the official Clash documentation, 'profile' should serve as an extended configuration, but in Clash.meta, it's only used as a cache item.
+Core state cache settings (such as `store-selected` and `store-fake-ip` in Mihomo).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#cache)
 
 ### payload
 
-Payload serves as the content for rule-providers.
+Rule list entries inside a `rule-providers` file.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/rule-providers/content/)
 
 ### tunnels
 
-Flow forwarding tunnel, capable of forwarding TCP/UDP traffic, and can also be forwarded through a proxy.
+Static TCP/UDP port-forwarding tunnels, optionally routed through a proxy.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/tunnels/)
 
@@ -169,33 +165,31 @@ Flow forwarding tunnel, capable of forwarding TCP/UDP traffic, and can also be f
 
 ### experimental
 
-Experimental configuration
+Experimental core options.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/experimental/)
 
 ### interface-name
 
-Specify the outbound interface for the proxy-groups.
+Outbound network interface for proxy groups.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxy-groups/#interface-name)
 
 ### routing-mark
 
-Attach a routing markwhen the proxy-groups goes outbound.
+Linux routing mark attached to outbound traffic from proxy groups.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxy-groups/#routing-mark)
 
 ### redir-port
 
-The redirect port is only applicable to Linux (Android) and macOS.
-Can only proxy TCP traffic.
+Transparent TCP redirect port on Linux (Android) and macOS.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/inbound/port/#_3)
 
 ### tproxy-port
 
-The tproxy port is only applicable to Linux (Android).
-Capable of proxying both TCP and UDP traffic.
+Transparent TCP and UDP proxy port on Linux (Android).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/inbound/port/#_3)
 
@@ -205,22 +199,19 @@ Capable of proxying both TCP and UDP traffic.
 
 ### external-ui
 
-:::note[Recommend using the built-in Web UI management feature of Nyanpasu.]
-:::
-
-Allows running static webpage resources (such as Clash-dashboard) on Clash API, path is API address/ui.
+Serves static dashboard assets (such as Clash-dashboard) at `<external-controller>/ui`. Prefer Nyanpasu's built-in [Web UI management](../../integrations/remote-access-and-webui/).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#external-user-interface)
 
 ### bind-address
 
-Binding address, only allows other devices to access through this address.
+Interface address to bind proxy listeners to when `allow-lan` is enabled.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#allow-lan)
 
 ### authentication
 
-User authentication for http(s), socks, and mixed proxies.
+Username/password authentication for HTTP(S), SOCKS, and mixed proxy listeners.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#user-authentication)
 
@@ -228,21 +219,19 @@ User authentication for http(s), socks, and mixed proxies.
 
 ### tls
 
-Proxie field.
+TLS certificate and verification settings.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/proxies/tls/)
 
 ### sniffer
 
-Clash uses a Mapping mechanism to address the issue of being unable to pass domain names through the Redir port in transparent proxy scenarios. However, this mechanism can lead to inaccuracies in domain name restoration and domain-based routing if Clash's built-in DNS resolution service is not used.
-
-Meta incorporates a Sniffer domain name sniffer, which reads the domain name field in handshake packets to restore IPs to domain names, effectively addressing the shortcomings of the Mapping mechanism.
+Extracts domain names from TLS/HTTP/QUIC handshakes to restore domain-based routing when traffic arrives by IP (for example, under transparent proxy or TUN without core DNS).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/sniff/#_1)
 
 ### geox-url
 
-Custom GEO Download Address
+Custom download URLs for GeoIP and GeoSite databases.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#custom-geo-download-address)
 
@@ -256,13 +245,13 @@ Custom GEO Download Address
 
 ### geodata-mode
 
-Change the geoip usage file, mmdb or dat,true is dat, with a default value of false.
+Selects GeoIP database format: `true` for `dat`, `false` (default) for `mmdb`.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#geo-data-mode)
 
 ### unified-delay
 
-Change delay calculation method, remove additional delays such as handshakes.
+Measures node latency while excluding handshake overhead.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#unified-delay)
 
@@ -272,34 +261,32 @@ Change delay calculation method, remove additional delays such as handshakes.
 
 ### enable-process
 
-Meta rename find-process-mode.
+Deprecated alias for `find-process-mode` in Mihomo.
 
 ### find-process-mode
 
-Controls whether Clash matches processes.
+Controls process lookup for `PROCESS-NAME` rules:
 
-- `always` Enables, forces matching of all processes.
-- `strict` Default, Clash determines whether to enable.
-- `off` Does not match processes, recommended for use on routers.
+- `always`: Match all processes.
+- `strict` (default): Core decides when to inspect processes.
+- `off`: Disable process matching (recommended on routers).
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#process-matching-mode)
 
 ### skip-auth-prefixes
 
-Set the IP ranges allowed to skip authentication.
+IP CIDR prefixes exempt from proxy `authentication`.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#user-authentication)
 
 ### external-controller-tls
 
-HTTPS-API listening address, requires configuring the tls section for certificate and private key configuration, external-controller must also be filled in.
+HTTPS API listening address. Requires `tls` certificate/key configuration and `external-controller`.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#external-control-api)
 
 ### global-client-fingerprint
 
-Global TLS fingerprint, lower priority than client-fingerprint inside proxy.
-
-Currently supports TCP/grpc/WS/HTTP transport with TLS, supported protocols are VLESS, Vmess, and trojan.
+Default TLS client fingerprint (overridden by per-proxy `client-fingerprint`). Supports TCP, gRPC, WebSocket, and HTTP transports over TLS for VLESS, VMess, and Trojan.
 
 [Clash Meta Docs](https://wiki.metacubex.one/en/config/general/#global-client-fingerprint)

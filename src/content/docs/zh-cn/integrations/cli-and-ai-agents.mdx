@@ -1,60 +1,60 @@
 ---
 title: "命令行工具（nyanpasu-cli）与 AI 智能体技能"
-description: "通过 nyanpasu-cli 实时流式监控与操控 Clash Nyanpasu 或无头 nyanpasu-server，调用 HTTP RPC 接口，并一键接入 Claude Code 与 Codex 智能体技能。"
+description: "使用 nyanpasu-cli 监控与控制 Clash Nyanpasu 或无头 nyanpasu-server，调用 HTTP RPC，并接入 Claude Code 与 Codex 技能。"
 sidebar:
   order: 5
   label: "CLI 与智能体"
   subtitle: "nyanpasu-cli 与 AI 技能"
 ---
 
-import { Aside, Badge, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+import { Aside, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
 
-Clash Nyanpasu 2.0 在 **设置 → Nyanpasu → 集成** 中原生提供了命令行控制工具 **`nyanpasu-cli`** 以及面向现代编程智能体的 **AI 智能体技能（Agent Skills）**。无论是编写自动化脚本切节点、订阅实时 NDJSON 状态流、管控无头 `nyanpasu-server` 守护进程，还是让 **Claude Code**、**Codex** 帮你查内核报错日志换线路，都能在严格的权限边界内安全完成。
+Clash Nyanpasu 在 **设置 → Nyanpasu → 集成** 中提供 `nyanpasu-cli` 与内置 **AI 智能体技能**，用于脚本自动化、实时 NDJSON 状态流、无头 `nyanpasu-server` 管理以及编程智能体协作（如 Claude Code 和 Codex）。
 
-## 1. 开启本地命令行连接并配置 `PATH`
+## 开启本地套接字并安装 `nyanpasu-cli`
 
-`nyanpasu-cli` 默认通过**当前系统用户隔离的本地套接字（Local Socket）**与运行中的桌面端（或 `nyanpasu-server`）通信，也可通过 HTTPS 连接[远程浏览器访问](../remote-access-and-webui/)：
+`nyanpasu-cli` 默认通过**用户隔离的本地套接字**连接运行中的桌面端或 `nyanpasu-server`，也可经 HTTPS 连接[远程浏览器访问](../remote-access-and-webui/)：
 
 <Steps>
 
 1. 打开 **设置 → Nyanpasu → 集成**。
-2. 打开 **允许命令行连接** 开关（开启后仅当前登录的操作系统用户进程可接入，AI 智能体同样依赖此通道）。
-3. 确认 `nyanpasu-cli` 已加入终端 `PATH`：
-   - **Windows** — 如果安装时没有勾选加入 PATH，或正在使用便携版，请在 **命令行工具** 下点击 **加入 PATH**，将应用目录加入当前用户的 `PATH`。点击 **移出 PATH** 只会移除当前用户的条目，系统 `PATH` 保持不变。更改后请重新打开终端。如需 PowerShell 命令，展开 **手动配置 PATH**。
-   - **Linux DEB/RPM 包** — 安装时自动加入 `PATH`。
-   - **macOS 与 Linux AppImage**：在 **集成 → 命令行工具** 卡片中点击 **安装**（也可通过完整路径运行 `nyanpasu-cli install --check` 无副作用检查是否可直接按名称调用）。若终端仍找不到该工具，展开 **手动配置 PATH** 查看命令。
-4. 在终端测试连接，并按需生成 Shell 自动补全脚本：
+2. 启用 **允许命令行连接**。仅当前操作系统用户进程可访问该套接字，AI 智能体技能同样依赖此通道。
+3. 确认 `nyanpasu-cli` 在 `PATH` 中：
+   - **Windows**：若安装时未加入 PATH 或使用便携版，在 **命令行工具** 下点击 **加入 PATH**（仅修改用户 `PATH`；**移出 PATH** 可撤销且不影响系统 `PATH`），完成后重开终端。展开 **手动配置 PATH** 可查看 PowerShell 命令。
+   - **Linux DEB/RPM**：安装包已将其加入 `PATH`。
+   - **macOS 与 Linux AppImage**：在 **命令行工具** 下点击 **安装**（或运行 `/path/to/nyanpasu-cli install --check` 检查调用状态而不修改 `PATH`）。终端仍无法找到时，展开 **手动配置 PATH** 查看命令。
+4. 测试连接并按需生成补全脚本：
 
    ```bash
    nyanpasu-cli --json status
    nyanpasu-cli --json methods
-   # 支持生成补全脚本：bash | zsh | fish | powershell | elvish
+   # 支持的 Shell：bash | zsh | fish | powershell | elvish
    nyanpasu-cli completion zsh > ~/.zfunc/_nyanpasu-cli
    ```
 
 </Steps>
 
-## 2. `nyanpasu-cli` 高频实战命令
+## 常用 `nyanpasu-cli` 命令
 
-编写脚本或自动化调用时建议始终带上 `--json` 参数（带 `-f` / `--follow` 的实时流式命令会按行持续输出单行 JSON 对象，方便直接通过管道接 `jq` 或接入 Waybar / SketchyBar 等桌面状态栏）：
+在脚本中附加 `--json` 获取结构化输出。流式命令（`-f` / `--follow`）输出 NDJSON（每行一个 JSON 对象）：
 
 <Tabs>
-<TabItem label="只读查询与实时流 (-f)">
+<TabItem label="只读查询与实时流（-f）">
 
 ```bash
-# 查看内核状态、版本、路由模式，或按点分路径精确读取单项应用设置
+# 查看内核状态、版本、路由模式，或按点分路径读取设置项
 nyanpasu-cli --json status
 nyanpasu-cli --json core version
 nyanpasu-cli --json mode get
 nyanpasu-cli --json config get theme_mode
 
-# 列出代理组、配置文件列表与系统代理 / TUN 状态
+# 列出代理组、配置与系统代理 / TUN 状态
 nyanpasu-cli --json proxy groups
 nyanpasu-cli --json profile list
 nyanpasu-cli --json sysproxy status
 nyanpasu-cli --json tun status
 
-# 单次快照查询 vs 实时 NDJSON 流式监听（-f / --follow）
+# 单次快照与实时 NDJSON 流（-f / --follow）
 nyanpasu-cli --json conn list
 nyanpasu-cli --json conn list -f
 nyanpasu-cli --json logs tail --level info --keyword "dns" --limit 50
@@ -66,24 +66,24 @@ nyanpasu-cli --json traffic -f
 <TabItem label="状态切换与底层 RPC">
 
 ```bash
-# 切换节点、整组测速，或直接在命令行切换代理内核
+# 切换节点、整组测速或切换内核
 nyanpasu-cli --json proxy select "Proxy" "JP-Tokyo-01"
 nyanpasu-cli --json proxy test "Proxy" --group
 nyanpasu-cli --json core switch mihomo
 
-# 导入远程订阅、刷新订阅、启用配置或切换路由模式
+# 导入、刷新、切换配置及路由模式
 nyanpasu-cli --json profile import "https://example.com/sub.yaml" --name "主力订阅"
 nyanpasu-cli --json profile update <配置ID>
 nyanpasu-cli --json profile use <配置ID>
 nyanpasu-cli --json mode set rule
 
-# 开关系统代理 / TUN、用 JSON 补丁修改设置，或调用任意已授权的底层 RPC 方法
+# 开关系统代理 / TUN、修补设置或调用已授权的 RPC 方法
 nyanpasu-cli --json sysproxy on
 nyanpasu-cli --json tun off
 nyanpasu-cli --json config patch '{"theme_mode":"dark"}'
 nyanpasu-cli --json call <methods列出的RPC方法名> '{}'
 
-# 关闭全部活跃连接、重启内核，或一键清空导致界面无法点击的个性化 CSS
+# 关闭连接、重启内核或清空异常个性化 CSS
 nyanpasu-cli --json conn close --all
 nyanpasu-cli --json core restart
 nyanpasu-cli --json custom-css clear
@@ -92,7 +92,7 @@ nyanpasu-cli --json custom-css clear
 </TabItem>
 <TabItem label="远程上下文与 remote 管理">
 
-配合[远程浏览器访问](../remote-access-and-webui/)跨设备管控时，通过 `--url` 注册命名上下文，并使用 `--token-from-env`（读取 `NYANPASU_TOKEN`）或 `--token-stdin` 传入令牌（CLI 刻意禁止在命令行参数中直接写明文令牌，防止泄露到 Shell 历史记录或进程列表中）：
+通过[远程浏览器访问](../remote-access-and-webui/)跨设备控制时，使用 `--url` 在 `cli.toml` 中添加上下文，并通过 `--token-from-env`（`NYANPASU_TOKEN`）或 `--token-stdin` 传入令牌（CLI 拒绝在参数中明文传令牌，避免泄露到历史记录或进程列表）：
 
 ```bash
 export NYANPASU_TOKEN="你的访问令牌"
@@ -101,12 +101,12 @@ nyanpasu-cli context add home-pc \
   --fingerprint "<远程访问页显示的证书指纹>" \
   --token-from-env
 
-# 若前置了 Nginx / Caddy 反代并配置了公信 CA 证书，可将 --fingerprint 换为 --system-trust
+# 前置反向代理且使用公信 CA 证书时，用 --system-trust 替代 --fingerprint
 nyanpasu-cli --context home-pc --json status
 nyanpasu-cli context use home-pc
 ```
 
-在宿主机本机的**本地套接字（Local Socket）**下（HTTP 远程通道永不授予 `remote:write` 权限），还可通过 `nyanpasu-cli remote` 纯命令行配置远程访问、签发限时细粒度令牌与管理会话：
+仅在宿主机的**本地套接字**下（HTTP 通道不授予 `remote:write`），可通过 `nyanpasu-cli remote` 管理远程访问：
 
 ```bash
 nyanpasu-cli --json remote status
@@ -121,35 +121,35 @@ nyanpasu-cli remote session list
 </TabItem>
 </Tabs>
 
-### 目标解析优先级与 CLI 环境变量
+### 目标解析优先级与环境变量
 
-`nyanpasu-cli` 每次调用严格锁定**唯一一个目标实例**，连接失败即停止报错，绝不会静默回退到其他实例：
+`nyanpasu-cli` 严格解析唯一目标，连接失败时不会静默回退到其他实例：
 
-1. 当前命令显式传入的 `--context <名称>`
+1. `--context <名称>` 参数
 2. 环境变量 `NYANPASU_URL`
-3. `cli.toml` 中的默认上下文（可通过 `NYANPASU_CLI_CONFIG` 指定自定义配置文件路径）
-4. 当前用户的默认本地套接字（可通过 `NYANPASU_LOCAL_RPC_ENDPOINT` 覆盖套接字路径）
+3. `cli.toml` 默认上下文（`NYANPASU_CLI_CONFIG` 覆盖配置文件路径）
+4. 默认本地用户套接字（`NYANPASU_LOCAL_RPC_ENDPOINT` 覆盖套接字路径）
 
-在 SSH 远程登录或无桌面密钥环（Secret Service）的 Linux 无头环境中，请设置 `NYANPASU_NO_KEYRING=1` 跳过系统密钥环读取；自定义技能目录可通过 `NYANPASU_SKILL_DIR` 指定。
+在 SSH 或无密钥环的 Linux 无头环境中设置 `NYANPASU_NO_KEYRING=1`；覆盖内置技能目录可设置 `NYANPASU_SKILL_DIR`。
 
-### 命令行退出码（Exit Codes）速查
+### 退出码
 
-| 退出码 | 含义说明                 | 处理建议                                                                               |
-| :----- | :----------------------- | :------------------------------------------------------------------------------------- |
-| `0`    | 执行成功                 | 正常继续后续逻辑。                                                                     |
-| `1`    | 应用返回业务错误         | 查看输出的错误详情，切勿盲目死循环重试。                                               |
-| `2`    | 命令参数或语法错误       | 核对子命令与参数格式。                                                                 |
-| `3`    | 目标不可达               | 确认 Clash Nyanpasu 正在运行，且已开启**允许命令行连接**（或远程 HTTP 服务）。         |
-| `4`    | 未认证或令牌权限不足     | 令牌已过期/吊销或缺少写权限；运行 `nyanpasu-cli --json methods` 核对当前权限范围。     |
-| `5`    | 接口不支持或版本不一致   | 确保客户端本体与 `nyanpasu-cli` 保持同一版本。                                         |
-| `6`    | 配置已保存但伴随降级警告 | 更改已提交，但部分副作用（如重启内核或应用系统代理）未完全成功，请查看 `stderr` 提示。 |
+| 退出码 | 含义                   | 处理方式                                                                |
+| :----- | :--------------------- | :---------------------------------------------------------------------- |
+| `0`    | 执行成功               | 正常继续。                                                              |
+| `1`    | 应用返回业务错误       | 查看错误 JSON，避免盲目重试。                                           |
+| `2`    | 参数或语法错误         | 修正参数与标志。                                                        |
+| `3`    | 目标不可达             | 启动 Clash Nyanpasu 或开启 **允许命令行连接**（或远程 HTTP 服务）。     |
+| `4`    | 未认证或权限不足       | 令牌过期、吊销或缺少权限；运行 `nyanpasu-cli --json methods` 核对权限。 |
+| `5`    | 接口不支持或版本不一致 | 保持应用与 `nyanpasu-cli` 版本一致。                                    |
+| `6`    | 已提交但伴随运行降级   | 设置已保存，但内核重启或系统代理等副作用在 `stderr` 输出了警告。        |
 
-## 3. 一键接入 AI 智能体技能（Claude Code / Codex 等） <Badge text="2.0 新特性" variant="success" />
+## AI 智能体技能
 
-在 **设置 → Nyanpasu → 集成 → AI 智能体** 区域，Clash Nyanpasu 内置了开箱即用的 `nyanpasu-cli` 智能体技能包（原生 MCP 服务正在规划中，现阶段推荐统一通过该技能与 CLI 接入）：
+在 **设置 → Nyanpasu → 集成 → AI 智能体** 中内置了 `nyanpasu-cli` 技能包（`SKILL.md` 及命令/排障参考）。原生 MCP 服务尚在规划中，当前通过该技能与 `nyanpasu-cli` 接入：
 
-- **图形界面一键链接**：检测到本机装有受支持的智能体目录时，直接点击 **安装**（应用会创建符号链接/目录联接，以后每次升级 Nyanpasu 时技能文档会自动同步更新；若移动过应用路径可点击**修复**）。
-- **终端命令行安装**：
+- **界面安装**：在检测到的智能体旁点击 **安装**（移动应用路径后可点击 **修复**）。符号链接安装会在升级 Nyanpasu 时自动保持最新。
+- **命令行安装**：
 
   ```bash
   nyanpasu-cli skill status
@@ -157,20 +157,20 @@ nyanpasu-cli remote session list
   # 可选目标：claude | codex | agents
   ```
 
-- **内置安全护栏**：官方技能规范要求 AI 智能体在只读查日志、看连接时可直接读取，但在执行**任何修改状态的操作（切节点、改模式、开关 TUN、断连接、重启内核）前必须先向你说明影响并征得确认**，同时严禁将 `profile show` 中的敏感订阅链接输出到对话记录中。
-- **Meow 内核专属技能（`meow-cli`）**：若已安装 **Meow** 或 **Meow Alpha** 内核，该页面还会提供一键复制提示词以安装 `meow-cli` 技能。_（注意：开启**服务模式**后，内核以 `root` 或 `SYSTEM` 身份运行，普通用户态的内核技能无法直接寻址，此时请统一通过 `nyanpasu-cli` 技能操作。）_
+- **安全约束**：只读查询可直接执行；修改状态的命令（切换代理、重启内核、开关 TUN）需先征得用户确认；禁止输出 `profile show` 中的原始订阅凭据。
+- **Meow 技能（`meow-cli`）**：安装 **Meow** 或 **Meow Alpha** 后，**集成** 页提供可复制的提示词用于链接 `meow-cli` 技能。启用 **服务模式** 时内核以 `root` 或 `SYSTEM` 运行，用户态 `meow-cli` 无法直连，请改用 `nyanpasu-cli`。
 
-## 4. 无头守护进程（`nyanpasu-server`）与 HTTP `/bridge/rpc` 调用
+## 无头守护进程（`nyanpasu-server`）与 HTTP `/bridge/rpc`
 
 ### 使用 `nyanpasu-server` 无头部署
 
-在没有图形桌面或 WebView 运行时的 Linux 服务器、软路由、NAS 或容器环境中，可直接使用独立二进制 **`nyanpasu-server`** 运行完整的 Clash Nyanpasu 核心状态机与本地 RPC：
+在无图形界面的 Linux 服务器、路由器、NAS 或容器中，使用 `nyanpasu-server` 通过本地 RPC 运行核心引擎：
 
 ```bash
-# 仅开启本地套接字的无头守护进程（每个 --config-dir 单实例互斥）
+# 仅本地套接字守护进程（每个 --config-dir 单实例互斥）
 nyanpasu-server --config-dir /etc/nyanpasu --data-dir /var/lib/nyanpasu
 
-# 可选：自定义套接字路径、开启认证 HTTP 接口并同时托管前端静态网页资源
+# 自定义套接字、开启认证 HTTP RPC 并托管静态网页界面
 nyanpasu-server \
   --config-dir /etc/nyanpasu \
   --data-dir /var/lib/nyanpasu \
@@ -179,11 +179,11 @@ nyanpasu-server \
   --assets /usr/share/clash-nyanpasu/web
 ```
 
-启动就绪后，即可在本机终端通过 `nyanpasu-cli` 全功能管控（包括通过本地套接字运行 `nyanpasu-cli remote ...` 签发访问令牌、配置局域网网段白名单以对外提供[远程浏览器访问](../remote-access-and-webui/)）。
+启动后在宿主机使用 `nyanpasu-cli` 管理（包括用 `nyanpasu-cli remote ...` 签发令牌、配置网段白名单以开启[远程浏览器访问](../remote-access-and-webui/)）。
 
-### 直接调用 HTTP `/bridge/rpc` 接口（实验性）
+### 直接调用 HTTP `/bridge/rpc`（实验性）
 
-在未安装 `nyanpasu-cli` 的外部脚本或其他编程语言环境中，可打开 **设置 → Nyanpasu → 集成 → 调用示例（实验性）** 查看并复制直接请求 `POST /bridge/rpc` 的标准格式（配合在远程访问页导出的根证书 `clash-nyanpasu-local-ca.crt` 与环境变量 `NYANPASU_TOKEN`）：
+在未安装 `nyanpasu-cli` 的环境中，可从 **设置 → Nyanpasu → 集成 → 调用示例（实验性）** 复制 `POST /bridge/rpc` 请求，配合导出的 `clash-nyanpasu-local-ca.crt` 与 `NYANPASU_TOKEN` 调用：
 
 ```bash
 curl -sS https://127.0.0.1:9443/bridge/rpc \
@@ -193,10 +193,10 @@ curl -sS https://127.0.0.1:9443/bridge/rpc \
   -d '{"method":"rpc_describe","params":{}}'
 ```
 
-<Aside type="note" title="内部协议兼容性与 Windows curl 证书吊销参数">
+<Aside type="note" title="协议稳定性与 Windows curl">
 
-`/bridge/rpc` 的方法名与参数结构直接对应应用内部协议，版本更新后可能调整；需要长期稳定的自动化接口时请优先使用 `nyanpasu-cli`。
+原始 `/bridge/rpc` 方法名与参数结构属于内部协议，可能随版本调整；需要稳定接口时请使用 `nyanpasu-cli`。
 
-在 **Windows** 上，系统自带的 `curl.exe` 基于 Schannel，默认会因本地自签根证书不含 CRL 吊销检查端点而报错拒绝连接——请务必在 `--cacert clash-nyanpasu-local-ca.crt` 旁额外加上 `--ssl-no-revoke`（多行 `\` 续行命令请在 Git Bash 或 WSL 中运行）。
+在 **Windows** 上，系统 `curl.exe` 使用 Schannel，因本地 CA 不含 CRL 吊销端点而默认拒绝连接；请在 `--cacert clash-nyanpasu-local-ca.crt` 旁附加 `--ssl-no-revoke`，并在 Git Bash 或 WSL 中执行多行 `\` 命令。
 
 </Aside>

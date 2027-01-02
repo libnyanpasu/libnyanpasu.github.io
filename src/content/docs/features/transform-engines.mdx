@@ -9,7 +9,7 @@ sidebar:
 
 import { Aside, Badge, TabItem, Tabs } from "@astrojs/starlight/components";
 
-This reference covers the exact syntax, built-in modules, declarative JSON Schema options UI (`defineTransform`), scoped storage, and runtime semantics of Clash Nyanpasu 2.0's three transform engines—YAML Overlay, JavaScript, and Lua—along with practical patterns for migrating scripts from other Clash clients. If you are deciding which engine to use, start with [Profile Transforms: Concepts and Selection](../proxy-chain/).
+Reference for YAML Overlay, JavaScript, and Lua transform engines, declarative `defineTransform` options, Scoped Script Storage, and migrating scripts from other Clash clients. For choosing an engine, see [Profile Transforms: Concepts and Selection](../proxy-chain/).
 
 ## YAML Overlay <Badge text="YAML" variant="tip" />
 
@@ -187,17 +187,17 @@ The JavaScript runner executes scripts in an isolated in-memory ES module contex
 
 ### Built-in modules and Web APIs
 
-To keep configuration builds deterministic, the runner **does not expose** `fetch()`, filesystem I/O, or timers (`setTimeout`), but embeds pure Web APIs and six zero-network `nyan:*` modules (all with typed autocomplete in the built-in Monaco editor):
+To keep builds deterministic, the runner omits `fetch()`, filesystem I/O, and timers (`setTimeout`), and exposes pure Web APIs plus six zero-network `nyan:*` modules (all with Monaco autocomplete):
 
 - **Built-in `nyan:*` modules**:
-  - `nyan:sdk`: exports `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` for declarative JSON Schema configuration forms and full Monaco `ctx.options` inference.
-  - `nyan:utils`: exports the `yaml` tagged template literal for parsing inline YAML blocks directly into JavaScript objects.
-  - `nyan:yaml`: embeds the full `yaml` package (`parse`, `stringify`, and `Document` AST helpers) when you need programmatic YAML parsing or serialization beyond template literals.
-  - `nyan:es-toolkit`: embeds `es-toolkit` collection and object utilities (`groupBy`, `uniqBy`, `isEqual`, `chunk`, `pick`, `omit`, `merge`, `partition`, and more) for grouping and deduplicating proxies offline.
-  - `nyan:dedent`: strips common leading indentation from multi-line template strings.
-  - `nyan:js-base64`: exports the `Base64` encoder/decoder utility.
-- **Global Web APIs**: `structuredClone()`, `URL` (ideal for parsing `vless://`, `trojan://`, or `socks5://` share links), `atob()` / `btoa()`, `TextEncoder` / `TextDecoder`, and per-step isolated `console.log` / `info` / `warn` / `error`.
-- **ES module imports**: during runtime execution, `import` also resolves relative modules inside the app's `scripts` directory (such as `./shared.mjs`) and remote `https://` ES modules (cached locally for up to 30 days; note that top-level `defineTransform` manifest inspection allows only built-in `nyan:*` modules so UI inspection remains instant and offline).
+  - `nyan:sdk`: exports `defineTransform({ meta?, schema?, uiSchema?, transform(ctx) })` for declarative JSON Schema forms and `ctx.options` type inference.
+  - `nyan:utils`: exports the `yaml` tagged template literal for inline YAML blocks.
+  - `nyan:yaml`: embeds `yaml` (`parse`, `stringify`, `Document` AST helpers).
+  - `nyan:es-toolkit`: embeds `es-toolkit` utilities (`groupBy`, `uniqBy`, `isEqual`, `chunk`, `pick`, `omit`, `merge`, `partition`, etc.).
+  - `nyan:dedent`: strips common leading indentation from template strings.
+  - `nyan:js-base64`: exports `Base64` encode/decode helpers.
+- **Global Web APIs**: `structuredClone()`, `URL`, `atob()` / `btoa()`, `TextEncoder` / `TextDecoder`, and per-step `console.log` / `info` / `warn` / `error`.
+- **ES module imports**: During runtime execution, `import` resolves relative files under the app's `scripts` directory (e.g. `./shared.mjs`) and remote `https://` ES modules (cached locally up to 30 days). Top-level `defineTransform` manifest extraction allows only `nyan:*` modules.
 
 <Tabs>
 <TabItem label="Inline YAML with nyan:utils">
@@ -322,9 +322,7 @@ See the [Lua runner source](https://github.com/libnyanpasu/clash-nyanpasu/blob/m
 
 ## Declarative Script Options (`defineTransform`)
 
-Most community override scripts force users to hand-edit hardcoded constants (`const MAX_MULTIPLIER = 1.5`, residential proxy credentials, or custom domain arrays) at the top of the `.js` file—which gets wiped out every time a remote script refreshes.
-
-With `defineTransform` from `nyan:sdk`, a JavaScript transform declares a standard **JSON Schema (Draft 2020-12 subset)** and an optional **JSON Forms `uiSchema`**. Clash Nyanpasu automatically renders a Material 3 Expressive **Configure Options** dialog on the profile card and detail page, validates user edits in Rust, persists values in `profiles.yaml`, and injects a deeply frozen `ctx.options` object at runtime (with full literal-union autocomplete in the built-in Monaco editor).
+`defineTransform` from `nyan:sdk` declares a **JSON Schema (Draft 2020-12 subset)** and an optional **JSON Forms `uiSchema`**. Clash Nyanpasu renders a **Configure Options** dialog on the card and detail page, validates edits in Rust, stores values in `profiles.yaml` (preserved across remote script refreshes), and injects a deeply frozen `ctx.options` object at runtime with Monaco autocomplete.
 
 ### Choosing how to parameterize a transform
 
@@ -582,9 +580,7 @@ export default defineTransform({
 
 ## Scoped Script Storage
 
-When you share a single JavaScript or Lua transform across several subscriptions—or need per-subscription overrides without duplicating script files—**Scoped Script Storage** gives each JavaScript and Lua transform an isolated, quota-constrained JSON key-value store persisted in `script-storage.redb`.
-
-You can inspect and edit stored entries visually by choosing **Manage Script Storage** on any script transform card or its detail page in **Profiles**, and read those parameters at build time without touching the script's source code.
+**Scoped Script Storage** gives each JavaScript and Lua transform an isolated, quota-limited JSON key-value store in `script-storage.redb`. Manage entries via **Manage Script Storage** on the transform card or detail header in **Profiles**, and read them at build time without editing script source.
 
 ### Isolation scopes
 

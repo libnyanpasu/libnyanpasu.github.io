@@ -1,134 +1,119 @@
 ---
 title: "常见问题"
-description: "常见问题解答：macOS“已损坏”提示、Linux 窗口白屏闪烁、解锁开发者选项、配置与日志目录、TUN、日志级别以及内核选择。"
+description: "常见 Clash Nyanpasu 问题：macOS Gatekeeper、Linux WebKitGTK 渲染、开发者选项、存储路径、TUN、日志级别与内核管理。"
 sidebar:
   order: 2
   label: "常见问题"
-  subtitle: "高频问题与修复"
+  subtitle: "常见问题与修复"
 ---
 
 import { Aside, Badge } from "@astrojs/starlight/components";
 
-首次使用请从[完成首次连接](../../getting-started/first-connection/)开始；遇到网络问题时请按[故障排查指南](../symptom-guide/)检查。
+首次使用参见[完成首次连接](../../getting-started/first-connection/)；网络问题参见[故障排查](../symptom-guide/)。
 
 ## 应用
 
 ### macOS 提示“Clash Nyanpasu 已损坏，无法打开”
 
-这个提示通常不代表文件真的损坏，而是 macOS 的 Gatekeeper 拦截了没有经过 Apple 公证的应用。
+这表示 macOS Gatekeeper 拦截了未经 Apple 公证的应用，通常并非文件损坏。
 
 #### 为什么会被拦截
 
-按照 Apple 的政策，在 App Store 之外分发的应用，必须使用 Developer ID 证书签名并通过 Apple 公证，下载后才能直接打开。取得这张证书需要加入 Apple Developer Program：
-
-- **年费**：每年 99 美元，停止续费后无法再签发新的安装包。
-- **身份**：必须以个人的真实法律身份，或已注册的法人实体通过 Apple 的身份验证，证书上的开发者名称会随每个安装包公开。
-
-Clash Nyanpasu 是由志愿者维护的开源项目，没有法人实体，也无法要求某位维护者以个人实名和年费为项目担保。因此官方安装包只带自签名（ad-hoc 签名），没有经过 Apple 公证。对这类应用，macOS 会在首次打开时显示“已损坏，无法打开”或“无法验证开发者”，必须由你手动放行后才能运行。
+Apple 要求在 App Store 之外分发的应用使用 Developer ID 证书签名（年费 99 美元，并需个人真实身份或法人实体认证）并通过公证。Clash Nyanpasu 是由志愿者维护、无商业法人的开源项目，官方安装包采用自签名（ad-hoc 签名），首次打开前需手动放行。
 
 #### 如何放行
 
-1. 确认安装包来自[官方发布页](https://github.com/libnyanpasu/clash-nyanpasu/releases)。如果怀疑下载不完整，请重新下载。
-2. 将 Clash Nyanpasu 拖到“应用程序”目录后，在终端中清除隔离属性：
+1. 确认安装包来自[官方发布页](https://github.com/libnyanpasu/clash-nyanpasu/releases)，怀疑下载不完整时重新下载。
+2. 将 Clash Nyanpasu 拖入 **应用程序** 后清除隔离属性：
 
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Clash Nyanpasu.app"
    ```
 
-3. 也可以不使用终端：先尝试打开一次应用，再前往**系统设置 → 隐私与安全性**，对该应用选择**仍要打开**。具体步骤请参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)。如果该页面没有出现**仍要打开**按钮（提示“已损坏”时较常见），请使用上面的 `xattr` 命令。
+3. 也可先尝试打开一次应用，再在 **系统设置 → 隐私与安全性** 中点击 **仍要打开**（参见 [Apple 说明](https://support.apple.com/zh-cn/102445)）。若未出现该按钮，使用上方 `xattr` 命令。
 
-通过浏览器重新下载安装包后，需要再次放行。
+通过浏览器重新下载安装包后需再次放行。
 
-<Aside type="caution" title="只放行来源可信的安装包">
+<Aside type="caution" title="仅放行可信来源的安装包">
 
-放行意味着跳过 Gatekeeper 对这个应用的检查，请只对官方发布页下载的安装包执行。
-
-不要用 `sudo spctl --master-disable` 全局关闭 Gatekeeper，那会让所有应用都不再受检查。
+放行会跳过该应用的 Gatekeeper 检查，请仅对官方发布页下载的安装包操作。不要使用 `sudo spctl --master-disable` 全局关闭 Gatekeeper。
 
 </Aside>
 
-#### 服务模式也可能被拦截
+#### 服务模式可能被单独拦截
 
-安装系统服务时，应用会把服务程序复制到应用包之外的目录，再交给 launchd 运行。这份副本同样没有 Developer ID 签名，放行应用本身并不会一并放行它，macOS 可能单独拦截。常见表现是服务已安装却无法启动，或**服务模式**回退为本地运行、TUN 无法开启。此时需要手动放行服务程序：
+安装系统服务时，应用会将 `nyanpasu-service` 复制到应用包外并交给 `launchd` 运行。该副本同样为自签名，可能被单独拦截，导致服务无法启动或 **服务模式** 回退本地运行。
 
-- 前往**系统设置 → 隐私与安全性**，如果出现服务程序被阻止的提示，选择**仍要允许**。
-- 前往**系统设置 → 通用 → 登录项与扩展**，确认 Clash Nyanpasu 相关的后台项目没有被关闭。
-- 如果仍被拦截，对被拦截的服务程序清除隔离属性，路径以系统提示中显示的为准：
+- 打开 **系统设置 → 隐私与安全性**，如有拦截提示点击 **仍要允许**。
+- 打开 **系统设置 → 通用 → 登录项与扩展**，确认 Clash Nyanpasu 后台项目已开启。
+- 若仍被拦截，按系统提示中的路径清除隔离属性：
 
   ```bash
   sudo xattr -dr com.apple.quarantine "<服务程序路径>"
   ```
 
-完成后回到**设置 → 系统服务**重新启动服务。服务模式的完整流程请参阅[系统代理与 TUN](../../networking/system-proxy-tun/)。
+完成后在 **设置 → 系统 → 服务与启动** 重启服务（参见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)）。如问题持续，请在 [GitHub Issues](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose) 附上 macOS 版本、应用版本和完整提示文本。
 
-如果放行后问题仍然存在，请在 [GitHub 问题](https://github.com/libnyanpasu/clash-nyanpasu/issues/new/choose)中提供具体的 macOS 版本、应用版本和完整的提示内容。
+### Linux 窗口白屏、闪烁或透明异常
 
-### Linux 下主窗口白屏、闪烁或透明背景花屏怎么办？
-
-在部分 Wayland 混成器或 NVIDIA 闭源显卡驱动环境下，WebKitGTK 的 DMA-BUF 渲染或硬件混成路径可能出现兼容性异常。可在启动应用时关闭 DMA-BUF 渲染器验证：
+在部分 Wayland 混成器或 NVIDIA 闭源驱动下，WebKitGTK 的 DMA-BUF 渲染器可能绘制失败。禁用后启动：
 
 ```bash
 WEBKIT_DISABLE_DMABUF_RENDERER=1 clash-nyanpasu
 ```
 
-若画面仍存在撕裂或白屏，可同时附加 `WEBKIT_DISABLE_COMPOSITING_MODE=1`（验证有效后可写入 `.desktop` 启动器的 `Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 ...` 行；执行 `clash-nyanpasu collect` 也可随时核对当前生效的 WebKitGTK 环境变量）。
+若异常持续，一并添加 `WEBKIT_DISABLE_COMPOSITING_MODE=1`。可写入 `.desktop` 启动器的 `Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 ...`，并通过 `clash-nyanpasu collect` 检查生效变量。
 
-### 如何打开隐藏的“开发者选项”？
+### 解锁开发者选项
 
-在稳定版与测试版构建中，**开发者选项**默认处于隐藏状态（每夜版与本地开发构建默认显示）：
+稳定版和测试版默认隐藏 **开发者选项**（每夜版和开发构建默认显示）：
 
 1. 打开 **设置 → 关于**。
-2. 在 **1.5 秒内连续点击顶部动态猫咪 Logo 5 次**，界面会弹出 `开发者模式已启用。` 提示。
-3. 进入 **设置 → 关于 → 开发者选项**，即可使用**配置状态检查**、**窗口调试**、**阻塞任务查看器**、**KV 存储管理**、**错误上报与崩溃模拟**以及**更新日志预览**（关闭页面顶部的**开启开发者选项**开关即可重新将其隐藏）。
+2. 在 **1.5 秒内连续点击动态猫咪 Logo 5 次**，直到出现 `开发者模式已启用。` 提示。
+3. 进入 **设置 → 关于 → 开发者选项** 使用 **配置状态**、**窗口调试**、**阻塞任务查看器**、**KV 存储**、**错误上报与崩溃模拟** 与 **更新日志预览**。关闭顶部的 **开启开发者选项** 可重新隐藏。
 
 ### 1.6.x 及更早版本
 
 <Badge text="已归档，不再支持" variant="caution" />
 
-Clash Nyanpasu 1.6.x 及更早版本已完全归档，不再受支持，也不会再获得更新、修复或维护支持。
+Clash Nyanpasu 1.6.x 及更早版本已归档，不再提供更新、修复或支持。
 
 ### 配置目录和日志目录在哪里？
 
-打开**设置**，使用配置目录或数据目录旁的文件夹按钮。托盘菜单也有打开目录的快捷入口。日志保存在数据目录下的 `logs` 文件夹。若应用无法打开，可在文件管理器中输入下面对应系统的路径。
+打开 **设置 → Nyanpasu → 存储**（或使用托盘快捷入口）打开配置或数据目录。日志位于数据目录下的 `logs/`。默认路径：
 
-#### 默认目录路径
+- **Windows**：配置目录 `%APPDATA%/Clash Nyanpasu/config`，数据目录 `%LOCALAPPDATA%/Clash Nyanpasu/data`。便携版为可执行文件旁的 `.config/clash-nyanpasu` 与 `.data/clash-nyanpasu`。
+- **macOS**：`~/Library/Application Support/Clash Nyanpasu`。
+- **Linux**：配置目录 `$XDG_CONFIG_HOME/clash-nyanpasu`（或 `~/.config/clash-nyanpasu`），数据目录 `$XDG_DATA_HOME/clash-nyanpasu`（或 `~/.local/share/clash-nyanpasu`）。
 
-- Windows：配置目录为 `%APPDATA%/Clash Nyanpasu/config`，数据目录为 `%LOCALAPPDATA%/Clash Nyanpasu/data`。
-- macOS：`~/Library/Application Support/Clash Nyanpasu`。
-- Linux：配置目录为 `$XDG_CONFIG_HOME/clash-nyanpasu` 或 `$HOME/.config/clash-nyanpasu`; 数据目录为 `$XDG_DATA_HOME/clash-nyanpasu` 或 `$HOME/.local/share/clash-nyanpasu`。
+自定义迁移路径优先于默认路径（参见[存储迁移、本地备份与多端云同步](../../integrations/storage-backup-sync/)与[安装指南](../../getting-started/install/)）。
 
-从 v1.6.0 开始，配置和数据分别存放，日志目录位于数据目录内。Windows 用户可以自定义或迁移配置目录。若设置了自定义目录，以自定义路径为准。
+### 修改应用日志等级
 
-Windows 便携版会将配置目录和数据目录放在可执行文件旁的 `.config/clash-nyanpasu` 与 `.data/clash-nyanpasu`。不同安装包的说明请参阅[安装指南](../../getting-started/install/)。
+打开 **设置 → Nyanpasu → 日志与记录**，修改 **应用程序日志级别**（`trace`、`debug`、`info`、`warn`、`error`、`silent`），保存后立即生效。旧版编辑 `nyanpasu-config.yaml` 的方式不再适用。
 
-### 如何修改应用日志等级？
+### 开启 TUN
 
-打开**设置 → Nyanpasu 设置**，修改**应用程序日志级别**，保存后立即生效。可选等级为 `trace`、`debug`、`info`、`warn`、`error` 和 `silent`（不输出应用日志）。
+参见[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)。不要将 1.x 的手动权限命令用于 2.0。
 
-旧版指南中直接修改 `nyanpasu-config.yaml` 的方法针对的是旧设置文件；当前版本请在设置中修改日志级别。
+### 订阅未返回可用节点
 
-### 如何开启 TUN？
+部分服务商按 `User-Agent` 返回内容。Clash Nyanpasu 默认发送 `clash-nyanpasu/v{version}`。可请服务商放行，或在导入/更新选项中将 **用户代理** 设为 `clash-meta`。不要在公开 Issue 中分享完整订阅链接。
 
-请参阅[系统代理与 TUN](../../networking/system-proxy-tun/)。操作步骤取决于操作系统和安装包。不要把 1.x 的手动权限命令用于 2.0 安装。
+### 应用目录与内核目录
 
-### 为什么订阅没有返回可用节点？
-
-部分服务商会根据请求的 User-Agent 决定返回内容。Clash Nyanpasu 默认发送 `clash-nyanpasu/v{version}`，其中 `{version}` 是应用版本。请询问服务商是否支持此值，或将配置的**用户代理**改成服务商认可的值，例如 `clash-meta`。添加订阅时可以设置，也可以在配置的更新选项中修改。不要在公开问题中分享完整订阅链接。
-
-### 应用目录和内核目录是什么？
-
-安装目录存放应用随附的程序和资源。托盘或设置中的**打开内核目录**会打开应用数据目录下的 `core-bin`。应用优先使用这里的受管内核。受管文件损坏时，请在内核管理中重新安装。请通过 **设置 → 系统服务** 管理服务。
+安装目录存放随附程序和资源。托盘或设置中的 **打开内核目录** 指向应用数据目录下的 `core-bin`，内核管理优先检查此处受管副本。受管文件损坏时通过内核管理重装，服务请在 **设置 → 系统 → 服务与启动** 管理。
 
 ## 使用应用
 
 ### 应该选择哪种模式？
 
-建议先使用[系统代理和规则模式](../../networking/system-proxy-tun/)。如果需要接管不遵循操作系统代理设置的应用，可以考虑 TUN，并先了解对应的平台权限要求。
+先使用 **系统代理** 与 **规则** 模式（[系统代理、TUN 与服务模式](../../networking/system-proxy-tun/)）。需要覆盖不遵循系统代理的应用时再启用 TUN。
 
-### 如何选择或更新内核？
+### 选择或更新内核
 
-打开**设置 → Clash 设置**，使用**核心管理**。可选内核和兼容性说明请参阅[选择和管理内核](../../networking/cores-and-runtime/)。
+打开 **设置 → Clash → 内核管理**，参见[多内核、控制通道与运行时字段治理](../../networking/cores-and-runtime/)。
 
-### 应该从哪里开始？
+### 从哪里开始
 
-先查看[配置与订阅](../../features/profiles-and-subscriptions/)导入或更新配置，再阅读[仪表盘与流量分析](../../features/connections-rules-traffic/)了解运行数据。
+先在[配置与订阅](../../features/profiles-and-subscriptions/)导入配置，再在[连接、规则与流量分析](../../features/connections-rules-traffic/)查看运行数据。

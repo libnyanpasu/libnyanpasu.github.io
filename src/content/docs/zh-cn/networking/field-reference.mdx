@@ -7,37 +7,37 @@ sidebar:
   subtitle: "Clash 配置字段说明"
 ---
 
-关于 Clash Nyanpasu 在构建运行时配置时如何过滤、保留或覆写这些字段，请参阅[多内核、控制通道与运行时字段治理](../cores-and-runtime/)。
+关于 Clash Nyanpasu 构建运行时配置时如何过滤、保留或覆写这些字段，参见[多内核、控制通道与运行时字段治理](../cores-and-runtime/)。
 
 ## Default
 
 ### proxies
 
-代理节点，内容为数组。来源于配置文件。
+配置中的代理节点数组。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxies/)
 
 ### proxy-groups
 
-由多个代理节点组成。来源于配置文件。
+由代理节点或其他代理组构成的策略组。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxy-groups/)
 
 ### proxy-providers
 
-代理提供器，能够合并多个配置文件。
+外部代理节点集合，可独立合并与更新。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxy-providers/)
 
 ### rules
 
-代理规则，规则按从上到下的顺序匹配，列表上方的规则优先级高于下方的规则。
+路由规则，自上而下依次匹配，靠前的规则优先级更高。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/rules/)
 
 ### rule-providers
 
-代理规则提供器，能够单独管理规则并单独更新。
+外部规则集合，可独立管理与更新。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/rule-providers/)
 
@@ -45,11 +45,11 @@ sidebar:
 
 ### mode
 
-运行模式。
+运行模式：
 
-- `rule` 基于规则的匹配
-- `global` 全局代理（需要在 GLOBAL 代理组中选择代理/策略）
-- `direct` 全局直连
+- `rule`：按规则分流。
+- `global`：全部流量走 `GLOBAL` 代理组。
+- `direct`：全部流量直连。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#operation-mode)
 
@@ -67,31 +67,31 @@ SOCKS4/4a/5 代理端口。
 
 ### mixed-port
 
-混合端口是一种特殊端口，同时支持 HTTP(S) 和 SOCKS5 协议。你可以使用任何支持 HTTP 或 SOCKS 代理的程序连接此端口。
+同时支持 HTTP(S) 与 SOCKS5 的混合代理端口。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/inbound/port/#_2)
 
 ### allow-lan
 
-允许其他设备通过 Clash 代理端口访问互联网。
+允许局域网内其他设备连接代理端口。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#allow-lan)
 
 ### log-level
 
-控制 Clash 内核的日志级别，仅输出到控制台和控制页面。
+内核日志级别：
 
-- `silent` 静默，无输出。
-- `error` 输出错误和不可用的日志。
-- `warning` 输出不影响操作的错误日志和错误级别日志。
-- `info` 输出一般操作日志，以及错误和警告级别日志。
-- `debug` 在运行时输出尽可能多的信息。
+- `silent`：无输出。
+- `error`：仅错误日志。
+- `warning`：警告与错误日志。
+- `info`：常规运行日志、警告与错误。
+- `debug`：详细调试信息。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#log-level)
 
 ### ipv6
 
-是否允许内核接受 IPv6 流量。
+允许内核接收并解析 IPv6 流量。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#ipv6)
 
@@ -103,9 +103,7 @@ SOCKS4/4a/5 代理端口。
 
 ### external-controller
 
-外部控制器，允许使用 RESTful API 控制 Clash 内核。
-
-API 监听地址，可以将 127.0.0.1 改为 0.0.0.0 以监听所有 IP。
+RESTful API 监听地址（例如 `127.0.0.1:9090`，改为 `0.0.0.0:9090` 可监听所有网卡）。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#external-control-api)
 
@@ -113,53 +111,51 @@ API 监听地址，可以将 127.0.0.1 改为 0.0.0.0 以监听所有 IP。
 
 ### dns
 
-启用 DNS 配置字段。
+内核 DNS 解析配置。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/dns/)
 
 ### tun
 
-启用 TUN 配置字段。
+虚拟 TUN 网卡配置。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/inbound/tun/)
 
 ### ebpf
 
-eBPF 重定向到 TUN 是一种拦截特定网络接口上的所有网络流量并将其重定向到 TUN 接口的功能。此功能需要内核支持。
-
-支持的内核：`Mihomo`
+通过 eBPF 拦截指定网卡流量并重定向至 TUN 接口，需操作系统内核支持。支持内核：`Mihomo`。
 
 [Clash Premium 历史文档](https://clash.wiki/premium/ebpf.html)
 
 ### hosts
 
-启用 hosts 配置字段。
+静态域名到 IP 映射。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/dns/hosts/?h=hosts#hosts)
 
 ### script
 
-:::caution[该字段已失效]
-`script` 仅由 Clash Premium 支持，而该内核[已被移除](../cores-and-runtime/#clash-premium-已移除)。请改用 Nyanpasu 的[转换脚本](../../features/transform-engines/)。
+:::caution[已移除]
+`script` 仅由 Clash Premium 支持，该内核[已被移除](../cores-and-runtime/#clash-premium-已移除)。请改用 Nyanpasu [转换脚本](../../features/transform-engines/)。
 :::
 
 [Clash Premium 历史文档](https://clash.wiki/premium/script.html)
 
 ### profile
 
-在官方 Clash 文档中，`profile` 应作为扩展配置，但在 Clash.meta 中，它仅用作缓存项。
+内核状态缓存选项（例如 Mihomo 中的 `store-selected`、`store-fake-ip`）。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#cache)
 
 ### payload
 
-Payload 作为 rule-providers 的内容。
+`rule-providers` 文件中的规则条目列表。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/rule-providers/content/)
 
 ### tunnels
 
-流量转发隧道，能够转发 TCP/UDP 流量，也可以通过代理转发。
+静态 TCP/UDP 端口转发隧道，支持经代理转发。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/tunnels/)
 
@@ -169,33 +165,31 @@ Payload 作为 rule-providers 的内容。
 
 ### experimental
 
-实验性配置
+实验性内核选项。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/experimental/)
 
 ### interface-name
 
-为 proxy-groups 指定出站网络接口。
+为 `proxy-groups` 指定出站网络接口。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxy-groups/#interface-name)
 
 ### routing-mark
 
-为 proxy-groups 出站时附加路由标记。
+为 `proxy-groups` 出站流量附加 Linux 路由标记。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxy-groups/#routing-mark)
 
 ### redir-port
 
-重定向端口仅适用于 Linux（Android）和 macOS。
-只能代理 TCP 流量。
+Linux（Android）与 macOS 上的透明 TCP 重定向端口。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/inbound/port/#_3)
 
 ### tproxy-port
 
-透明代理端口仅适用于 Linux（Android）。
-能够代理 TCP 和 UDP 流量。
+Linux（Android）上的透明 TCP 与 UDP 代理端口。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/inbound/port/#_3)
 
@@ -205,22 +199,19 @@ Payload 作为 rule-providers 的内容。
 
 ### external-ui
 
-:::note[推荐使用 Nyanpasu 内置的 Web UI 管理功能。]
-:::
-
-允许在 Clash API 上运行静态网页资源（如 Clash-dashboard），路径为 API 地址/ui。
+在 `<external-controller>/ui` 路径提供静态面板资源（如 Clash-dashboard）。推荐改用 Nyanpasu 内置的 [Web UI 管理](../../integrations/remote-access-and-webui/)。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#external-user-interface)
 
 ### bind-address
 
-绑定地址，仅允许其他设备通过此地址访问。
+启用 `allow-lan` 时代理监听器绑定的接口地址。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#allow-lan)
 
 ### authentication
 
-http(s)、socks 和 mixed 代理的用户认证。
+HTTP(S)、SOCKS 与混合代理的用户名/密码认证。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#user-authentication)
 
@@ -228,21 +219,19 @@ http(s)、socks 和 mixed 代理的用户认证。
 
 ### tls
 
-代理字段。
+TLS 证书与校验配置。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/proxies/tls/)
 
 ### sniffer
 
-Clash 使用 Mapping 机制解决在透明代理场景下无法通过 Redir 端口传递域名的问题。然而，如果未使用 Clash 内置的 DNS 解析服务，此机制可能导致域名还原和基于域名的路由不准确。
-
-Meta 整合了 Sniffer 域名嗅探器，通过读取握手数据包中的域名字段还原 IP，有效解决了 Mapping 机制的不足。
+从 TLS/HTTP/QUIC 握手中提取域名，在流量按 IP 到达时（如未使用内核 DNS 的透明代理或 TUN 场景）恢复基于域名的分流。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/sniff/#_1)
 
 ### geox-url
 
-自定义 GEO 下载地址
+自定义 GeoIP 与 GeoSite 数据库下载地址。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#custom-geo-download-address)
 
@@ -256,13 +245,13 @@ Meta 整合了 Sniffer 域名嗅探器，通过读取握手数据包中的域名
 
 ### geodata-mode
 
-更改 geoip 使用文件，mmdb 或 dat，true 为 dat，默认值为 false。
+选择 GeoIP 数据库格式：`true` 使用 `dat`，`false`（默认）使用 `mmdb`。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#geo-data-mode)
 
 ### unified-delay
 
-更改延迟计算方法，移除握手等额外延迟。
+测试节点延迟时排除握手等额外开销。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#unified-delay)
 
@@ -272,33 +261,32 @@ Meta 整合了 Sniffer 域名嗅探器，通过读取握手数据包中的域名
 
 ### enable-process
 
-Meta 重命名 find-process-mode。
+Mihomo 中 `find-process-mode` 的旧别名。
 
 ### find-process-mode
 
-控制 Clash 是否匹配进程。
+控制 `PROCESS-NAME` 规则的进程匹配方式：
 
-- `always` 启用，强制匹配所有进程。
-- `strict` 默认，Clash 判断是否启用。
-- `off` 不匹配进程，推荐在路由器上使用。
+- `always`：始终匹配所有进程。
+- `strict`（默认）：由内核决定何时检查进程。
+- `off`：关闭进程匹配（路由器环境推荐）。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#process-matching-mode)
 
 ### skip-auth-prefixes
 
-设置允许跳过认证的 IP 范围。
+豁免代理 `authentication` 的 IP CIDR 前缀。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#user-authentication)
 
 ### external-controller-tls
 
-HTTPS-API 监听地址，需要配置 tls 部分以设置证书和私钥，external-controller 也必须填写。
+HTTPS API 监听地址，需同时配置 `tls` 证书/私钥与 `external-controller`。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#external-control-api)
 
 ### global-client-fingerprint
 
-全局 TLS 指纹，优先级低于 proxy 内的 client-fingerprint。
-目前支持 TCP/grpc/WS/HTTP 传输的 TLS，支持 VLESS、Vmess 和 trojan 协议。
+全局 TLS 客户端指纹（优先级低于节点内的 `client-fingerprint`）。支持 VLESS、VMess 与 Trojan 的 TCP、gRPC、WebSocket 和 HTTP over TLS 传输。
 
 [Clash Meta 文档](https://wiki.metacubex.one/config/general/#global-client-fingerprint)

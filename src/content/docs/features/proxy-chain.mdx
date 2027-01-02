@@ -1,6 +1,6 @@
 ---
 title: "Profile Transforms: Concepts and Selection"
-description: "Profile transforms keep your rules, DNS, and landing nodes intact across subscription refreshes. Learn the concepts and pick YAML Overlay, JavaScript, or Lua."
+description: "Keep rules, DNS, and landing nodes intact across subscription refreshes using YAML Overlay, JavaScript, or Lua transforms."
 sidebar:
   order: 6
   label: "Transform Concepts"
@@ -9,48 +9,33 @@ sidebar:
 
 import { Aside, Badge, CardGrid, LinkCard, Steps } from "@astrojs/starlight/components";
 
-Every time a remote subscription refreshes, the provider's YAML overwrites the downloaded subscription file—wiping out any routing rules, custom DNS settings, landing nodes, or proxy-group icons you edited by hand.
+Remote subscription refreshes overwrite the downloaded YAML file. **Profile transforms**[^1] treat your subscription or local file as read-only input, run an ordered chain of reusable operations on top of it, and replay automatically on every refresh.
 
-Clash Nyanpasu 2.0 solves this with **profile transforms**: the app treats your subscription or local configuration file as a **read-only input**, runs an ordered chain of reusable transforms against it, and hands the resulting runtime configuration to the selected core. Whenever a remote subscription updates, the transform chain replays automatically.
+## Profiles vs. transforms
 
-<Aside type="note" title="Terminology: Profile transforms vs. proxy chaining">
+- **Configuration profiles (activatable)**: **Single** profiles (one subscription or file) or **Composition** profiles (multiple sources merged at build time).
+- **Transform profiles (reusable)**: Modify a configuration. Cannot be activated alone; attach to one or more configurations or to **Global transforms**.
+- **Shared sources**: Both types support **Remote URL**, **Local** (managed in-app), and **Linked file** (mirror or symlink).
 
-Clash Nyanpasu 1.x called profile transforms “Chains”, and this page keeps the `proxy-chain` URL slug so older links continue to work:
+## Transform engines <Badge text="3 transform types" variant="note" />
 
-- **Profile transforms (this guide)**: the non-destructive pipeline that merges, overrides, and scripts your configuration inside the app.
-- **Proxy chaining (`dialer-proxy` multi-hop routing)**: sending network traffic through multiple proxy hops in sequence (for example, `Transit Node → Static Residential IP / Self-Hosted Exit → Target Site`).
+Mix any combination in the same pipeline; pick the simplest tool that fits:
 
-If you want multi-hop routing, jump straight to [Proxy Chaining with Residential IP](../../transform-examples/dialer-proxy-chain/).
+| Engine           | Best for                                                       | Strengths                                                                                                     | Trade-offs                                               | Examples                                                                                                                                                         |
+| :--------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **YAML Overlay** | Prepending rules, replacing `dns`/`tun`, static nodes/groups   | Declarative, no code required, easy to audit                                                                  | No cross-field dynamic logic                             | [Custom Routing](../../transform-examples/custom-routing/), [DNS](../../transform-examples/dns/), [Proxy Chaining](../../transform-examples/dialer-proxy-chain/) |
+| **JavaScript**   | Regex node cleanup, dynamic groups, URI parsing (`URL`/Base64) | `nyan:sdk` `defineTransform` JSON Schema UI, unified `ctx` (`{ config, options, storage }`), `nyan:*` modules | Requires JS syntax; no runtime `fetch()` for determinism | [Node Filters](../../transform-examples/node-filter-and-groups/), [Subscription Prefix](../../transform-examples/multi-sub-prefix/)                              |
+| **Lua** (5.4)    | Fast table edits and exact positional inserts                  | Lightweight, unified `ctx` (`ctx.config`, `ctx.storage`), `OrderedMap` key order                              | Smaller community script pool than JavaScript            | [Tailscale](../../transform-examples/mihomo-tailscale/), [Group Icons](../../transform-examples/proxy-group-icons/)                                              |
 
-</Aside>
+See [Transform Engines and Script Migration](../transform-engines/) for directive tables, built-in APIs, and migration notes.
 
-## Core concepts: separating configs from transforms
+## Scoped vs. Global transforms
 
-Clash Nyanpasu 2.0 separates _what a profile is_ from _where it comes from_:
+Transforms do not run until attached:
 
-- **Configuration profiles (activatable)**: either a **Single** profile (one subscription or local file) or a **Composition** profile (combining nodes from multiple subscriptions and local files).
-- **Transform profiles (reusable operations)**: define modifications to a configuration. A transform cannot be activated on its own, and can be attached to one configuration, several configurations, or the global chain.
-- **Three shared sources**: both configurations and transforms can come from a **Remote URL** (synced on a schedule), a **Locally managed file** (edited in the app), or a **Linked file** (following an external file managed in VS Code or Git via mirror or symlink).
-
-## Choosing a transform engine <Badge text="3 transform types" variant="note" />
-
-You can freely mix all three transform types in the same pipeline. Pick the lightest tool that fits your task:
-
-| Transform type                  | Best for                                                                                                       | Strengths                                                                                                                             | Trade-offs                                                                     | Typical examples                                                                                                                                                               |
-| :------------------------------ | :------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **YAML Overlay** (legacy Merge) | Prepending routing rules, replacing `dns` / `tun` blocks, injecting fixed nodes or groups, simple list edits   | Declarative, zero coding required, easiest to read and audit                                                                          | Cannot coordinate dynamic logic across separate top-level fields               | [Custom Routing](../../transform-examples/custom-routing/), [DNS Configuration](../../transform-examples/dns/), [Proxy Chaining](../../transform-examples/dialer-proxy-chain/) |
-| **JavaScript** (Boa engine)     | Regex cleanup of info/high-multiplier nodes, dynamic regional grouping, parsing share URIs with `URL` / Base64 | `nyan:sdk` `defineTransform` JSON Schema form UI, unified `ctx` (`{ config, options, storage }`), `nyan:utils` `yaml` tag, ES modules | Requires basic JS syntax; omits runtime `fetch()` to keep builds deterministic | [Node Cleanup & Auto Groups](../../transform-examples/node-filter-and-groups/), [Multi-Sub Prefix](../../transform-examples/multi-sub-prefix/)                                 |
-| **Lua** (Lua 5.4)               | Fast table mutations and exact positional inserts in order-sensitive mappings                                  | Lightweight execution, unified global `ctx` (`ctx.config`, `ctx.storage`), `OrderedMap` key order                                     | Smaller pool of community scripts than JavaScript                              | [Tailscale MagicDNS](../../transform-examples/mihomo-tailscale/), [Smart Regex Group Icons](../../transform-examples/proxy-group-icons/)                                       |
-
-For complete directive tables, built-in helper modules, and cross-client script migration notes, see [Transform Engines and Script Migration](../transform-engines/).
-
-## Choosing where to attach: Scoped vs. Global
-
-A newly created transform does not run until you attach it:
-
-- **Scoped transforms**: run only on the specific single or composition configuration they are attached to, **before** global transforms. Use scoped transforms for **provider-specific fixes**—such as stripping one provider's quota-notice dummy nodes or patching a provider-specific field.
-- **Global transforms**: run in list order on **whichever configuration is currently active**, after all scoped transforms finish. Use global transforms for **provider-independent personal preferences**—such as your personal direct/proxy and process routing rules, leak-resistant DNS template, ad-blocking rule sets, and regex-matched proxy-group icons.
-- **Reverse dependency tracking (`Used by`)**: open any transform's detail page to see every single or composition profile that attaches it—plus whether it is enabled in **Global transforms**—and click any row to jump directly to that target before editing a shared script.
+- **Scoped transforms**: Run only on the attached Single or Composition profile, **before** global transforms. Use for provider-specific fixes (stripping notice nodes or patching provider fields).
+- **Global transforms**: Run in list order on whichever profile is active, **after** scoped transforms. Use for personal routing rules, DNS templates, rule sets, and group icons.
+- **Reverse dependency (`Used by`)**: Open a transform's detail page to see every profile referencing it and whether it is enabled globally.
 
 ```mermaid
 flowchart TD
@@ -60,44 +45,34 @@ flowchart TD
     D --> E[Core validation and runtime configuration]
 ```
 
-## Combining subscriptions: Composition vs. `proxy-providers`
+## Composition vs. `proxy-providers`
 
-When you want to use multiple subscriptions or self-hosted nodes side by side, there are two common approaches:
+| Dimension           | Composition profile                                                                       | Mihomo `proxy-providers`                                |
+| :------------------ | :---------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| **Merge time**      | Build time in Clash Nyanpasu                                                              | Runtime inside the core                                 |
+| **Core support**    | All supported cores                                                                       | Cores supporting `proxy-providers` (primarily Mihomo)   |
+| **Name collisions** | Native contributor **Prefix**, **Rename / Drop** policy, and per-member scoped transforms | Mihomo-specific `override.additional-prefix` / `filter` |
+| **Inspectability**  | Snapshots, collision warnings, and diffs in **Inspect**; per-member quotas on the card    | Cached externally outside top-level `proxies`           |
 
-| Dimension                     | Nyanpasu Composition Profile                                                                                                                  | Mihomo `proxy-providers`                                                |
-| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
-| **When merging happens**      | At build time inside Clash Nyanpasu                                                                                                           | At runtime inside the proxy core                                        |
-| **Core compatibility**        | **Works across all supported cores** (Mihomo, Clash Rust, Meow, etc.)                                                                         | Requires core support for `proxy-providers` (primarily Mihomo)          |
-| **Name collisions & cleanup** | Native per-contributor **Prefix** + **Rename / Drop** collision policy, plus optional per-member **scoped transforms** before merging         | Relies on Mihomo-specific `override.additional-prefix` or `filter`      |
-| **Inspectability**            | Merged node snapshots, collision warnings, and step diffs are directly visible in **Inspect**, and member quotas show on the Composition card | Nodes live in external provider cache files outside top-level `proxies` |
+Composition execution order:
 
-In a **Composition** profile, execution follows a strict layered order:
+1. Load the **Base** profile (or an empty seed) and run its scoped transforms; base node names stay unchanged.
+2. For each **Contributor** in list order, run its scoped transforms, prepend its **Prefix**, resolve collisions (**Rename** or **Drop**), and append its `proxies`.
+3. Run the **Composition's own scoped transforms**.
+4. Run **Global transforms** and application post-processing.
 
-1. If a **Base profile** is set, Nyanpasu loads it and runs its scoped transforms (otherwise it starts from a clean seed), preserving the base's original node names.
-2. For each **Contributor profile** in list order, Nyanpasu loads the file, runs that contributor's own scoped transforms, prepends the contributor's configured **Prefix** (when set), resolves name collisions via **Rename** or **Drop**, and appends its resulting `proxies` sequence to the working configuration.
-3. Nyanpasu runs the **Composition profile's own scoped transforms** (for example, [multiplier filtering and automatic regional groups](../../transform-examples/node-filter-and-groups/) across the combined node pool).
-4. Nyanpasu runs **Global transforms** and application post-processing.
+For setup steps, see [Combine multiple subscriptions with Composition profiles](../profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
 
-For step-by-step instructions on creating and editing members, see [Profiles and subscriptions: Combine multiple profiles](../profiles-and-subscriptions/#combine-multiple-subscriptions-with-composition-profiles-).
-
-## Quick start: build a transform chain
+## Build a transform chain
 
 <Steps>
 
-1. In **Profiles**, create a transform by choosing **Merge (YAML)**, **JavaScript**, or **Lua**, and pick its source (local file, remote URL, or linked file).
-2. To apply it to one configuration, open that single or composition profile and move the transform from **Available** to **Enabled** under **Profile transforms**. To share it across every configuration, enable it under **Global transforms** in **Profiles**.
-3. If a JavaScript transform declares options with `defineTransform`, click **Configure Options** on its card (even for **Remote URL** scripts) to customize parameters visually without editing source code, drag enabled transforms into top-to-bottom order, then save and apply.
-4. Open **Inspect** from the **Profiles** sidebar to review the YAML diff and step logs, confirming that your target fields were not overwritten by a later step or managed setting.
+1. In **Profiles**, create a **Merge (YAML)**, **JavaScript**, or **Lua** transform and choose its source.
+2. Attach it under **Profile transforms** on a target profile, or under **Global transforms**.
+3. For JavaScript transforms using `defineTransform`, click **Configure Options** on the card to set parameters without editing code. Drag transforms into execution order, then save and apply.
+4. Open **Inspect** from the **Profiles** sidebar to verify YAML diffs and step logs[^2].
 
 </Steps>
-
-<Aside type="caution" title="Why did my transform run without taking effect?">
-
-The two most common causes are appending rules after a subscription's catch-all `MATCH` rule with `append__rules`, or writing fields (`dns`, `tun.stack`, listener ports) that are subsequently filtered by the **Clash Field Filter** or overridden by **Managed Settings**.
-
-See [Pipeline Precedence and Debugging](../pipeline-and-debugging/) for the full ownership table and troubleshooting flow.
-
-</Aside>
 
 ## Next steps
 
@@ -105,21 +80,25 @@ See [Pipeline Precedence and Debugging](../pipeline-and-debugging/) for the full
   <LinkCard
     title="Transform Engines and Script Migration"
     href="../transform-engines/"
-    description="Reference for YAML Overlay directives, declarative defineTransform JSON Schema forms, unified JS/Lua ctx, Scoped Script Storage, and migrating scripts."
+    description="YAML Overlay directives, defineTransform JSON Schema forms, unified JS/Lua ctx, Scoped Script Storage, and client migration."
   />
   <LinkCard
     title="Pipeline Precedence and Debugging"
     href="../pipeline-and-debugging/"
-    description="Understand how app settings interact with transforms, how include-all expands, and how to debug builds with Inspect."
+    description="Field ownership, built-in compat scripts, include-all expansion timing, and Inspect."
   />
   <LinkCard
-    title="Recipe: Custom Routing & AI Groups"
+    title="Custom Routing"
     href="../../transform-examples/custom-routing/"
-    description="Persist domain, desktop process, AI service, and anti-PCDN rules across subscription updates."
+    description="Prepend app, AI service, and anti-PCDN routing rules."
   />
   <LinkCard
-    title="Recipe: Proxy Chaining with Residential IP"
+    title="Proxy Chaining"
     href="../../transform-examples/dialer-proxy-chain/"
-    description="Route traffic through a transit proxy group into a static residential IP or self-hosted exit."
+    description="Route traffic through a transit group to a residential or self-hosted exit."
   />
 </CardGrid>
+
+[^1]: Clash Nyanpasu 1.x called profile transforms “Chains”, so this page keeps the `proxy-chain` URL slug. For multi-hop proxy chaining (`dialer-proxy`), see [Proxy Chaining](../../transform-examples/dialer-proxy-chain/).
+
+[^2]: If a transform runs without taking effect, check for rules appended after `MATCH` or fields overridden by **Clash Field Filter** or **Managed Settings** in [Pipeline Precedence and Debugging](../pipeline-and-debugging/).

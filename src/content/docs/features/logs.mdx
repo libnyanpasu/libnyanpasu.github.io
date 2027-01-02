@@ -21,16 +21,21 @@ Querying **Service** logs requires an up-to-date installed service. If prompted,
 
 ## Query, filter, and inspect JSON
 
+Search, file, filter, source, and clear controls share one row at the bottom of the page. In a narrow window, the bottom row keeps the search field and a **Filters** button, which opens a drawer with the source, level, file, filter, and clear controls.
+
+- **Source**: Switch between **Core**, **Process output** (the core's saved stdout and stderr), **App**, and **Service**.
 - **Level rail**: Filter by `All Levels`, `Trace`, `Debug`, `Info`, `Warning`, `Error`, or `Fatal`.
-- **Time window and target**: Narrow results by local **Start time** / **End time**, literal substring, or exact internal **Target** module.
-- **Rotation selector**: Switch between **Current file (follows rotation)** and archived files, or click **Load older records**.
-- **Auto-scroll**: Scrolling up pauses tailing; click **Resume live follow** to re-attach.
+- **Search**: Filter by a literal substring.
+- **Filters**: For log files, narrow results by exact internal **Target** module and local time range. **Process output** also filters by **Output channel**.
+- **Log file**: Switch between **Current file (follow rotation)** and archived files. Scrolling to the top loads earlier records.
+- **Auto-scroll**: Scrolling up pauses tailing and shows an arrow button, with an unread count for log files. Click it to resume live following.
+- **Clear**: For log files, clears only the current display. For **Core**, deletes the saved Core log history.
 - **Raw payload**: Click **View JSON** or **Copy** on any row to inspect the full untruncated record.
 
 ## Meow Event Logbook
 
-<Badge text="Meow Core Only" variant="note" /> With **Meow** or **Meow Alpha** active, **Logs**
-exposes a structured **Logbook** view filterable by event category.
+<Badge text="Meow Core Only" variant="note" /> With **Meow** or **Meow Alpha** active, **Logs** adds
+a structured **Meow Logbook** source, filterable by event category.
 
 ## Levels, rotation, and storage limits
 

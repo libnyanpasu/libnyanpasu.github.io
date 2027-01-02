@@ -204,19 +204,14 @@ jobs:
       - name: Check web-demo branch
         id: web-demo
         run: |
-          if git ls-remote --exit-code --heads https://github.com/libnyanpasu/clash-nyanpasu.git web-demo >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/libnyanpasu/clash-nyanpasu.git refs/heads/web-demo >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Checkout web demo
         if: steps.web-demo.outputs.exists == 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: libnyanpasu/clash-nyanpasu
-          ref: web-demo
-          path: web-demo
-          persist-credentials: false
+        run: git clone --depth=1 --branch web-demo --single-branch https://github.com/libnyanpasu/clash-nyanpasu.git web-demo
       - name: Attach web demo to dist/app
         if: steps.web-demo.outputs.exists == 'true'
         run: |

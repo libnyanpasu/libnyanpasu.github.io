@@ -51,6 +51,17 @@ Open **Settings → Nyanpasu → Logs & History** to balance diagnostic detail a
   - Adjust **Core log shard size** (rotation threshold) and **Core log max storage** cap.
   - Enable **Core log compression**: choose **Off**, **Built-in dictionary** (fast Zstandard dictionary tuned for Clash/Mihomo log patterns), or **Trained from logs** (builds a custom compression dictionary from your own log shards to shrink storage footprint dramatically).
 
+Click a file count or size to see all presets. Pick one to save it immediately, or type a whole number and press **Enter** or move focus away. If the value is outside the range, **Enter** shows the error and leaving the field restores the previous value. **Esc** closes the list. Press it again to cancel the edit.
+
+| Setting                | Range                               | Default |
+| ---------------------- | ----------------------------------- | ------- |
+| Max Log Files          | 1–365                               | 7       |
+| Max Log File Size      | 1–1024 MiB                          | 10 MiB  |
+| Core Log Rotation Size | 4–256 MiB                           | 16 MiB  |
+| Core Log Storage Limit | Twice the rotation size to 4096 MiB | 64 MiB  |
+
+The storage limit must fit at least two core log files. Increasing the rotation size to 45 MiB raises a 64 MiB limit to 90 MiB automatically. Presets below the current minimum are disabled.
+
 ## Diagnostic archive (`Help → Collect Logs`) and terminal `collect`
 
 When preparing a bug report, choose **Help → Collect Logs** from the top menu bar (in remote browser sessions, this downloads `/bridge/logs/archive` directly):
